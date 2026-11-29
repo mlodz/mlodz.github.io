@@ -1,0 +1,1440 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Room Walker</title>
+<style>
+  :root {
+    --ink: #1b1340;
+    --card: #ffffff;
+    --accent: #6d28d9;
+    --accent-ink: #ffffff;
+    --muted: #5b5480;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #111; touch-action: manipulation; }
+  #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+  .hud-top {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    pointer-events: none;
+    font-family: "Trebuchet MS", system-ui, sans-serif;
+  }
+  .room-name {
+    background: var(--card);
+    color: var(--ink);
+    border: 3px solid var(--ink);
+    border-radius: 14px;
+    padding: 10px 16px;
+    font-size: clamp(1rem, 3.2vw, 1.5rem);
+    font-weight: 800;
+  }
+  .hud-left { display: grid; gap: 8px; justify-items: start; max-width: calc(100vw - 190px); }
+  .voice-panel { display: grid; gap: 6px; justify-items: start; }
+  #voice-toggle {
+    pointer-events: auto;
+    font: 800 1rem "Trebuchet MS", system-ui, sans-serif;
+    color: var(--ink);
+    background: var(--card);
+    border: 3px solid var(--ink);
+    border-radius: 12px;
+    padding: 8px 14px;
+    box-shadow: 0 3px 0 var(--ink);
+    cursor: pointer;
+  }
+  #voice-toggle.is-on { background: #22c55e; color: #052e16; }
+  #voice-toggle:disabled { opacity: 0.6; cursor: not-allowed; }
+  #voice-toggle:focus-visible { outline: 4px solid #fff; outline-offset: 2px; }
+  .voice-card {
+    background: rgba(255, 255, 255, 0.94);
+    color: var(--ink);
+    border: 3px solid var(--ink);
+    border-radius: 12px;
+    padding: 6px 12px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    max-width: 340px;
+    overflow-wrap: anywhere;
+  }
+  .voice-card[hidden] { display: none; }
+  .voice-status { display: flex; align-items: center; gap: 8px; font-weight: 800; }
+  .voice-dot { flex: none; width: 14px; height: 14px; border-radius: 50%; background: #8b87a8; border: 2px solid var(--ink); }
+  .voice-status[data-state="listening"] .voice-dot { background: #22c55e; animation: voice-pulse 1.2s infinite; }
+  .voice-status[data-state="starting"] .voice-dot,
+  .voice-status[data-state="restarting"] .voice-dot { background: #f59e0b; }
+  .voice-status[data-state="error"] .voice-dot { background: #dc2626; }
+  @keyframes voice-pulse {
+    0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+    100% { box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); }
+  }
+  .voice-hint { font-size: 0.8rem; font-weight: 600; opacity: 0.75; }
+  .voice-command { font-weight: 800; min-height: 1.2em; }
+  .voice-transcript {
+    position: fixed;
+    left: 50%;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    width: min(calc(100vw - 24px), 760px);
+    text-align: center;
+    color: #fff;
+    opacity: 0.8;
+    font: 600 clamp(0.95rem, 2.6vw, 1.2rem) "Trebuchet MS", system-ui, sans-serif;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 8px rgba(0, 0, 0, 0.6);
+    pointer-events: none;
+    transition: opacity 0.6s;
+    overflow-wrap: anywhere;
+  }
+  .voice-transcript.is-stale { opacity: 0; }
+  .voice-transcript .interim { font-style: italic; opacity: 0.7; }
+  body.voice-active .hud-bottom { display: none; }
+  body.voice-active .hud-status { bottom: calc(max(10px, env(safe-area-inset-bottom)) + 40px); }
+  .voice-option { pointer-events: auto; display: flex; align-items: center; gap: 6px; font-size: 0.8rem; margin-top: 4px; }
+  #minimap {
+    width: 150px;
+    height: 150px;
+    background: var(--card);
+    border: 3px solid var(--ink);
+    border-radius: 14px;
+  }
+
+  .hud-bottom {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    font-family: "Trebuchet MS", system-ui, sans-serif;
+  }
+  .hud-bottom button {
+    flex: 1 1 0;
+    max-width: 240px;
+    min-height: 72px;
+    font: inherit;
+    font-size: clamp(1rem, 3.4vw, 1.4rem);
+    font-weight: 800;
+    color: var(--accent-ink);
+    background: var(--accent);
+    border: 4px solid var(--ink);
+    border-radius: 18px;
+    cursor: pointer;
+    box-shadow: 0 5px 0 var(--ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .hud-bottom button:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
+  .hud-bottom button:disabled { background: #b5b0cc; color: #5b5480; cursor: not-allowed; }
+  .hud-bottom button:focus-visible { outline: 4px solid #fff; outline-offset: 2px; }
+  .hud-bottom #open-chest { background: #f2b705; color: var(--ink); }
+  .hud-bottom #open-chest:disabled { background: #b5b0cc; color: #5b5480; }
+  .toast {
+    position: fixed;
+    top: 84px;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: calc(100vw - 24px);
+    background: #fff;
+    color: var(--ink);
+    border: 3px solid var(--ink);
+    border-radius: 14px;
+    padding: 10px 18px;
+    font: 800 clamp(1rem, 3vw, 1.3rem) "Trebuchet MS", system-ui, sans-serif;
+    text-align: center;
+    pointer-events: none;
+  }
+  .toast[hidden] { display: none; }
+  .hud-bottom #attack { background: #dc2626; color: #fff; }
+  .hud-bottom #attack:disabled { background: #b5b0cc; color: #5b5480; }
+
+  .hud-status {
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: calc(max(12px, env(safe-area-inset-bottom)) + 96px);
+    width: min(calc(100vw - 24px), 440px);
+    display: grid;
+    gap: 6px;
+    pointer-events: none;
+    font-family: "Trebuchet MS", system-ui, sans-serif;
+  }
+  .hotbar { display: grid; grid-template-columns: repeat(9, 1fr); gap: 3px; padding: 3px; background: rgba(0, 0, 0, 0.55); border: 3px solid #1b1b1b; }
+  .slot {
+    position: relative;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    background: rgba(139, 139, 139, 0.65);
+    border: 3px solid #555;
+    font-size: clamp(16px, 4.4vw, 28px);
+  }
+  .slot.selected { border-color: #fff; background: rgba(190, 190, 190, 0.8); }
+  .slot .count { position: absolute; right: 2px; bottom: 0; font-size: 0.45em; font-weight: 800; color: #fff; text-shadow: 1px 1px 0 #000; }
+
+  #fallback { position: fixed; inset: 0; display: none; place-items: center; color: #fff; font-family: system-ui, sans-serif; padding: 24px; text-align: center; }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<div class="hud-top">
+  <div class="hud-left">
+    <div class="room-name" id="room-name">You are in: ROOM A</div>
+    <div class="voice-panel">
+      <button id="voice-toggle" type="button">🎤 Voice: Off</button>
+      <div class="voice-card" id="voice-card" hidden>
+        <div class="voice-status" id="voice-status" data-state="off"><span class="voice-dot"></span><span id="voice-status-text"></span></div>
+        <div class="voice-hint">Say: left, right, walk, attack, open</div>
+        <div class="voice-command" id="voice-command"></div>
+        <label class="voice-option"><input id="voice-soundalikes" type="checkbox" checked> Accept sound-alikes (lift, write)</label>
+      </div>
+    </div>
+  </div>
+  <canvas id="minimap" width="300" height="300" aria-label="Mini-map of the five rooms"></canvas>
+</div>
+
+<div class="hud-status">
+  <div class="hotbar" id="hotbar" aria-label="Inventory"></div>
+</div>
+
+<div class="hud-bottom">
+  <button id="turn-left" type="button">⟲ Turn Left</button>
+  <button id="walk" type="button">↑ Walk Through Door</button>
+  <button id="turn-right" type="button">Turn Right ⟳</button>
+  <button id="open-chest" type="button" hidden>✋ Open Chest</button>
+  <button id="attack" type="button">⚔ No Sword</button>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<div class="voice-transcript" id="voice-transcript" aria-hidden="true"></div>
+
+<div id="fallback"></div>
+
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+// ---------- Layout ----------
+
+const ROOM_SIZE = 10;
+const CEILING_HEIGHT = 4;
+const DOOR_WIDTH = 3;
+const DOOR_HEIGHT = 3;
+const WALL_THICKNESS = 0.3;
+const HALLWAY_LENGTH = 4;
+const ROOM_SPACING = ROOM_SIZE + HALLWAY_LENGTH;
+const EYE_HEIGHT = 1.6;
+const TURN_MS = 350;
+const WALK_MS = 800;
+const CREATURE_NOTICE_PROGRESS = 0.6; // fraction of the walk at which a room's creature reacts
+const CHEST_LID_MS = 600;
+const CHEST_REVEAL_MS = 900;
+const UNLOCK_MS = 500;
+
+// Headings count counter-clockwise from North, so turning left is +1.
+const HEADINGS = [
+  { name: 'North', dx: 0, dz: -1 },
+  { name: 'West', dx: -1, dz: 0 },
+  { name: 'South', dx: 0, dz: 1 },
+  { name: 'East', dx: 1, dz: 0 },
+];
+const oppositeOf = (heading) => (heading + 2) % 4;
+
+const ROOMS = {
+  A: { x: 0, z: 14, wall: 0xff8fc4, floor: 0xffd6ea, accent: 0xff2d95, landmark: 'crystal' },
+  B: { x: 0, z: 0, wall: 0xffd84a, floor: 0xfff1b0, accent: 0xff9f1c, landmark: 'totem' },
+  C: { x: -14, z: 0, wall: 0x5fe0b0, floor: 0xc9f7e6, accent: 0x00b37a, landmark: 'cones', prop: 'chest' },
+  D: { x: 0, z: -14, wall: 0x7cc4ff, floor: 0xd6ecff, accent: 0x1e88ff, landmark: 'cubes' },
+  E: { x: 14, z: -14, wall: 0xc29bff, floor: 0xe8dbff, accent: 0x8a3dff, landmark: 'pyramid', creature: 'dragon' },
+  F: { x: 14, z: 0, wall: 0xff7a59, floor: 0xffd9cc, accent: 0xff4d2e, landmark: 'pyramid' },
+  G: { x: 14, z: 14, wall: 0xb6e35a, floor: 0xe7f7c4, accent: 0x6bbf00, landmark: 'crystal' },
+};
+
+// [from, heading out of `from`, to]
+const CONNECTIONS = [
+  ['B', 2, 'A'],
+  ['B', 1, 'C'],
+  ['B', 0, 'D'],
+  ['B', 3, 'F'],
+  ['D', 3, 'E'],
+  ['F', 2, 'G'],
+];
+
+// Directed "from>to": the door is locked on the `from` side until the player has a key.
+const lockedDoors = new Set(['F>G']);
+const doorPanels = new Map();
+const isDoorLocked = (from, to) => lockedDoors.has(`${from}>${to}`);
+
+const doorsByRoom = Object.fromEntries(Object.keys(ROOMS).map((id) => [id, {}]));
+CONNECTIONS.forEach(([from, heading, to]) => {
+  doorsByRoom[from][heading] = to;
+  doorsByRoom[to][oppositeOf(heading)] = from;
+});
+
+// ---------- Scene helpers ----------
+
+const materialCache = new Map();
+function lambert(color) {
+  if (!materialCache.has(color)) materialCache.set(color, new THREE.MeshLambertMaterial({ color }));
+  return materialCache.get(color);
+}
+
+function addBox(parent, [width, height, depth], [x, y, z], color) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), lambert(color));
+  mesh.position.set(x, y, z);
+  parent.add(mesh);
+  return mesh;
+}
+
+function makeSign(text, width, height, background, foreground) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = Math.round((512 * height) / width);
+  const ctx = canvas.getContext('2d');
+  const border = 14;
+
+  ctx.fillStyle = '#1b1340';
+  ctx.beginPath();
+  ctx.roundRect(0, 0, canvas.width, canvas.height, 36);
+  ctx.fill();
+  ctx.fillStyle = background;
+  ctx.beginPath();
+  ctx.roundRect(border, border, canvas.width - 2 * border, canvas.height - 2 * border, 26);
+  ctx.fill();
+
+  let fontSize = canvas.height * 0.62;
+  ctx.font = `800 ${fontSize}px "Trebuchet MS", sans-serif`;
+  const maxTextWidth = canvas.width * 0.86;
+  const measured = ctx.measureText(text).width;
+  if (measured > maxTextWidth) fontSize *= maxTextWidth / measured;
+  ctx.font = `800 ${fontSize}px "Trebuchet MS", sans-serif`;
+  ctx.fillStyle = foreground;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, canvas.width / 2, canvas.height / 2 + fontSize * 0.04);
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return new THREE.Mesh(new THREE.PlaneGeometry(width, height), new THREE.MeshBasicMaterial({ map: texture, transparent: true }));
+}
+
+function buildDoorPanel() {
+  const panel = new THREE.Group();
+  addBox(panel, [DOOR_WIDTH, DOOR_HEIGHT, 0.16], [0, DOOR_HEIGHT / 2, 0], 0x8b5a2b);
+  [-0.9, 0, 0.9].forEach((x) => addBox(panel, [0.08, DOOR_HEIGHT, 0.2], [x, DOOR_HEIGHT / 2, 0], 0x6b3f1c));
+  addBox(panel, [0.45, 0.55, 0.12], [0, 1.5, 0.1], 0xf2b705);
+  addBox(panel, [0.1, 0.22, 0.14], [0, 1.5, 0.12], 0x000000);
+  return panel;
+}
+
+// A wall group's local +Z points into the room, local X runs along the wall.
+function buildWall(room, id, heading, doorTarget) {
+  const { dx, dz } = HEADINGS[heading];
+  const wall = new THREE.Group();
+  wall.position.set(room.x + dx * (ROOM_SIZE / 2 - WALL_THICKNESS / 2), 0, room.z + dz * (ROOM_SIZE / 2 - WALL_THICKNESS / 2));
+  wall.rotation.y = Math.atan2(-dx, -dz);
+  const signZ = WALL_THICKNESS / 2 + 0.02;
+
+  if (!doorTarget) {
+    addBox(wall, [ROOM_SIZE, CEILING_HEIGHT, WALL_THICKNESS], [0, CEILING_HEIGHT / 2, 0], room.wall);
+    const sign = makeSign(`ROOM ${id}`, 6, 1.8, '#ffffff', '#1b1340');
+    sign.position.set(0, 2.3, signZ);
+    wall.add(sign);
+    return wall;
+  }
+
+  const sideWidth = (ROOM_SIZE - DOOR_WIDTH) / 2;
+  const sideCenterX = DOOR_WIDTH / 2 + sideWidth / 2;
+  addBox(wall, [sideWidth, CEILING_HEIGHT, WALL_THICKNESS], [-sideCenterX, CEILING_HEIGHT / 2, 0], room.wall);
+  addBox(wall, [sideWidth, CEILING_HEIGHT, WALL_THICKNESS], [sideCenterX, CEILING_HEIGHT / 2, 0], room.wall);
+  const lintelHeight = CEILING_HEIGHT - DOOR_HEIGHT;
+  addBox(wall, [DOOR_WIDTH, lintelHeight, WALL_THICKNESS], [0, DOOR_HEIGHT + lintelHeight / 2, 0], room.wall);
+
+  const ownSign = makeSign(`ROOM ${id}`, 3, 1.1, '#ffffff', '#1b1340');
+  ownSign.position.set(-sideCenterX, 2.3, signZ);
+  wall.add(ownSign);
+
+  const destinationSign = makeSign(`→ ROOM ${doorTarget}`, DOOR_WIDTH - 0.2, lintelHeight - 0.2, '#1b1340', '#ffffff');
+  destinationSign.position.set(0, DOOR_HEIGHT + lintelHeight / 2, signZ);
+  wall.add(destinationSign);
+
+  if (isDoorLocked(id, doorTarget)) {
+    const panel = buildDoorPanel();
+    wall.add(panel);
+    doorPanels.set(`${id}>${doorTarget}`, panel);
+  }
+  return wall;
+}
+
+const LANDMARK_BUILDERS = {
+  crystal: (accent) => {
+    const mesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.7), new THREE.MeshLambertMaterial({ color: accent, emissive: accent, emissiveIntensity: 0.6 }));
+    mesh.scale.y = 1.6;
+    mesh.position.y = 1.4;
+    return { object: mesh, spin: 0.8 };
+  },
+  totem: (accent) => {
+    const group = new THREE.Group();
+    [0xff9f1c, 0xff2d95, 0x1e88ff].forEach((color, i) => addBox(group, [0.9 - i * 0.15, 0.7, 0.9 - i * 0.15], [0, 0.35 + i * 0.7, 0], color));
+    const top = new THREE.Mesh(new THREE.IcosahedronGeometry(0.35), new THREE.MeshLambertMaterial({ color: accent, emissive: accent, emissiveIntensity: 0.7 }));
+    top.position.y = 2.4;
+    group.add(top);
+    return { object: group, spin: 0.5 };
+  },
+  cones: (accent) => {
+    const group = new THREE.Group();
+    [1, 0.75, 0.5].forEach((radius, i) => {
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(radius, 0.9, 6), new THREE.MeshLambertMaterial({ color: accent, emissive: accent, emissiveIntensity: 0.15 + i * 0.2 }));
+      cone.position.y = 0.45 + i * 0.8;
+      group.add(cone);
+    });
+    return { object: group, spin: 0.6 };
+  },
+  cubes: (accent) => {
+    const group = new THREE.Group();
+    [[-0.5, 0.4, 0], [0.5, 0.4, 0], [0, 1.2, 0]].forEach(([x, y, z]) => {
+      const cube = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.8, 0.8), new THREE.MeshLambertMaterial({ color: accent, emissive: accent, emissiveIntensity: 0.4 }));
+      cube.position.set(x, y, z);
+      cube.rotation.y = 0.4;
+      group.add(cube);
+    });
+    return { object: group, spin: -0.7 };
+  },
+  pyramid: (accent) => {
+    const mesh = new THREE.Mesh(new THREE.TetrahedronGeometry(1), new THREE.MeshLambertMaterial({ color: accent, emissive: accent, emissiveIntensity: 0.6 }));
+    mesh.position.y = 1.2;
+    return { object: mesh, spin: 1.0 };
+  },
+};
+
+// ---------- Creatures ----------
+
+const ROAR_SECONDS = 1.8;
+const DEFEAT_TOPPLE_SECONDS = 0.5;
+const DEFEAT_LINGER_SECONDS = 0.6;
+const DEFEAT_SHRINK_SECONDS = 0.4;
+const CHEST_WALL_OFFSET = 3.6;
+const WING_REST_ANGLE = 0.9;
+const DRAGON_WALL_OFFSET = 3.2;
+const DRAGON_SCALE = 0.8;
+const DRAGON_PALETTE = {
+  skin: 0x34c759, shade: 0x1f8f3d, belly: 0xf5e6a1, horn: 0xfff3c4, wing: 0xff8a3d, spike: 0xff5e5e,
+};
+
+let audioContext = null;
+
+function getAudioContext() {
+  audioContext = audioContext || new (window.AudioContext || window.webkitAudioContext)();
+  audioContext.resume();
+  return audioContext;
+}
+
+function playHit() {
+  getAudioContext();
+  const start = audioContext.currentTime;
+  const end = start + 0.18;
+
+  const noiseBuffer = audioContext.createBuffer(1, Math.floor(audioContext.sampleRate * 0.18), audioContext.sampleRate);
+  const samples = noiseBuffer.getChannelData(0);
+  for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+  const noise = audioContext.createBufferSource();
+  noise.buffer = noiseBuffer;
+  const crunch = audioContext.createBiquadFilter();
+  crunch.type = 'bandpass';
+  crunch.frequency.value = 1400;
+
+  const thud = audioContext.createOscillator();
+  thud.type = 'triangle';
+  thud.frequency.setValueAtTime(200, start);
+  thud.frequency.exponentialRampToValueAtTime(70, end);
+
+  const master = audioContext.createGain();
+  master.gain.setValueAtTime(0.45, start);
+  master.gain.exponentialRampToValueAtTime(0.0001, end);
+
+  noise.connect(crunch).connect(master);
+  thud.connect(master);
+  master.connect(audioContext.destination);
+  noise.start(start);
+  thud.start(start);
+  thud.stop(end);
+}
+
+function playTone({ fromHz, toHz = fromHz, delay = 0, seconds, type = 'sine', volume = 0.2 }) {
+  getAudioContext();
+  const start = audioContext.currentTime + delay;
+  const end = start + seconds;
+  const osc = audioContext.createOscillator();
+  const gain = audioContext.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(fromHz, start);
+  osc.frequency.exponentialRampToValueAtTime(toHz, end);
+  gain.gain.setValueAtTime(volume, start);
+  gain.gain.exponentialRampToValueAtTime(0.0001, end);
+  osc.connect(gain).connect(audioContext.destination);
+  osc.start(start);
+  osc.stop(end);
+}
+
+const playPickup = () => [660, 880, 1320].forEach((hz, i) => playTone({ fromHz: hz, delay: i * 0.09, seconds: 0.25 }));
+const playUnlock = () => {
+  playTone({ fromHz: 220, toHz: 110, seconds: 0.15, type: 'square', volume: 0.15 });
+  playTone({ fromHz: 880, delay: 0.15, seconds: 0.2 });
+};
+const playDefeat = () => playTone({ fromHz: 320, toHz: 50, seconds: 0.7, type: 'sawtooth', volume: 0.25 });
+const playCreak = () => playTone({ fromHz: 90, toHz: 160, seconds: 0.4, type: 'sawtooth', volume: 0.1 });
+
+function playRoar() {
+  getAudioContext();
+  const start = audioContext.currentTime;
+  const end = start + 1.1;
+
+  const filter = audioContext.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.value = 520;
+  const master = audioContext.createGain();
+  master.gain.setValueAtTime(0.0001, start);
+  master.gain.exponentialRampToValueAtTime(0.3, start + 0.06);
+  master.gain.exponentialRampToValueAtTime(0.0001, end);
+  filter.connect(master).connect(audioContext.destination);
+
+  [['sawtooth', 120, 60], ['square', 60, 38]].forEach(([type, fromHz, toHz]) => {
+    const osc = audioContext.createOscillator();
+    osc.type = type;
+    osc.frequency.setValueAtTime(fromHz, start);
+    osc.frequency.exponentialRampToValueAtTime(toHz, end);
+    osc.connect(filter);
+    osc.start(start);
+    osc.stop(end);
+  });
+
+  const growl = audioContext.createOscillator();
+  const growlDepth = audioContext.createGain();
+  growl.frequency.value = 28;
+  growlDepth.gain.value = 0.15;
+  growl.connect(growlDepth).connect(master.gain);
+  growl.start(start);
+  growl.stop(end);
+}
+
+function addMesh(parent, geometry, material, [x, y, z], [rx = 0, ry = 0, rz = 0] = []) {
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.position.set(x, y, z);
+  mesh.rotation.set(rx, ry, rz);
+  parent.add(mesh);
+  return mesh;
+}
+
+function makeWing(side, material) {
+  const outline = new THREE.Shape();
+  outline.moveTo(0, 0.5);
+  outline.lineTo(1.6, 0.1);
+  outline.lineTo(0.2, -0.5);
+  const geometry = new THREE.ShapeGeometry(outline);
+  geometry.rotateX(-Math.PI / 2);
+  const pivot = new THREE.Group();
+  pivot.position.set(side * 0.55, 1.5, -0.1);
+  const membrane = new THREE.Mesh(geometry, material);
+  membrane.scale.x = side;
+  pivot.add(membrane);
+  return pivot;
+}
+
+// Faces local +Z; feet at the origin.
+function buildDragon() {
+  const { skin, shade, belly, horn, wing, spike } = DRAGON_PALETTE;
+  const group = new THREE.Group();
+  const sphere = new THREE.SphereGeometry(1, 10, 8);
+  const wingMaterial = new THREE.MeshLambertMaterial({ color: wing, side: THREE.DoubleSide });
+  const eyeMaterial = new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x000000 });
+
+  addMesh(group, sphere, lambert(skin), [0, 1.0, 0]).scale.set(0.7, 0.6, 0.95);
+  addMesh(group, sphere, lambert(belly), [0, 0.82, 0.12]).scale.set(0.6, 0.45, 0.85);
+  [[-0.4, 0.5], [0.4, 0.5], [-0.4, -0.5], [0.4, -0.5]].forEach(([x, z]) => {
+    addBox(group, [0.26, 0.5, 0.3], [x, 0.25, z], shade);
+  });
+  [0.5, 0.2, -0.1, -0.4].forEach((z) => {
+    const backY = 1.0 + 0.6 * Math.sqrt(1 - (z / 0.95) ** 2);
+    addMesh(group, new THREE.ConeGeometry(0.1, 0.3, 4), lambert(spike), [0, backY + 0.08, z]);
+  });
+
+  const neck = new THREE.Group();
+  neck.position.set(0, 1.3, 0.55);
+  neck.rotation.x = 0.5;
+  addMesh(neck, new THREE.CylinderGeometry(0.2, 0.3, 0.8, 8), lambert(skin), [0, 0.4, 0]);
+  group.add(neck);
+
+  const head = new THREE.Group();
+  head.position.set(0, 0.8, 0);
+  neck.add(head);
+  addBox(head, [0.55, 0.45, 0.6], [0, 0, 0], skin);
+  addBox(head, [0.36, 0.26, 0.4], [0, -0.05, 0.4], skin);
+  const jaw = new THREE.Group();
+  jaw.position.set(0, -0.2, 0.15);
+  addBox(jaw, [0.32, 0.09, 0.4], [0, 0, 0.2], shade);
+  head.add(jaw);
+  [-1, 1].forEach((side) => {
+    addMesh(head, sphere, eyeMaterial, [side * 0.2, 0.13, 0.22]).scale.setScalar(0.1);
+    addMesh(head, sphere, lambert(0x000000), [side * 0.2, 0.13, 0.31]).scale.setScalar(0.05);
+    addMesh(head, new THREE.ConeGeometry(0.07, 0.35, 5), lambert(horn), [side * 0.18, 0.4, -0.12], [-0.5, 0, 0]);
+  });
+
+  const wings = [-1, 1].map((side) => {
+    const pivot = makeWing(side, wingMaterial);
+    group.add(pivot);
+    return { pivot, side };
+  });
+
+  const tailBase = new THREE.Group();
+  tailBase.position.set(0, 0.9, -0.7);
+  addMesh(tailBase, new THREE.ConeGeometry(0.3, 0.5, 8), lambert(skin), [0, 0, -0.25], [-Math.PI / 2, 0, 0]);
+  const tailTip = new THREE.Group();
+  tailTip.position.set(0, 0, -0.5);
+  addMesh(tailTip, new THREE.ConeGeometry(0.18, 0.45, 8), lambert(shade), [0, 0, -0.22], [-Math.PI / 2, 0, 0]);
+  tailBase.add(tailTip);
+  group.add(tailBase);
+
+  const speechBubble = makeSign('ROAR!', 2.2, 0.9, '#fff04d', '#c1121f');
+  speechBubble.position.set(0, 3.1, 0.4);
+  speechBubble.visible = false;
+  group.add(speechBubble);
+
+  let roarRemaining = 0;
+  let defeatElapsed = null; // null while alive
+
+  function playDefeatAnimation(deltaSeconds) {
+    defeatElapsed += deltaSeconds;
+    const toppleProgress = Math.min(1, defeatElapsed / DEFEAT_TOPPLE_SECONDS);
+    const shrinkProgress = Math.min(1, Math.max(0, (defeatElapsed - DEFEAT_TOPPLE_SECONDS - DEFEAT_LINGER_SECONDS) / DEFEAT_SHRINK_SECONDS));
+    group.rotation.x = 0;
+    group.rotation.z = toppleProgress * (Math.PI / 2);
+    group.position.y = 0.6 * toppleProgress;
+    group.scale.setScalar(DRAGON_SCALE * (1 - shrinkProgress));
+    group.visible = shrinkProgress < 1;
+    speechBubble.visible = false;
+    eyeMaterial.emissive.setHex(0x000000);
+  }
+
+  return {
+    group,
+    get isAlive() {
+      return defeatElapsed === null;
+    },
+    defeat() {
+      defeatElapsed = 0;
+    },
+    react() {
+      if (defeatElapsed !== null) return;
+      roarRemaining = ROAR_SECONDS;
+      playRoar();
+    },
+    update(seconds, deltaSeconds) {
+      if (defeatElapsed !== null) {
+        playDefeatAnimation(deltaSeconds);
+        return;
+      }
+      roarRemaining = Math.max(0, roarRemaining - deltaSeconds);
+      const isRoaring = roarRemaining > 0;
+      const roarIntensity = isRoaring ? Math.sin(Math.PI * (1 - roarRemaining / ROAR_SECONDS)) : 0;
+
+      group.position.y = Math.sin(seconds * 2) * 0.04;
+      group.rotation.x = -0.25 * roarIntensity;
+      group.scale.setScalar(DRAGON_SCALE * (1 + 0.12 * roarIntensity));
+      head.rotation.x = -0.5 - 0.5 * roarIntensity;
+      jaw.rotation.x = 0.05 + 0.75 * roarIntensity;
+
+      const flapAngle = isRoaring ? Math.sin(seconds * 18) * 0.5 : Math.sin(seconds * 2.5) * 0.12;
+      wings.forEach(({ pivot, side }) => { pivot.rotation.z = side * (WING_REST_ANGLE + flapAngle); });
+
+      tailBase.rotation.y = Math.sin(seconds * 1.6) * 0.3;
+      tailTip.rotation.y = Math.sin(seconds * 1.6 - 0.8) * 0.4;
+
+      eyeMaterial.emissive.setHex(isRoaring ? 0xff0000 : 0x000000);
+      speechBubble.visible = isRoaring;
+    },
+  };
+}
+
+// Faces local +Z; feet at the origin. The lid hinges at the back edge.
+function buildChest() {
+  const group = new THREE.Group();
+  const wood = 0x8b5a2b;
+  const gold = 0xf2b705;
+  addBox(group, [1.3, 0.6, 0.9], [0, 0.3, 0], wood);
+  [-0.4, 0.4].forEach((x) => addBox(group, [0.12, 0.62, 0.94], [x, 0.3, 0], gold));
+  addBox(group, [0.22, 0.24, 0.06], [0, 0.5, 0.47], gold);
+
+  const lid = new THREE.Group();
+  lid.position.set(0, 0.6, -0.45);
+  addBox(lid, [1.3, 0.28, 0.9], [0, 0.14, 0.45], 0xa0692f);
+  [-0.4, 0.4].forEach((x) => addBox(lid, [0.12, 0.3, 0.94], [x, 0.14, 0.45], gold));
+  group.add(lid);
+
+  const glow = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.02, 0.7), new THREE.MeshBasicMaterial({ color: 0xffe066 }));
+  glow.position.y = 0.61;
+  glow.visible = false;
+  group.add(glow);
+
+  const treasure = createSwordModel();
+  treasure.scale.setScalar(1.3);
+  treasure.position.y = 0.6;
+  treasure.visible = false;
+  group.add(treasure);
+
+  const chest = {
+    group,
+    isOpen: false,
+    async open() {
+      chest.isOpen = true;
+      playCreak();
+      glow.visible = true;
+      await tween(CHEST_LID_MS, (t) => { lid.rotation.x = -1.9 * t; });
+      treasure.visible = true;
+      await tween(CHEST_REVEAL_MS, (t) => {
+        treasure.position.y = 0.6 + 1.0 * t;
+        treasure.rotation.y = Math.PI * 4 * t;
+      });
+      treasure.visible = false;
+    },
+  };
+  return chest;
+}
+
+const CREATURE_BUILDERS = { dragon: buildDragon };
+const PROP_BUILDERS = { chest: buildChest };
+const creaturesByRoom = new Map();
+const propsByRoom = new Map();
+
+const spinners = [];
+
+// Stands the entity against the wall facing the room's (only) door, looking at it.
+function placeOppositeDoor(entity, roomGroup, room, doors, offset) {
+  const doorHeading = Number(Object.keys(doors)[0]);
+  const { dx, dz } = HEADINGS[doorHeading];
+  entity.group.position.set(room.x - dx * offset, 0, room.z - dz * offset);
+  entity.group.rotation.y = Math.atan2(dx, dz);
+  entity.heading = oppositeOf(doorHeading); // the heading a player must face to be looking at it
+  roomGroup.add(entity.group);
+}
+
+function buildRoom(scene, id, room) {
+  const group = new THREE.Group();
+  const ceilingColor = 0xffffff;
+
+  addBox(group, [ROOM_SIZE, 0.2, ROOM_SIZE], [room.x, -0.1, room.z], room.floor);
+  addBox(group, [ROOM_SIZE, 0.2, ROOM_SIZE], [room.x, CEILING_HEIGHT + 0.1, room.z], ceilingColor);
+  HEADINGS.forEach((_, heading) => group.add(buildWall(room, id, heading, doorsByRoom[id][heading])));
+
+  const { object, spin } = LANDMARK_BUILDERS[room.landmark](room.accent);
+  const corner = ROOM_SIZE / 2 - 1.6;
+  object.position.x += room.x + corner;
+  object.position.z += room.z + corner;
+  group.add(object);
+  spinners.push({ object, speed: spin });
+
+  if (room.creature) {
+    const creature = CREATURE_BUILDERS[room.creature]();
+    placeOppositeDoor(creature, group, room, doorsByRoom[id], DRAGON_WALL_OFFSET);
+    creaturesByRoom.set(id, creature);
+  }
+  if (room.prop) {
+    const prop = PROP_BUILDERS[room.prop]();
+    placeOppositeDoor(prop, group, room, doorsByRoom[id], CHEST_WALL_OFFSET);
+    propsByRoom.set(id, prop);
+  }
+
+  const light = new THREE.PointLight(0xffffff, 28, 0, 2);
+  light.position.set(room.x, CEILING_HEIGHT - 0.5, room.z);
+  group.add(light);
+
+  scene.add(group);
+}
+
+function buildHallway(scene, from, heading, to) {
+  const { dx, dz } = HEADINGS[heading];
+  const start = ROOMS[from];
+  const midpointOffset = ROOM_SIZE / 2 + HALLWAY_LENGTH / 2;
+  const hallway = new THREE.Group();
+  hallway.position.set(start.x + dx * midpointOffset, 0, start.z + dz * midpointOffset);
+  hallway.rotation.y = Math.atan2(dx, dz);
+
+  const wallColor = 0xe9e6f5;
+  const side = DOOR_WIDTH / 2 + 0.1;
+  addBox(hallway, [DOOR_WIDTH, 0.2, HALLWAY_LENGTH], [0, -0.1, 0], 0xb3aed1);
+  addBox(hallway, [DOOR_WIDTH, 0.2, HALLWAY_LENGTH], [0, DOOR_HEIGHT + 0.1, 0], wallColor);
+  addBox(hallway, [0.2, DOOR_HEIGHT, HALLWAY_LENGTH], [-side, DOOR_HEIGHT / 2, 0], wallColor);
+  addBox(hallway, [0.2, DOOR_HEIGHT, HALLWAY_LENGTH], [side, DOOR_HEIGHT / 2, 0], wallColor);
+  scene.add(hallway);
+}
+
+// ---------- Renderer & camera ----------
+
+const canvas = document.getElementById('scene');
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+} catch (err) {
+  const fallback = document.getElementById('fallback');
+  fallback.style.display = 'grid';
+  fallback.textContent = 'WebGL is not available in this browser.';
+  throw err;
+}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x1b1340);
+scene.add(new THREE.AmbientLight(0xffffff, 1.7));
+
+const camera = new THREE.PerspectiveCamera(70, 1, 0.1, 100);
+camera.rotation.order = 'YXZ';
+
+function resize() {
+  renderer.setSize(window.innerWidth, window.innerHeight, false);
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+resize();
+
+Object.entries(ROOMS).forEach(([id, room]) => buildRoom(scene, id, room));
+CONNECTIONS.forEach(([from, heading, to]) => buildHallway(scene, from, heading, to));
+
+// ---------- Player state ----------
+
+const player = { room: 'A', heading: 0, yaw: 0, x: ROOMS.A.x, z: ROOMS.A.z, busy: false };
+
+function applyPlayerToCamera() {
+  camera.position.set(player.x, EYE_HEIGHT, player.z);
+  camera.rotation.y = player.yaw;
+}
+
+const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+
+function tween(durationMs, onProgress) {
+  return new Promise((resolve) => {
+    const startedAt = performance.now();
+    function step(now) {
+      const t = Math.min(1, (now - startedAt) / durationMs);
+      onProgress(easeInOut(t));
+      if (t < 1) requestAnimationFrame(step);
+      else resolve();
+    }
+    requestAnimationFrame(step);
+  });
+}
+
+const doorAhead = () => doorsByRoom[player.room][player.heading];
+
+async function turn(direction) {
+  if (player.busy) return;
+  player.busy = true;
+  updateHud();
+  const startYaw = player.yaw;
+  await tween(TURN_MS, (t) => { player.yaw = startYaw + direction * (Math.PI / 2) * t; });
+  player.yaw = startYaw + direction * (Math.PI / 2);
+  player.heading = (player.heading + direction + 4) % 4;
+  player.busy = false;
+  updateHud();
+}
+
+async function unlockDoor(from, to) {
+  const doorKey = `${from}>${to}`;
+  const panel = doorPanels.get(doorKey);
+  playUnlock();
+  await tween(UNLOCK_MS, (t) => { panel.position.y = (DOOR_HEIGHT + 0.2) * t; });
+  panel.visible = false;
+  lockedDoors.delete(doorKey);
+  showToast('The door unlocked! 🔓');
+}
+
+async function walkThroughDoor() {
+  const destination = doorAhead();
+  if (player.busy || !destination) return;
+  const needsKey = isDoorLocked(player.room, destination);
+  if (needsKey && !inventory.key) return;
+  player.busy = true;
+  updateHud();
+  if (needsKey) await unlockDoor(player.room, destination);
+  const { x: startX, z: startZ } = player;
+  const target = ROOMS[destination];
+  let creatureNotified = false;
+  await tween(WALK_MS, (t) => {
+    player.x = startX + (target.x - startX) * t;
+    player.z = startZ + (target.z - startZ) * t;
+    if (!creatureNotified && t >= CREATURE_NOTICE_PROGRESS) {
+      creatureNotified = true;
+      creaturesByRoom.get(destination)?.react();
+    }
+  });
+  player.x = target.x;
+  player.z = target.z;
+  player.room = destination;
+  player.busy = false;
+  updateHud();
+}
+
+// ---------- Sword ----------
+
+const SWING_MS = 450;
+const SWING_HIT_PROGRESS = 0.5;
+const SWORD_SCALE = 0.55;
+const SWORD_REST = { x: -0.3, z: 0.35, px: 0.45, py: -0.4, pz: -0.7 };
+
+function createSwordModel() {
+  const model = new THREE.Group();
+  addBox(model, [0.09, 0.7, 0.025], [0, 0.45, 0], 0xaab4c2);
+  addMesh(model, new THREE.ConeGeometry(0.0636, 0.14, 4), lambert(0xaab4c2), [0, 0.87, 0], [0, Math.PI / 4, 0]);
+  addBox(model, [0.3, 0.05, 0.08], [0, 0.07, 0], 0xf2b705);
+  addBox(model, [0.06, 0.22, 0.06], [0, -0.06, 0], 0x7a4a21);
+  addBox(model, [0.09, 0.05, 0.09], [0, -0.19, 0], 0xf2b705);
+  return model;
+}
+
+function buildSword() {
+  const sword = createSwordModel();
+  sword.scale.setScalar(SWORD_SCALE);
+  sword.position.set(SWORD_REST.px, SWORD_REST.py, SWORD_REST.pz);
+  sword.rotation.set(SWORD_REST.x, 0, SWORD_REST.z);
+  camera.add(sword);
+  return sword;
+}
+
+scene.add(camera); // the sword is a child of the camera, so the camera must be in the scene
+const sword = buildSword();
+
+// ---------- Inventory & interactions ----------
+
+const inventory = { sword: false, key: false };
+const ITEM_ICONS = [['sword', '🗡️'], ['key', '🗝️']];
+const TOAST_MS = 2800;
+let toastTimer = null;
+
+function showToast(message) {
+  const toast = document.getElementById('toast');
+  toast.textContent = message;
+  toast.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toast.hidden = true; }, TOAST_MS);
+}
+
+function collectItem(name, message) {
+  inventory[name] = true;
+  renderHotbar();
+  playPickup();
+  showToast(message);
+}
+
+function facingProp() {
+  const prop = propsByRoom.get(player.room);
+  return prop && prop.heading === player.heading ? prop : undefined;
+}
+
+async function openChest() {
+  const chest = facingProp();
+  if (player.busy || !chest || chest.isOpen) return;
+  player.busy = true;
+  updateHud();
+  await chest.open();
+  collectItem('sword', 'You found a SWORD! 🗡️ Now you can Attack.');
+  player.busy = false;
+  updateHud();
+}
+
+// Returns true when the swing defeated a creature.
+function strikeAhead() {
+  const creature = creaturesByRoom.get(player.room);
+  const isHit = creature && creature.isAlive && creature.heading === player.heading;
+  if (!isHit) return false;
+  playHit();
+  playDefeat();
+  creature.defeat();
+  return true;
+}
+
+async function attack() {
+  if (player.busy || !inventory.sword) return;
+  player.busy = true;
+  updateHud();
+  let strikeChecked = false;
+  let defeatedCreature = false;
+  await tween(SWING_MS, (t) => {
+    const swing = Math.sin(Math.PI * t);
+    sword.rotation.set(SWORD_REST.x - 1.3 * swing, 0, SWORD_REST.z + 0.9 * swing);
+    sword.position.x = SWORD_REST.px - 0.3 * swing;
+    if (!strikeChecked && t >= SWING_HIT_PROGRESS) {
+      strikeChecked = true;
+      defeatedCreature = strikeAhead();
+    }
+  });
+  sword.rotation.set(SWORD_REST.x, 0, SWORD_REST.z);
+  sword.position.x = SWORD_REST.px;
+  if (defeatedCreature) collectItem('key', 'You defeated the dragon and found a KEY! 🗝️');
+  player.busy = false;
+  updateHud();
+}
+
+// ---------- HUD ----------
+
+const HOTBAR_SLOTS = 9;
+const SELECTED_SLOT = 0;
+
+function renderHotbar() {
+  const icons = ITEM_ICONS.filter(([name]) => inventory[name]).map(([, icon]) => icon);
+  document.getElementById('hotbar').innerHTML = Array.from({ length: HOTBAR_SLOTS }, (_, index) => (
+    `<div class="slot${index === SELECTED_SLOT ? ' selected' : ''}">${icons[index] || ''}</div>`
+  )).join('');
+}
+
+const roomNameEl = document.getElementById('room-name');
+const turnLeftButton = document.getElementById('turn-left');
+const turnRightButton = document.getElementById('turn-right');
+const walkButton = document.getElementById('walk');
+const attackButton = document.getElementById('attack');
+const openChestButton = document.getElementById('open-chest');
+const minimap = document.getElementById('minimap');
+const minimapCtx = minimap.getContext('2d');
+
+function updateHud() {
+  roomNameEl.textContent = `You are in: ROOM ${player.room}`;
+  const destination = doorAhead();
+  const isLocked = Boolean(destination) && isDoorLocked(player.room, destination);
+  const canWalk = Boolean(destination) && (!isLocked || inventory.key);
+  const chest = facingProp();
+
+  sword.visible = inventory.sword;
+  turnLeftButton.disabled = player.busy;
+  turnRightButton.disabled = player.busy;
+  attackButton.disabled = player.busy || !inventory.sword;
+  attackButton.textContent = inventory.sword ? '⚔ Attack' : '⚔ No Sword';
+  walkButton.disabled = player.busy || !canWalk;
+  walkButton.textContent = walkButtonLabel(destination, isLocked);
+  openChestButton.hidden = !(chest && !chest.isOpen);
+  openChestButton.disabled = player.busy;
+}
+
+function walkButtonLabel(destination, isLocked) {
+  if (!destination) return 'Wall Ahead';
+  if (!isLocked) return '↑ Walk Through Door';
+  return inventory.key ? '🔑 Unlock & Walk' : '🔒 Locked — needs key';
+}
+
+const MAP_EXTENT = ROOM_SPACING + ROOM_SIZE / 2 + 1;
+const mapPoint = (worldX, worldZ) => {
+  const scale = minimap.width / (2 * MAP_EXTENT);
+  return [(worldX + MAP_EXTENT) * scale, (worldZ + MAP_EXTENT) * scale, scale];
+};
+
+function drawMinimap() {
+  const ctx = minimapCtx;
+  const { width, height } = minimap;
+  ctx.clearRect(0, 0, width, height);
+
+  const hallwayColor = '#b3aed1';
+  CONNECTIONS.forEach(([from, heading]) => {
+    const { dx, dz } = HEADINGS[heading];
+    const start = ROOMS[from];
+    const [px, pz, scale] = mapPoint(start.x + dx * (ROOM_SPACING / 2), start.z + dz * (ROOM_SPACING / 2));
+    const lengthAlongX = dx !== 0 ? HALLWAY_LENGTH : DOOR_WIDTH;
+    const lengthAlongZ = dz !== 0 ? HALLWAY_LENGTH : DOOR_WIDTH;
+    ctx.fillStyle = hallwayColor;
+    ctx.fillRect(px - (lengthAlongX * scale) / 2, pz - (lengthAlongZ * scale) / 2, lengthAlongX * scale, lengthAlongZ * scale);
+  });
+
+  Object.entries(ROOMS).forEach(([id, room]) => {
+    const [px, pz, scale] = mapPoint(room.x, room.z);
+    const size = ROOM_SIZE * scale;
+    const isCurrent = id === player.room;
+    ctx.fillStyle = `#${room.wall.toString(16).padStart(6, '0')}`;
+    ctx.fillRect(px - size / 2, pz - size / 2, size, size);
+    ctx.lineWidth = isCurrent ? 8 : 3;
+    ctx.strokeStyle = '#1b1340';
+    ctx.strokeRect(px - size / 2, pz - size / 2, size, size);
+    ctx.fillStyle = '#1b1340';
+    ctx.font = `800 ${size * 0.4}px "Trebuchet MS", sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(id, px, pz - size * 0.18);
+  });
+
+  const [playerX, playerZ, scale] = mapPoint(player.x, player.z);
+  ctx.save();
+  ctx.translate(playerX, playerZ + 0);
+  ctx.rotate(-player.yaw);
+  const arrow = 3.2 * scale;
+  ctx.beginPath();
+  ctx.moveTo(0, -arrow);
+  ctx.lineTo(arrow * 0.7, arrow * 0.8);
+  ctx.lineTo(0, arrow * 0.35);
+  ctx.lineTo(-arrow * 0.7, arrow * 0.8);
+  ctx.closePath();
+  ctx.fillStyle = '#e11d48';
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 3;
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
+turnLeftButton.addEventListener('click', () => turn(1));
+turnRightButton.addEventListener('click', () => turn(-1));
+walkButton.addEventListener('click', walkThroughDoor);
+attackButton.addEventListener('click', attack);
+openChestButton.addEventListener('click', openChest);
+
+const KEY_ACTIONS = {
+  ArrowLeft: () => turn(1),
+  ArrowRight: () => turn(-1),
+  ArrowUp: walkThroughDoor,
+  ' ': attack,
+  e: openChest,
+};
+window.addEventListener('keydown', (event) => {
+  const action = KEY_ACTIONS[event.key];
+  if (!action) return;
+  event.preventDefault();
+  action();
+});
+
+// ---------- Voice control ----------
+
+// <voice-logic>
+
+const VOICE_PHRASES = {
+  turnLeft: ['turn left', 'look left', 'go left', 'left'],
+  turnRight: ['turn right', 'look right', 'go right', 'right'],
+  walk: [
+    'go through door', 'walk through door', 'go through', 'walk through', 'go in', 'next room', 'open door', 'unlock door', 'use key',
+    'unlock', 'forward', 'ahead', 'through', 'enter', 'walk', 'door', 'go',
+  ],
+  attack: ['attack', 'hit', 'swing', 'slash', 'chop', 'stab', 'strike', 'smash', 'fight', 'sword'],
+  openChest: ['open the chest', 'open chest', 'open box', 'chest', 'treasure'],
+  open: ['open it', 'open'], // the chest if one is ahead, otherwise the door
+};
+const VOICE_SOUND_ALIKES = { turnLeft: ['lift'], turnRight: ['write'] };
+const FILLER_WORDS = new Set(['the', 'a', 'an', 'please', 'now', 'then', 'and', 'just']);
+
+function speechTokens(text) {
+  return text.toLowerCase().replace(/[^a-z0-9'\s]/g, ' ').split(/\s+/).filter((word) => word && !FILLER_WORDS.has(word));
+}
+
+// Longest phrases first, so "go left" is a turn and not "go" followed by "left".
+function buildPhraseTable(allowSoundAlikes) {
+  const table = [];
+  Object.entries(VOICE_PHRASES).forEach(([action, phrases]) => {
+    const alikes = allowSoundAlikes ? VOICE_SOUND_ALIKES[action] || [] : [];
+    [...phrases, ...alikes].forEach((phrase) => table.push({ action, words: speechTokens(phrase) }));
+  });
+  return table.sort((a, b) => b.words.length - a.words.length);
+}
+
+function findVoiceCommands(text, phraseTable) {
+  const tokens = speechTokens(text);
+  const actions = [];
+  for (let i = 0; i < tokens.length;) {
+    const match = phraseTable.find(({ words }) => words.every((word, offset) => tokens[i + offset] === word));
+    if (match) {
+      actions.push(match.action);
+      i += match.words.length;
+    } else {
+      i++;
+    }
+  }
+  return actions;
+}
+
+// </voice-logic>
+
+const COMMAND_GRACE_MS = 400; // an interim "go" may still become "go left"
+const MAX_QUEUED_COMMANDS = 2;
+const VOICE_RESTART_MS = 250;
+const VOICE_RESTART_BACKOFF_MS = 1500;
+const VOICE_RAPID_END_MS = 1000;
+const VOICE_FATAL_ERRORS = ['not-allowed', 'service-not-allowed', 'audio-capture', 'language-not-supported'];
+const VOICE_ROUTINE_ERRORS = ['no-speech', 'aborted'];
+const MAX_FAILED_RESTARTS = 4;
+const VOICE_ERROR_EXPLANATIONS = {
+  network: 'speech service unreachable — Chrome needs internet access (Brave and some browsers block it)',
+  'not-allowed': 'microphone permission denied',
+  'service-not-allowed': 'speech service blocked in this browser',
+  'audio-capture': 'no microphone found',
+  'language-not-supported': 'language not supported',
+  'no-speech': 'no speech heard',
+  aborted: 'interrupted',
+};
+const VOICE_STATUS_TEXT = {
+  starting: 'Starting… allow the microphone if asked',
+  listening: 'Listening',
+  restarting: 'Restarting…',
+  error: 'Voice stopped',
+  off: '',
+};
+
+const voiceToggle = document.getElementById('voice-toggle');
+const voiceCard = document.getElementById('voice-card');
+const voiceStatusEl = document.getElementById('voice-status');
+const voiceStatusTextEl = document.getElementById('voice-status-text');
+const voiceTranscriptEl = document.getElementById('voice-transcript');
+const voiceCommandEl = document.getElementById('voice-command');
+const soundAlikesOption = document.getElementById('voice-soundalikes');
+
+function planWalk() {
+  const destination = doorAhead();
+  if (!destination) return { refusal: 'Wall ahead — no door' };
+  if (isDoorLocked(player.room, destination) && !inventory.key) return { refusal: 'The door is locked — find a key' };
+  return { label: '↑ Walk through door', run: walkThroughDoor };
+}
+
+function planOpenChest() {
+  const chest = facingProp();
+  if (!chest || chest.isOpen) return { refusal: 'No chest to open here' };
+  return { label: '✋ Open chest', run: openChest };
+}
+
+function planCommand(action) {
+  switch (action) {
+    case 'turnLeft': return { label: '⟲ Turn left', run: () => turn(1) };
+    case 'turnRight': return { label: 'Turn right ⟳', run: () => turn(-1) };
+    case 'walk': return planWalk();
+    case 'openChest': return planOpenChest();
+    case 'open': {
+      const chestPlan = planOpenChest();
+      return chestPlan.run ? chestPlan : planWalk();
+    }
+    case 'attack': return inventory.sword ? { label: '⚔ Attack', run: attack } : { refusal: 'You need a sword first' };
+    default: return { refusal: 'Unknown command' };
+  }
+}
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const commandQueue = [];
+let drainingQueue = false;
+
+async function drainCommandQueue() {
+  if (drainingQueue) return;
+  drainingQueue = true;
+  while (commandQueue.length) {
+    while (player.busy) await sleep(40);
+    const plan = planCommand(commandQueue.shift());
+    voiceCommandEl.textContent = plan.run ? `✅ ${plan.label}` : `⚠️ ${plan.refusal}`;
+    if (plan.run) await plan.run();
+  }
+  drainingQueue = false;
+}
+
+function enqueueCommand(action) {
+  if (commandQueue.length >= MAX_QUEUED_COMMANDS) return;
+  commandQueue.push(action);
+  drainCommandQueue();
+}
+
+const SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition = null;
+let wantVoice = false;
+let lastVoiceStartAt = 0;
+let lastVoiceError = null;
+let failedRestarts = 0;
+let heardSomethingThisRun = false;
+let phraseHintsEnabled = true;
+let retryingWithoutHints = false;
+let graceTimer = null;
+const dispatchedCountByResult = new Map(); // result index -> commands already sent; indexes restart each session
+
+function voicePhraseTable() {
+  return buildPhraseTable(soundAlikesOption.checked);
+}
+
+function handleVoiceResults(event) {
+  clearTimeout(graceTimer);
+  const table = voicePhraseTable();
+  let heardText = '';
+  for (let i = event.resultIndex; i < event.results.length; i++) {
+    const result = event.results[i];
+    heardText = result[0].transcript.trim();
+    const commands = findVoiceCommands(heardText, table);
+    const dispatched = dispatchedCountByResult.get(i) || 0;
+    const ready = result.isFinal ? commands.length : Math.max(0, commands.length - 1);
+    commands.slice(dispatched, ready).forEach(enqueueCommand);
+    dispatchedCountByResult.set(i, Math.max(dispatched, ready));
+
+    const hasUnsentTrailingCommand = !result.isFinal && commands.length > Math.max(dispatched, ready);
+    if (hasUnsentTrailingCommand) {
+      graceTimer = setTimeout(() => {
+        const alreadySent = dispatchedCountByResult.get(i) || 0;
+        findVoiceCommands(heardText, voicePhraseTable()).slice(alreadySent).forEach(enqueueCommand);
+        dispatchedCountByResult.set(i, Math.max(alreadySent, commands.length));
+      }, COMMAND_GRACE_MS);
+    }
+  }
+  renderTranscript(event.results);
+}
+
+const TRANSCRIPT_RESULTS_SHOWN = 3;
+const TRANSCRIPT_STALE_MS = 5000;
+let transcriptStaleTimer = null;
+
+function escapeHtml(text) {
+  return text.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+}
+
+function renderTranscript(results) {
+  const recent = Array.from(results).slice(-TRANSCRIPT_RESULTS_SHOWN);
+  voiceTranscriptEl.innerHTML = recent
+    .map((result) => `<span class="${result.isFinal ? '' : 'interim'}">${escapeHtml(result[0].transcript.trim())}</span>`)
+    .join(' ');
+  voiceTranscriptEl.classList.remove('is-stale');
+  clearTimeout(transcriptStaleTimer);
+  transcriptStaleTimer = setTimeout(() => voiceTranscriptEl.classList.add('is-stale'), TRANSCRIPT_STALE_MS);
+}
+
+function applyVoiceHints(target) {
+  if (!phraseHintsEnabled) return;
+  const supportsHints = 'SpeechRecognitionPhrase' in window && 'phrases' in target;
+  if (!supportsHints) return;
+  const phrases = [...new Set(Object.values(VOICE_PHRASES).flat())];
+  try {
+    target.phrases = phrases.map((phrase) => new SpeechRecognitionPhrase(phrase, 5.0));
+  } catch (err) {
+    // hints are optional; recognition works without them
+  }
+}
+
+const explainVoiceError = (code) => VOICE_ERROR_EXPLANATIONS[code] || code;
+
+function setVoiceStatus(state, detail) {
+  voiceStatusEl.dataset.state = state;
+  voiceStatusTextEl.textContent = detail ? `${VOICE_STATUS_TEXT[state]} — ${detail}` : VOICE_STATUS_TEXT[state];
+  syncVoiceToggle();
+}
+
+function startVoice() {
+  lastVoiceStartAt = Date.now();
+  try {
+    recognition.start();
+  } catch (err) {
+    if (err.name !== 'InvalidStateError') setVoiceStatus('error', err.message);
+  }
+}
+
+// The status card stays up after a failure so the reason can be read.
+function syncVoiceToggle() {
+  const showingError = voiceStatusEl.dataset.state === 'error';
+  voiceToggle.textContent = wantVoice ? '🎤 Voice: On' : '🎤 Voice: Off';
+  voiceToggle.classList.toggle('is-on', wantVoice);
+  voiceCard.hidden = !wantVoice && !showingError;
+  document.body.classList.toggle('voice-active', wantVoice);
+  if (!wantVoice) voiceTranscriptEl.textContent = '';
+}
+
+function stopVoiceWithError(detail) {
+  wantVoice = false;
+  clearTimeout(graceTimer);
+  setVoiceStatus('error', detail);
+}
+
+function handleVoiceEnd() {
+  if (!wantVoice) {
+    if (voiceStatusEl.dataset.state !== 'error') setVoiceStatus('off');
+    return;
+  }
+  if (retryingWithoutHints) {
+    retryingWithoutHints = false;
+    setVoiceStatus('restarting', 'retrying without phrase hints');
+    setTimeout(() => { if (wantVoice) startVoice(); }, VOICE_RESTART_MS);
+    return;
+  }
+  const endedQuickly = Date.now() - lastVoiceStartAt < VOICE_RAPID_END_MS;
+  const hadRealError = lastVoiceError !== null && !VOICE_ROUTINE_ERRORS.includes(lastVoiceError);
+  const runFailed = !heardSomethingThisRun && (endedQuickly || hadRealError);
+  failedRestarts = runFailed ? failedRestarts + 1 : 0;
+  const reason = explainVoiceError(lastVoiceError || 'engine stopped immediately');
+
+  if (failedRestarts >= MAX_FAILED_RESTARTS) {
+    stopVoiceWithError(`gave up after ${MAX_FAILED_RESTARTS} tries — ${reason}`);
+    return;
+  }
+  setVoiceStatus('restarting', failedRestarts > 0 ? `try ${failedRestarts + 1}/${MAX_FAILED_RESTARTS}, ${reason}` : '');
+  setTimeout(() => { if (wantVoice) startVoice(); }, endedQuickly ? VOICE_RESTART_BACKOFF_MS : VOICE_RESTART_MS);
+}
+
+function createVoiceRecognition() {
+  const instance = new SpeechRecognitionCtor();
+  instance.continuous = true;
+  instance.interimResults = true;
+  instance.lang = 'en-US';
+  applyVoiceHints(instance);
+
+  instance.onstart = () => {
+    dispatchedCountByResult.clear();
+    heardSomethingThisRun = false;
+    setVoiceStatus('listening');
+  };
+  instance.onresult = (event) => {
+    heardSomethingThisRun = true;
+    failedRestarts = 0;
+    lastVoiceError = null;
+    handleVoiceResults(event);
+  };
+  instance.onerror = (event) => {
+    if (event.error === 'phrases-not-supported') {
+      // Chrome only accepts hints for on-device recognition; carry on without them.
+      phraseHintsEnabled = false;
+      retryingWithoutHints = true;
+      recognition = createVoiceRecognition();
+      return;
+    }
+    lastVoiceError = event.error;
+    if (VOICE_FATAL_ERRORS.includes(event.error)) stopVoiceWithError(explainVoiceError(event.error));
+  };
+  instance.onend = handleVoiceEnd;
+  return instance;
+}
+
+function toggleVoice() {
+  wantVoice = !wantVoice;
+  if (wantVoice) {
+    failedRestarts = 0;
+    lastVoiceError = null;
+    voiceCommandEl.textContent = '';
+    setVoiceStatus('starting');
+    startVoice();
+  } else {
+    clearTimeout(graceTimer);
+    setVoiceStatus('off');
+    recognition.stop();
+  }
+}
+
+if (SpeechRecognitionCtor) {
+  recognition = createVoiceRecognition();
+  voiceToggle.addEventListener('click', toggleVoice);
+} else {
+  voiceToggle.disabled = true;
+  voiceToggle.textContent = '🎤 Voice not supported';
+}
+
+// ---------- Main loop ----------
+
+let lastFrameAt = performance.now();
+function frame(now) {
+  const deltaSeconds = (now - lastFrameAt) / 1000;
+  lastFrameAt = now;
+  spinners.forEach(({ object, speed }) => { object.rotation.y += speed * deltaSeconds; });
+  creaturesByRoom.forEach((creature) => creature.update(now / 1000, deltaSeconds));
+  applyPlayerToCamera();
+  drawMinimap();
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+
+renderHotbar();
+updateHud();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
