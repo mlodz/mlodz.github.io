@@ -2,7 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Room Walker">
+<meta name="theme-color" content="#1b1340">
 <title>Room Walker</title>
 <style>
   :root {
@@ -10,172 +15,169 @@
     --card: #ffffff;
     --accent: #6d28d9;
     --accent-ink: #ffffff;
-    --muted: #5b5480;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --button-height: clamp(48px, 11vmin, 72px);
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #111; touch-action: manipulation; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: #111;
+    touch-action: manipulation;
+    overscroll-behavior: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-text-size-adjust: 100%;
+  }
+  body { position: fixed; inset: 0; width: 100%; font-family: "Trebuchet MS", system-ui, sans-serif; }
   #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 
   .hud-top {
     position: fixed;
-    top: 12px;
-    left: 12px;
-    right: 12px;
+    top: calc(var(--safe-top) + 8px);
+    left: calc(var(--safe-left) + 10px);
+    right: calc(var(--safe-right) + 10px);
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
     pointer-events: none;
-    font-family: "Trebuchet MS", system-ui, sans-serif;
   }
-  .room-name {
-    background: var(--card);
-    color: var(--ink);
-    border: 3px solid var(--ink);
-    border-radius: 14px;
-    padding: 10px 16px;
-    font-size: clamp(1rem, 3.2vw, 1.5rem);
-    font-weight: 800;
-  }
-  .hud-left { display: grid; gap: 8px; justify-items: start; max-width: calc(100vw - 190px); }
-  .voice-panel { display: grid; gap: 6px; justify-items: start; }
   #voice-toggle {
     pointer-events: auto;
-    font: 800 1rem "Trebuchet MS", system-ui, sans-serif;
+    font: 800 clamp(0.8rem, 2.6vmin, 1.1rem) "Trebuchet MS", system-ui, sans-serif;
     color: var(--ink);
     background: var(--card);
-    border: 3px solid var(--ink);
-    border-radius: 12px;
-    padding: 8px 14px;
-    box-shadow: 0 3px 0 var(--ink);
-    cursor: pointer;
-  }
-  #voice-toggle.is-on { background: #22c55e; color: #052e16; }
-  #voice-toggle:disabled { opacity: 0.6; cursor: not-allowed; }
-  #voice-toggle:focus-visible { outline: 4px solid #fff; outline-offset: 2px; }
-  .voice-card {
-    background: rgba(255, 255, 255, 0.94);
-    color: var(--ink);
     border: 3px solid var(--ink);
     border-radius: 12px;
     padding: 6px 12px;
-    font-weight: 700;
-    font-size: 0.95rem;
-    max-width: 340px;
-    overflow-wrap: anywhere;
+    box-shadow: 0 3px 0 var(--ink);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
   }
-  .voice-card[hidden] { display: none; }
-  .voice-status { display: flex; align-items: center; gap: 8px; font-weight: 800; }
-  .voice-dot { flex: none; width: 14px; height: 14px; border-radius: 50%; background: #8b87a8; border: 2px solid var(--ink); }
-  .voice-status[data-state="listening"] .voice-dot { background: #22c55e; animation: voice-pulse 1.2s infinite; }
-  .voice-status[data-state="starting"] .voice-dot,
-  .voice-status[data-state="restarting"] .voice-dot { background: #f59e0b; }
-  .voice-status[data-state="error"] .voice-dot { background: #dc2626; }
-  @keyframes voice-pulse {
-    0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
-    100% { box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); }
+  #voice-toggle.is-on { background: #22c55e; color: #052e16; }
+  #voice-toggle.is-waiting { background: #fbbf24; color: #3b2300; }
+  #voice-toggle:disabled { opacity: 0.6; cursor: not-allowed; }
+  #voice-toggle:focus-visible { outline: 4px solid #fff; outline-offset: 2px; }
+  #minimap {
+    width: clamp(72px, 17vmin, 104px);
+    height: clamp(72px, 17vmin, 104px);
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: 10px;
   }
-  .voice-hint { font-size: 0.8rem; font-weight: 600; opacity: 0.75; }
-  .voice-command { font-weight: 800; min-height: 1.2em; }
+
+  .hud-bottom {
+    position: fixed;
+    left: calc(var(--safe-left) + 10px);
+    right: calc(var(--safe-right) + 10px);
+    bottom: calc(var(--safe-bottom) + 10px);
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+  }
+  .hud-bottom button {
+    flex: 1 1 0;
+    max-width: 240px;
+    min-height: var(--button-height);
+    font: inherit;
+    font-size: clamp(0.85rem, 2.8vmin, 1.3rem);
+    font-weight: 800;
+    color: var(--accent-ink);
+    background: var(--accent);
+    border: 3px solid var(--ink);
+    border-radius: 14px;
+    cursor: pointer;
+    box-shadow: 0 4px 0 var(--ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .hud-bottom button:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+  .hud-bottom button:disabled { background: #b5b0cc; color: #5b5480; cursor: not-allowed; }
+  .hud-bottom button:focus-visible { outline: 4px solid #fff; outline-offset: 2px; }
+  .hud-bottom #open-chest { background: #f2b705; color: var(--ink); }
+  .hud-bottom #attack { background: #dc2626; color: #fff; }
+  .hud-bottom #open-chest:disabled,
+  .hud-bottom #attack:disabled { background: #b5b0cc; color: #5b5480; }
+
+  .toast {
+    position: fixed;
+    top: calc(var(--safe-top) + 10px);
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: min(calc(100vw - 260px), 520px);
+    background: #fff;
+    color: var(--ink);
+    border: 3px solid var(--ink);
+    border-radius: 12px;
+    padding: 6px 14px;
+    font: 800 clamp(0.8rem, 2.6vmin, 1.2rem) "Trebuchet MS", system-ui, sans-serif;
+    text-align: center;
+    pointer-events: none;
+  }
+  .toast[hidden] { display: none; }
+
+  body.voice-active .hud-bottom { display: none; }
+  .hud-right { display: grid; justify-items: end; gap: 6px; }
+  .items { display: flex; gap: 4px; }
+  .item {
+    display: grid;
+    place-items: center;
+    width: clamp(24px, 6vmin, 34px);
+    height: clamp(24px, 6vmin, 34px);
+    font-size: clamp(14px, 3.6vmin, 22px);
+    background: rgba(0, 0, 0, 0.55);
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    border-radius: 8px;
+  }
+
+  .voice-flash {
+    position: fixed;
+    left: 50%;
+    top: 38%;
+    transform: translate(-50%, -50%);
+    padding: 0.15em 0.7em;
+    border-radius: 999px;
+    border: 3px solid #fff;
+    background: rgba(27, 19, 64, 0.8);
+    color: #fff;
+    font: 900 clamp(1.6rem, 8vmin, 3.4rem) "Trebuchet MS", system-ui, sans-serif;
+    letter-spacing: 0.04em;
+    text-align: center;
+    text-transform: uppercase;
+    pointer-events: none;
+    opacity: 0;
+  }
+  .voice-flash.is-showing { animation: flash-pop 0.9s ease-out forwards; }
+  .voice-flash.is-refused { background: rgba(180, 83, 9, 0.9); }
+  .voice-flash small { display: block; font-size: 0.35em; font-weight: 700; letter-spacing: 0; text-transform: none; }
+  @keyframes flash-pop {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.7); }
+    15% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
+    70% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+  }
+
   .voice-transcript {
     position: fixed;
     left: 50%;
-    bottom: max(10px, env(safe-area-inset-bottom));
+    bottom: calc(var(--safe-bottom) + 2px);
     transform: translateX(-50%);
     width: min(calc(100vw - 24px), 760px);
     text-align: center;
     color: #fff;
     opacity: 0.8;
-    font: 600 clamp(0.95rem, 2.6vw, 1.2rem) "Trebuchet MS", system-ui, sans-serif;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 8px rgba(0, 0, 0, 0.6);
+    font: 600 0.9rem "Trebuchet MS", system-ui, sans-serif;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
     pointer-events: none;
     transition: opacity 0.6s;
     overflow-wrap: anywhere;
   }
   .voice-transcript.is-stale { opacity: 0; }
   .voice-transcript .interim { font-style: italic; opacity: 0.7; }
-  body.voice-active .hud-bottom { display: none; }
-  body.voice-active .hud-status { bottom: calc(max(10px, env(safe-area-inset-bottom)) + 40px); }
-  .voice-option { pointer-events: auto; display: flex; align-items: center; gap: 6px; font-size: 0.8rem; margin-top: 4px; }
-  #minimap {
-    width: 150px;
-    height: 150px;
-    background: var(--card);
-    border: 3px solid var(--ink);
-    border-radius: 14px;
-  }
-
-  .hud-bottom {
-    position: fixed;
-    left: 12px;
-    right: 12px;
-    bottom: max(12px, env(safe-area-inset-bottom));
-    display: flex;
-    justify-content: center;
-    gap: 12px;
-    font-family: "Trebuchet MS", system-ui, sans-serif;
-  }
-  .hud-bottom button {
-    flex: 1 1 0;
-    max-width: 240px;
-    min-height: 72px;
-    font: inherit;
-    font-size: clamp(1rem, 3.4vw, 1.4rem);
-    font-weight: 800;
-    color: var(--accent-ink);
-    background: var(--accent);
-    border: 4px solid var(--ink);
-    border-radius: 18px;
-    cursor: pointer;
-    box-shadow: 0 5px 0 var(--ink);
-    -webkit-tap-highlight-color: transparent;
-  }
-  .hud-bottom button:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
-  .hud-bottom button:disabled { background: #b5b0cc; color: #5b5480; cursor: not-allowed; }
-  .hud-bottom button:focus-visible { outline: 4px solid #fff; outline-offset: 2px; }
-  .hud-bottom #open-chest { background: #f2b705; color: var(--ink); }
-  .hud-bottom #open-chest:disabled { background: #b5b0cc; color: #5b5480; }
-  .toast {
-    position: fixed;
-    top: 84px;
-    left: 50%;
-    transform: translateX(-50%);
-    max-width: calc(100vw - 24px);
-    background: #fff;
-    color: var(--ink);
-    border: 3px solid var(--ink);
-    border-radius: 14px;
-    padding: 10px 18px;
-    font: 800 clamp(1rem, 3vw, 1.3rem) "Trebuchet MS", system-ui, sans-serif;
-    text-align: center;
-    pointer-events: none;
-  }
-  .toast[hidden] { display: none; }
-  .hud-bottom #attack { background: #dc2626; color: #fff; }
-  .hud-bottom #attack:disabled { background: #b5b0cc; color: #5b5480; }
-
-  .hud-status {
-    position: fixed;
-    left: 50%;
-    transform: translateX(-50%);
-    bottom: calc(max(12px, env(safe-area-inset-bottom)) + 96px);
-    width: min(calc(100vw - 24px), 440px);
-    display: grid;
-    gap: 6px;
-    pointer-events: none;
-    font-family: "Trebuchet MS", system-ui, sans-serif;
-  }
-  .hotbar { display: grid; grid-template-columns: repeat(9, 1fr); gap: 3px; padding: 3px; background: rgba(0, 0, 0, 0.55); border: 3px solid #1b1b1b; }
-  .slot {
-    position: relative;
-    aspect-ratio: 1;
-    display: grid;
-    place-items: center;
-    background: rgba(139, 139, 139, 0.65);
-    border: 3px solid #555;
-    font-size: clamp(16px, 4.4vw, 28px);
-  }
-  .slot.selected { border-color: #fff; background: rgba(190, 190, 190, 0.8); }
-  .slot .count { position: absolute; right: 2px; bottom: 0; font-size: 0.45em; font-weight: 800; color: #fff; text-shadow: 1px 1px 0 #000; }
 
   #fallback { position: fixed; inset: 0; display: none; place-items: center; color: #fff; font-family: system-ui, sans-serif; padding: 24px; text-align: center; }
 </style>
@@ -184,23 +186,11 @@
 <canvas id="scene"></canvas>
 
 <div class="hud-top">
-  <div class="hud-left">
-    <div class="room-name" id="room-name">You are in: ROOM A</div>
-    <div class="voice-panel">
-      <button id="voice-toggle" type="button">🎤 Voice: Off</button>
-      <div class="voice-card" id="voice-card" hidden>
-        <div class="voice-status" id="voice-status" data-state="off"><span class="voice-dot"></span><span id="voice-status-text"></span></div>
-        <div class="voice-hint">Say: left, right, walk, attack, open</div>
-        <div class="voice-command" id="voice-command"></div>
-        <label class="voice-option"><input id="voice-soundalikes" type="checkbox" checked> Accept sound-alikes (lift, write)</label>
-      </div>
-    </div>
+  <button id="voice-toggle" type="button">🎤 Voice: Off</button>
+  <div class="hud-right">
+    <canvas id="minimap" width="300" height="300" aria-label="Mini-map of the five rooms"></canvas>
+    <div class="items" id="items" aria-label="Items you are carrying"></div>
   </div>
-  <canvas id="minimap" width="300" height="300" aria-label="Mini-map of the five rooms"></canvas>
-</div>
-
-<div class="hud-status">
-  <div class="hotbar" id="hotbar" aria-label="Inventory"></div>
 </div>
 
 <div class="hud-bottom">
@@ -213,6 +203,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
+<div class="voice-flash" id="voice-flash" aria-hidden="true"></div>
 <div class="voice-transcript" id="voice-transcript" aria-hidden="true"></div>
 
 <div id="fallback"></div>
@@ -915,17 +906,17 @@ const ITEM_ICONS = [['sword', '🗡️'], ['key', '🗝️']];
 const TOAST_MS = 2800;
 let toastTimer = null;
 
-function showToast(message) {
+function showToast(message, durationMs = TOAST_MS) {
   const toast = document.getElementById('toast');
   toast.textContent = message;
   toast.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { toast.hidden = true; }, TOAST_MS);
+  toastTimer = setTimeout(() => { toast.hidden = true; }, durationMs);
 }
 
 function collectItem(name, message) {
   inventory[name] = true;
-  renderHotbar();
+  renderItems();
   playPickup();
   showToast(message);
 }
@@ -981,17 +972,11 @@ async function attack() {
 
 // ---------- HUD ----------
 
-const HOTBAR_SLOTS = 9;
-const SELECTED_SLOT = 0;
-
-function renderHotbar() {
+function renderItems() {
   const icons = ITEM_ICONS.filter(([name]) => inventory[name]).map(([, icon]) => icon);
-  document.getElementById('hotbar').innerHTML = Array.from({ length: HOTBAR_SLOTS }, (_, index) => (
-    `<div class="slot${index === SELECTED_SLOT ? ' selected' : ''}">${icons[index] || ''}</div>`
-  )).join('');
+  document.getElementById('items').innerHTML = icons.map((icon) => `<div class="item">${icon}</div>`).join('');
 }
 
-const roomNameEl = document.getElementById('room-name');
 const turnLeftButton = document.getElementById('turn-left');
 const turnRightButton = document.getElementById('turn-right');
 const walkButton = document.getElementById('walk');
@@ -1001,7 +986,6 @@ const minimap = document.getElementById('minimap');
 const minimapCtx = minimap.getContext('2d');
 
 function updateHud() {
-  roomNameEl.textContent = `You are in: ROOM ${player.room}`;
   const destination = doorAhead();
   const isLocked = Boolean(destination) && isDoorLocked(player.room, destination);
   const canWalk = Boolean(destination) && (!isLocked || inventory.key);
@@ -1135,17 +1119,17 @@ function buildPhraseTable(allowSoundAlikes) {
 
 function findVoiceCommands(text, phraseTable) {
   const tokens = speechTokens(text);
-  const actions = [];
+  const commands = [];
   for (let i = 0; i < tokens.length;) {
     const match = phraseTable.find(({ words }) => words.every((word, offset) => tokens[i + offset] === word));
     if (match) {
-      actions.push(match.action);
+      commands.push({ action: match.action, heard: match.words.join(' ') });
       i += match.words.length;
     } else {
       i++;
     }
   }
-  return actions;
+  return commands;
 }
 
 // </voice-logic>
@@ -1167,21 +1151,32 @@ const VOICE_ERROR_EXPLANATIONS = {
   'no-speech': 'no speech heard',
   aborted: 'interrupted',
 };
-const VOICE_STATUS_TEXT = {
-  starting: 'Starting… allow the microphone if asked',
-  listening: 'Listening',
-  restarting: 'Restarting…',
-  error: 'Voice stopped',
-  off: '',
+const VOICE_BUTTON_LABEL = {
+  off: '🎤 Voice: Off',
+  error: '🎤 Voice: Off',
+  starting: '🎤 Voice: waiting…',
+  restarting: '🎤 Voice: waiting…',
+  listening: '🎤 Voice: On',
 };
+const VOICE_ERROR_TOAST_MS = 7000;
+const FLASH_MS = 900;
+const DEBUG_TRANSCRIPT = new URLSearchParams(location.search).has('debug'); // add ?debug to the URL to stream what it hears
 
 const voiceToggle = document.getElementById('voice-toggle');
-const voiceCard = document.getElementById('voice-card');
-const voiceStatusEl = document.getElementById('voice-status');
-const voiceStatusTextEl = document.getElementById('voice-status-text');
 const voiceTranscriptEl = document.getElementById('voice-transcript');
-const voiceCommandEl = document.getElementById('voice-command');
-const soundAlikesOption = document.getElementById('voice-soundalikes');
+const voiceFlashEl = document.getElementById('voice-flash');
+
+// Shown briefly when a command word is recognised (or refused).
+let flashTimer = null;
+function flashCommand(text, detail) {
+  voiceFlashEl.classList.remove('is-showing', 'is-refused');
+  void voiceFlashEl.offsetWidth; // restart the CSS animation
+  voiceFlashEl.innerHTML = detail ? `${escapeHtml(text)}<small>${escapeHtml(detail)}</small>` : escapeHtml(text);
+  voiceFlashEl.classList.toggle('is-refused', Boolean(detail));
+  voiceFlashEl.classList.add('is-showing');
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => voiceFlashEl.classList.remove('is-showing'), FLASH_MS);
+}
 
 function planWalk() {
   const destination = doorAhead();
@@ -1220,16 +1215,18 @@ async function drainCommandQueue() {
   drainingQueue = true;
   while (commandQueue.length) {
     while (player.busy) await sleep(40);
-    const plan = planCommand(commandQueue.shift());
-    voiceCommandEl.textContent = plan.run ? `✅ ${plan.label}` : `⚠️ ${plan.refusal}`;
+    const { action, heard } = commandQueue.shift();
+    const plan = planCommand(action);
+    if (plan.refusal) flashCommand(heard, plan.refusal);
     if (plan.run) await plan.run();
   }
   drainingQueue = false;
 }
 
-function enqueueCommand(action) {
+function enqueueCommand(command) {
   if (commandQueue.length >= MAX_QUEUED_COMMANDS) return;
-  commandQueue.push(action);
+  flashCommand(command.heard);
+  commandQueue.push(command);
   drainCommandQueue();
 }
 
@@ -1243,20 +1240,18 @@ let heardSomethingThisRun = false;
 let phraseHintsEnabled = true;
 let retryingWithoutHints = false;
 let graceTimer = null;
+let voiceState = 'off';
 const dispatchedCountByResult = new Map(); // result index -> commands already sent; indexes restart each session
 
-function voicePhraseTable() {
-  return buildPhraseTable(soundAlikesOption.checked);
-}
+const VOICE_PHRASE_TABLE = buildPhraseTable(true);
 
 function handleVoiceResults(event) {
   clearTimeout(graceTimer);
-  const table = voicePhraseTable();
   let heardText = '';
   for (let i = event.resultIndex; i < event.results.length; i++) {
     const result = event.results[i];
     heardText = result[0].transcript.trim();
-    const commands = findVoiceCommands(heardText, table);
+    const commands = findVoiceCommands(heardText, VOICE_PHRASE_TABLE);
     const dispatched = dispatchedCountByResult.get(i) || 0;
     const ready = result.isFinal ? commands.length : Math.max(0, commands.length - 1);
     commands.slice(dispatched, ready).forEach(enqueueCommand);
@@ -1266,7 +1261,7 @@ function handleVoiceResults(event) {
     if (hasUnsentTrailingCommand) {
       graceTimer = setTimeout(() => {
         const alreadySent = dispatchedCountByResult.get(i) || 0;
-        findVoiceCommands(heardText, voicePhraseTable()).slice(alreadySent).forEach(enqueueCommand);
+        findVoiceCommands(heardText, VOICE_PHRASE_TABLE).slice(alreadySent).forEach(enqueueCommand);
         dispatchedCountByResult.set(i, Math.max(alreadySent, commands.length));
       }, COMMAND_GRACE_MS);
     }
@@ -1283,6 +1278,7 @@ function escapeHtml(text) {
 }
 
 function renderTranscript(results) {
+  if (!DEBUG_TRANSCRIPT) return;
   const recent = Array.from(results).slice(-TRANSCRIPT_RESULTS_SHOWN);
   voiceTranscriptEl.innerHTML = recent
     .map((result) => `<span class="${result.isFinal ? '' : 'interim'}">${escapeHtml(result[0].transcript.trim())}</span>`)
@@ -1307,9 +1303,14 @@ function applyVoiceHints(target) {
 const explainVoiceError = (code) => VOICE_ERROR_EXPLANATIONS[code] || code;
 
 function setVoiceStatus(state, detail) {
-  voiceStatusEl.dataset.state = state;
-  voiceStatusTextEl.textContent = detail ? `${VOICE_STATUS_TEXT[state]} — ${detail}` : VOICE_STATUS_TEXT[state];
-  syncVoiceToggle();
+  voiceState = state;
+  voiceToggle.textContent = VOICE_BUTTON_LABEL[state];
+  voiceToggle.title = detail || '';
+  voiceToggle.classList.toggle('is-on', state === 'listening');
+  voiceToggle.classList.toggle('is-waiting', state === 'starting' || state === 'restarting');
+  document.body.classList.toggle('voice-active', wantVoice);
+  if (!wantVoice) voiceTranscriptEl.textContent = '';
+  if (state === 'error') showToast(`Voice stopped — ${detail}`, VOICE_ERROR_TOAST_MS);
 }
 
 function startVoice() {
@@ -1321,16 +1322,6 @@ function startVoice() {
   }
 }
 
-// The status card stays up after a failure so the reason can be read.
-function syncVoiceToggle() {
-  const showingError = voiceStatusEl.dataset.state === 'error';
-  voiceToggle.textContent = wantVoice ? '🎤 Voice: On' : '🎤 Voice: Off';
-  voiceToggle.classList.toggle('is-on', wantVoice);
-  voiceCard.hidden = !wantVoice && !showingError;
-  document.body.classList.toggle('voice-active', wantVoice);
-  if (!wantVoice) voiceTranscriptEl.textContent = '';
-}
-
 function stopVoiceWithError(detail) {
   wantVoice = false;
   clearTimeout(graceTimer);
@@ -1339,7 +1330,7 @@ function stopVoiceWithError(detail) {
 
 function handleVoiceEnd() {
   if (!wantVoice) {
-    if (voiceStatusEl.dataset.state !== 'error') setVoiceStatus('off');
+    if (voiceState !== 'error') setVoiceStatus('off');
     return;
   }
   if (retryingWithoutHints) {
@@ -1400,7 +1391,6 @@ function toggleVoice() {
   if (wantVoice) {
     failedRestarts = 0;
     lastVoiceError = null;
-    voiceCommandEl.textContent = '';
     setVoiceStatus('starting');
     startVoice();
   } else {
@@ -1432,7 +1422,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
-renderHotbar();
+renderItems();
 updateHud();
 requestAnimationFrame(frame);
 </script>
