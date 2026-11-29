@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Knock Knock">
+<meta name="theme-color" content="#1b1340">
+<title>Knock Knock</title>
+<style>
+  :root {
+    --ink: #1b1340;
+    --paper: #fff6dc;
+    --card: #ffffff;
+    --accent: #6d28d9;
+    --accent-ink: #ffffff;
+    --good: #22c55e;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: linear-gradient(160deg, #ffe9a8, #ffc4e1 60%, #cdb8ff);
+    color: var(--ink);
+    font-family: "Trebuchet MS", system-ui, sans-serif;
+    touch-action: manipulation;
+    overscroll-behavior: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    padding: calc(var(--safe-top) + 10px) calc(var(--safe-right) + 14px) calc(var(--safe-bottom) + 8px) calc(var(--safe-left) + 14px);
+  }
+
+  button {
+    font: inherit;
+    font-weight: 800;
+    color: var(--ink);
+    background: var(--card);
+    border: 3px solid var(--ink);
+    border-radius: 14px;
+    padding: 8px 16px;
+    box-shadow: 0 4px 0 var(--ink);
+    cursor: pointer;
+  }
+  button:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+  button:focus-visible, select:focus-visible, input:focus-visible { outline: 4px solid var(--accent); outline-offset: 2px; }
+  button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  #voice-toggle { font-size: clamp(0.8rem, 2.6vmin, 1.1rem); padding: 6px 12px; box-shadow: 0 3px 0 var(--ink); }
+  #voice-toggle.is-on { background: var(--good); color: #052e16; }
+  #voice-toggle.is-waiting { background: #fbbf24; color: #3b2300; }
+  .toast {
+    max-width: 60vw;
+    background: #fff;
+    border: 3px solid var(--ink);
+    border-radius: 12px;
+    padding: 6px 12px;
+    font-weight: 800;
+    font-size: clamp(0.8rem, 2.4vmin, 1.05rem);
+    text-align: center;
+  }
+  .toast[hidden] { display: none; }
+
+  .stage {
+    min-height: 0;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(10px, 4vmin, 40px);
+    width: min(100%, 1000px);
+    margin: 0 auto;
+  }
+  .door { font-size: clamp(4rem, 26vmin, 11rem); line-height: 1; text-align: center; transform-origin: 50% 100%; }
+  .door.is-knocking { animation: knock 0.7s ease-in-out; }
+  @keyframes knock {
+    0%, 100% { transform: rotate(0); }
+    12% { transform: rotate(-6deg) translateX(-6px); }
+    24% { transform: rotate(3deg); }
+    42% { transform: rotate(-6deg) translateX(-6px); }
+    54% { transform: rotate(3deg); }
+  }
+
+  .play-area { display: grid; gap: clamp(8px, 2.4vmin, 18px); align-content: center; min-height: 0; }
+  .dialogue { display: grid; gap: clamp(6px, 1.8vmin, 14px); }
+  .line {
+    max-width: 88%;
+    padding: 0.4em 0.9em;
+    border: 3px solid var(--ink);
+    border-radius: 20px;
+    font-size: clamp(1.2rem, 5.2vmin, 2.6rem);
+    font-weight: 800;
+    animation: line-in 0.25s ease-out;
+  }
+  .line.game { justify-self: start; background: var(--card); border-bottom-left-radius: 6px; }
+  .line.you { justify-self: end; background: var(--accent); color: var(--accent-ink); border-bottom-right-radius: 6px; }
+  @keyframes line-in { from { opacity: 0; transform: translateY(10px) scale(0.96); } to { opacity: 1; transform: none; } }
+
+  .prompt {
+    justify-self: end;
+    background: #fff7b0;
+    font-size: clamp(1.1rem, 4.4vmin, 2.2rem);
+    padding: 0.35em 0.9em;
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+  .prompt[hidden], .choices[hidden], .next-hint[hidden], #start[hidden] { display: none; }
+  .next-hint {
+    justify-self: end;
+    font-size: clamp(1.4rem, 6vmin, 3rem);
+    font-weight: 900;
+    padding: 0.1em 0.7em;
+    border: 3px dashed var(--ink);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.7);
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes pulse { 50% { transform: scale(1.04); } }
+  .choices { display: flex; justify-content: flex-end; gap: 12px; flex-wrap: wrap; }
+  .choices button { font-size: clamp(1.1rem, 4.4vmin, 2.2rem); padding: 0.35em 0.9em; background: #fff7b0; }
+
+  #start { justify-self: center; font-size: clamp(1.4rem, 6vmin, 3rem); padding: 0.4em 1.2em; background: var(--accent); color: var(--accent-ink); }
+  .laugh { position: fixed; left: 3%; bottom: 12%; font-size: clamp(3rem, 16vmin, 8rem); pointer-events: none; opacity: 0; }
+  .laugh.is-showing { animation: laugh 1.4s ease-out; }
+  @keyframes laugh {
+    0% { opacity: 0; transform: scale(0.4) rotate(-12deg); }
+    25% { opacity: 1; transform: scale(1.15) rotate(8deg); }
+    70% { opacity: 1; transform: scale(1) rotate(-4deg); }
+    100% { opacity: 0; transform: scale(1) translateY(-30px); }
+  }
+
+  .bottom-bar { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; min-height: 2em; }
+  #heard { flex: 1; font-size: 0.85rem; font-weight: 600; opacity: 0.6; overflow-wrap: anywhere; }
+  .settings { font-size: 0.85rem; font-weight: 700; }
+  .settings summary { cursor: pointer; }
+  .settings .panel { display: grid; gap: 6px; margin-top: 6px; padding: 8px 10px; background: rgba(255, 255, 255, 0.9); border: 2px solid var(--ink); border-radius: 10px; width: min(320px, 80vw); }
+  .settings label { display: grid; gap: 2px; }
+  .settings small { font-weight: 600; opacity: 0.75; }
+  .settings select { font: inherit; padding: 4px; border: 2px solid var(--ink); border-radius: 8px; }
+  .settings input[type="range"] { accent-color: var(--accent); }
+
+  @media (max-width: 560px) and (orientation: portrait) {
+    .stage { grid-template-columns: 1fr; align-content: start; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .door.is-knocking, .prompt, .next-hint, .laugh.is-showing, .line { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top-bar">
+  <button id="voice-toggle" type="button">🎤 Voice: Off</button>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</header>
+
+<main class="stage">
+  <div class="door" id="door" aria-hidden="true">🚪</div>
+  <div class="play-area">
+    <div class="dialogue" id="dialogue" aria-live="polite"></div>
+    <button class="prompt" id="prompt" type="button" hidden>🎤 Say: <span id="prompt-text"></span></button>
+    <div class="next-hint" id="next-hint" hidden>Next?</div>
+    <div class="choices" id="choices" hidden>
+      <button type="button" data-choice="next">➡️ Next joke</button>
+      <button type="button" data-choice="again">🔁 Again</button>
+    </div>
+    <button id="start" type="button">▶ Start</button>
+  </div>
+</main>
+<div class="laugh" id="laugh" aria-hidden="true">😂</div>
+
+<footer class="bottom-bar">
+  <div id="heard"></div>
+  <details class="settings">
+    <summary id="voice-summary">⚙ Game voice</summary>
+    <div class="panel">
+      <label>Voice <select id="voice"></select></label>
+      <small>★ is the most natural voice this device has. For even better ones, download an Enhanced or Premium voice in the device settings (iPhone/iPad: Settings → Accessibility → Spoken Content → Voices).</small>
+      <label>Speed <input id="rate" type="range" min="0.5" max="1.5" step="0.05" value="0.95"></label>
+      <label>Pitch <input id="pitch" type="range" min="0.5" max="1.5" step="0.05" value="1.05"></label>
+    </div>
+  </details>
+</footer>
+
+<script>
+'use strict';
+
+// ---------- Jokes & matching (pure, no DOM) ----------
+// <logic>
+
+const JOKES = [
+  { setup: 'Lettuce', punchline: "Lettuce in, it's cold out here!" },
+  { setup: 'Orange', punchline: "Orange you glad I didn't say banana?" },
+  { setup: 'Boo', punchline: "Don't cry, it's only a joke!" },
+  { setup: 'Cows go', punchline: 'No, cows go moo!' },
+  { setup: 'Harry', punchline: 'Harry up and open the door!' },
+  { setup: 'Tank', punchline: "You're welcome!" },
+  { setup: 'Water', punchline: 'Water you doing? Let me in!' },
+  { setup: 'Ice cream', punchline: "Ice cream if you don't let me in!" },
+  { setup: 'Dozen', punchline: 'Dozen anybody want to let me in?' },
+  { setup: 'Anita', punchline: 'Anita borrow a pencil.' },
+  { setup: 'Doughnut', punchline: 'Doughnut forget to open the door!' },
+  { setup: 'Justin', punchline: 'Justin time for dinner!' },
+  { setup: 'Pasta', punchline: 'Pasta the salt, please!' },
+  { setup: 'Needle', punchline: 'Needle little help getting in here!' },
+  { setup: 'Kanga', punchline: 'No, kangaroo!' },
+  { setup: 'Tennis', punchline: 'Tennis five plus five!' },
+  { setup: 'Hawaii', punchline: "I'm fine, Hawaii you?" },
+  { setup: 'Wooden shoe', punchline: 'Wooden shoe like to hear another joke?' },
+];
+
+function normalize(text) {
+  return text
+    .toLowerCase()
+    .replace(/['’]/g, '')
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+// "who's there" as speech engines write it: whos / whose / who is / hoos.
+function isWhosThere(text) {
+  return /\b(whos|whose|hoos|who is|who)\s+(there|their|theyre|they re)\b/.test(normalize(text));
+}
+
+// "<setup> who" — any who-like sound is enough, since engines often mangle the setup word
+// (and often write "who" as to / too / two / you).
+function isSetupWho(text) {
+  return /\b(who|whos|whom|whoo+|hoo+|hu+|hue|ho|to|too|two|tu|you|ooh?|do)\b/.test(normalize(text));
+}
+
+// A random order of every joke; the first one differs from `lastPlayed` so a reshuffle never repeats it.
+function shuffledOrder(jokes, lastPlayed, random = Math.random) {
+  const order = [...jokes];
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  if (order.length > 1 && order[0] === lastPlayed) {
+    const swapWith = 1 + Math.floor(random() * (order.length - 1));
+    [order[0], order[swapWith]] = [order[swapWith], order[0]];
+  }
+  return order;
+}
+
+// 'again' is checked first so "one more time" is not mistaken for "one more" (next).
+function chooseOption(text) {
+  const heard = normalize(text);
+  if (/\b(again|repeat|replay|once more|one more time)\b/.test(heard)) return 'again';
+  if (/\b(next|another|new|different|skip|one more)\b/.test(heard)) return 'next';
+  return null;
+}
+
+const NOVELTY_VOICES = /albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|organ|superstar|trinoids|whisper|wobble|zarvox|jester|ralph|fred|junior/i;
+const WELL_KNOWN_GOOD_VOICES = /\b(ava|samantha|nicky|zoe|allison|evan|susan|tom|aaron|jenny|aria|guy|emma|libby|sonia|ryan|serena|karen|daniel|moira|tessa|stephanie|alex)\b/i;
+
+// Higher is more natural. Works from the voice's name and locale, so it adapts to whatever a device offers:
+// Edge/Windows "Natural", iOS/macOS "Premium" / "Enhanced" / Siri, Chrome's Google voices, then plain defaults.
+function voiceScore(voice) {
+  const name = voice.name.toLowerCase();
+  let score = 0;
+  if (/natural|neural/.test(name)) score += 120;
+  if (/premium/.test(name)) score += 100;
+  if (/siri/.test(name)) score += 90;
+  if (/enhanced/.test(name)) score += 80;
+  if (/google/.test(name)) score += 50;
+  if (WELL_KNOWN_GOOD_VOICES.test(name)) score += 30;
+  if (/compact|espeak|festival/.test(name)) score -= 60;
+  const lang = voice.lang.replace('_', '-').toLowerCase();
+  if (lang === 'en-us') score += 15;
+  else if (/^en-(gb|au|ca|ie|in|za)/.test(lang)) score += 8;
+  return score;
+}
+
+// English voices only, best first (ties keep the device's own order).
+function rankedEnglishVoices(voices) {
+  return voices
+    .filter((voice) => voice.lang.toLowerCase().startsWith('en') && !NOVELTY_VOICES.test(voice.name))
+    .map((voice, order) => ({ voice, order, score: voiceScore(voice) }))
+    .sort((a, b) => b.score - a.score || a.order - b.order)
+    .map(({ voice }) => voice);
+}
+
+// </logic>
+
+// ---------- Page ----------
+
+const TOAST_MS = 7000;
+const ECHO_TAIL_MS = 300; // after the game stops talking, let its voice die away before the mic reopens
+const KNOCK_MS = 750;
+const MIC_READY_TIMEOUT_MS = 8000;
+const MAX_LINES_SHOWN = 6;
+
+const doorEl = document.getElementById('door');
+const dialogueEl = document.getElementById('dialogue');
+const promptEl = document.getElementById('prompt');
+const promptTextEl = document.getElementById('prompt-text');
+const choicesEl = document.getElementById('choices');
+const nextHintEl = document.getElementById('next-hint');
+const startButton = document.getElementById('start');
+const laughEl = document.getElementById('laugh');
+const heardEl = document.getElementById('heard');
+const toastEl = document.getElementById('toast');
+const voiceToggle = document.getElementById('voice-toggle');
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function showToast(message, durationMs = TOAST_MS) {
+  toastEl.textContent = message;
+  toastEl.hidden = false;
+  clearTimeout(showToast.timer);
+  showToast.timer = setTimeout(() => { toastEl.hidden = true; }, durationMs);
+}
+
+function addLine(speaker, text) {
+  const line = document.createElement('div');
+  line.className = `line ${speaker}`;
+  line.textContent = text;
+  dialogueEl.append(line);
+  while (dialogueEl.children.length > MAX_LINES_SHOWN) dialogueEl.firstChild.remove();
+}
+
+function clearDialogue() {
+  dialogueEl.replaceChildren();
+}
+
+function showLaugh() {
+  laughEl.classList.remove('is-showing');
+  void laughEl.offsetWidth; // restart the CSS animation
+  laughEl.classList.add('is-showing');
+}
+
+// ----- Sound: knock -----
+
+let audioContext = null;
+
+function ensureAudio() {
+  const AudioCtor = window.AudioContext || window.webkitAudioContext;
+  if (!audioContext && AudioCtor) audioContext = new AudioCtor();
+  if (audioContext && audioContext.state === 'suspended') audioContext.resume();
+}
+
+function playThump(delaySeconds) {
+  const start = audioContext.currentTime + delaySeconds;
+  const osc = audioContext.createOscillator();
+  const gain = audioContext.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(170, start);
+  osc.frequency.exponentialRampToValueAtTime(55, start + 0.14);
+  gain.gain.setValueAtTime(0.7, start);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.2);
+  osc.connect(gain).connect(audioContext.destination);
+  osc.start(start);
+  osc.stop(start + 0.22);
+}
+
+async function knockOnDoor() {
+  ensureAudio();
+  doorEl.classList.remove('is-knocking');
+  void doorEl.offsetWidth;
+  doorEl.classList.add('is-knocking');
+  if (audioContext) [0, 0.3].forEach(playThump);
+  await sleep(KNOCK_MS);
+}
+
+// ----- Sound: the game's voice -----
+
+const synth = window.speechSynthesis;
+const voiceSelect = document.getElementById('voice');
+const rateInput = document.getElementById('rate');
+const pitchInput = document.getElementById('pitch');
+const voiceSummaryEl = document.getElementById('voice-summary');
+
+const VOICE_POLL_MS = 250;
+const VOICE_POLL_TRIES = 24; // some browsers (iOS Safari) fill the voice list late, without a reliable event
+let userPickedVoice = false;
+
+function populateVoices() {
+  const ranked = rankedEnglishVoices(synth.getVoices());
+  const previous = voiceSelect.value;
+  voiceSelect.replaceChildren(...ranked.map((voice, index) => {
+    const option = document.createElement('option');
+    option.value = voice.voiceURI;
+    option.textContent = `${index === 0 ? '★ ' : ''}${voice.name} (${voice.lang})`;
+    return option;
+  }));
+  const kept = userPickedVoice && ranked.find((voice) => voice.voiceURI === previous);
+  const choice = kept || ranked[0];
+  if (choice) voiceSelect.value = choice.voiceURI;
+  voiceSummaryEl.textContent = choice ? `⚙ ${choice.name}` : '⚙ Game voice';
+  return ranked.length;
+}
+
+function loadVoicesWhenAvailable() {
+  let tries = 0;
+  const poll = setInterval(() => {
+    if (populateVoices() > 0 || ++tries >= VOICE_POLL_TRIES) clearInterval(poll);
+  }, VOICE_POLL_MS);
+}
+
+let speaking = false; // the mic is closed while true, so the game doesn't hear itself
+
+function speak(text) {
+  return new Promise((resolve) => {
+    speaking = true;
+    syncRecognition();
+    synth.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    const voice = synth.getVoices().find((v) => v.voiceURI === voiceSelect.value);
+    utterance.lang = voice ? voice.lang : 'en-US';
+    if (voice) utterance.voice = voice;
+    utterance.rate = Number(rateInput.value);
+    utterance.pitch = Number(pitchInput.value);
+
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      clearTimeout(safetyTimer);
+      setTimeout(() => {
+        speaking = false;
+        syncRecognition();
+        resolve();
+      }, ECHO_TAIL_MS);
+    };
+    utterance.onend = finish;
+    utterance.onerror = finish;
+    const safetyTimer = setTimeout(finish, 2500 + text.length * 150); // some browsers never fire onend
+    synth.speak(utterance);
+  });
+}
+
+// ----- Listening -----
+
+const RecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
+const TAP_ANSWERS = !RecognitionCtor;
+const FATAL_ERRORS = ['not-allowed', 'service-not-allowed', 'audio-capture', 'language-not-supported'];
+const ROUTINE_ERRORS = ['no-speech', 'aborted'];
+const ERROR_EXPLANATIONS = {
+  network: 'speech service unreachable — Chrome needs internet access (Brave and some browsers block it)',
+  'not-allowed': 'microphone permission denied',
+  'service-not-allowed': 'speech service blocked in this browser',
+  'audio-capture': 'no microphone found',
+  'language-not-supported': 'language not supported',
+};
+const VOICE_BUTTON_LABEL = {
+  off: '🎤 Voice: Off',
+  error: '🎤 Voice: Off',
+  starting: '🎤 Voice: waiting…',
+  restarting: '🎤 Voice: waiting…',
+  listening: '🎤 Voice: On',
+};
+const RESTART_DELAY_MS = 250;
+const RESTART_BACKOFF_MS = 1500;
+const RAPID_END_MS = 1000;
+const MAX_FAILED_RESTARTS = 4;
+
+let recognition = null;
+let listenEnabled = false;
+let micRunning = false;
+let micStarting = false;
+let abortedByUs = false;
+let restartTimer = null;
+let lastStartAt = 0;
+let lastError = null;
+let failedRestarts = 0;
+let heardSomethingThisRun = false;
+let voiceState = 'off';
+
+const explainError = (code) => ERROR_EXPLANATIONS[code] || code;
+const wantsMic = () => listenEnabled && !speaking;
+
+function setVoiceState(state, detail) {
+  voiceState = state;
+  voiceToggle.textContent = VOICE_BUTTON_LABEL[state];
+  voiceToggle.title = detail || '';
+  voiceToggle.classList.toggle('is-on', state === 'listening');
+  voiceToggle.classList.toggle('is-waiting', state === 'starting' || state === 'restarting');
+  if (state === 'error') showToast(`Voice stopped — ${detail}`);
+}
+
+// Opens or closes the mic so it matches wantsMic().
+function syncRecognition() {
+  if (!recognition) return;
+  if (wantsMic() && !micRunning && !micStarting && !restartTimer) {
+    lastStartAt = Date.now();
+    micStarting = true;
+    try {
+      recognition.start();
+    } catch (err) {
+      micStarting = false;
+      if (err.name !== 'InvalidStateError') setVoiceState('error', err.message);
+    }
+  } else if (!wantsMic() && (micRunning || micStarting)) {
+    abortedByUs = true;
+    recognition.abort();
+  }
+}
+
+function stopListeningWithError(detail) {
+  listenEnabled = false;
+  clearTimeout(restartTimer);
+  restartTimer = null;
+  setVoiceState('error', detail);
+}
+
+function handleMicEnd() {
+  micRunning = false;
+  micStarting = false;
+  const endedOnPurpose = abortedByUs;
+  abortedByUs = false;
+  if (!listenEnabled) {
+    if (voiceState !== 'error') setVoiceState('off');
+    return;
+  }
+  if (endedOnPurpose) {
+    if (wantsMic()) syncRecognition();
+    return;
+  }
+  const endedQuickly = Date.now() - lastStartAt < RAPID_END_MS;
+  const hadRealError = lastError !== null && !ROUTINE_ERRORS.includes(lastError);
+  failedRestarts = !heardSomethingThisRun && (endedQuickly || hadRealError) ? failedRestarts + 1 : 0;
+  if (failedRestarts >= MAX_FAILED_RESTARTS) {
+    stopListeningWithError(`gave up after ${MAX_FAILED_RESTARTS} tries — ${explainError(lastError || 'engine stopped immediately')}`);
+    return;
+  }
+  const reason = explainError(lastError || 'engine stopped immediately');
+  setVoiceState('restarting', failedRestarts > 0 ? `try ${failedRestarts + 1}/${MAX_FAILED_RESTARTS}, ${reason}` : '');
+  restartTimer = setTimeout(() => {
+    restartTimer = null;
+    syncRecognition();
+  }, endedQuickly ? RESTART_BACKOFF_MS : RESTART_DELAY_MS);
+}
+
+function createRecognition() {
+  const instance = new RecognitionCtor();
+  instance.continuous = true;
+  instance.interimResults = true;
+  instance.lang = 'en-US';
+
+  instance.onstart = () => {
+    micRunning = true;
+    micStarting = false;
+    heardSomethingThisRun = false;
+    setVoiceState('listening');
+    if (!wantsMic()) syncRecognition(); // the game started talking while the mic was opening
+  };
+  instance.onresult = (event) => {
+    heardSomethingThisRun = true;
+    failedRestarts = 0;
+    lastError = null;
+    let latest = '';
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      latest = event.results[i][0].transcript.trim();
+      if (!speaking) offerToGame(latest);
+    }
+    heardEl.textContent = latest ? `Heard: “${latest}”` : '';
+  };
+  instance.onerror = (event) => {
+    lastError = event.error;
+    if (FATAL_ERRORS.includes(event.error)) stopListeningWithError(explainError(event.error));
+  };
+  instance.onend = handleMicEnd;
+  return instance;
+}
+
+function toggleVoice() {
+  ensureAudio();
+  listenEnabled = !listenEnabled;
+  if (listenEnabled) {
+    failedRestarts = 0;
+    lastError = null;
+    setVoiceState('starting');
+    syncRecognition();
+  } else {
+    clearTimeout(restartTimer);
+    restartTimer = null;
+    setVoiceState('off');
+    syncRecognition();
+  }
+}
+
+async function waitForMicReady() {
+  const startedAt = Date.now();
+  while (!micRunning && voiceState !== 'error' && Date.now() - startedAt < MIC_READY_TIMEOUT_MS) await sleep(100);
+}
+
+// ----- The conversation -----
+
+let expecting = null; // what the game is waiting for the player to say
+
+function offerToGame(text) {
+  if (!expecting) return;
+  const value = expecting.accepts(text);
+  if (value) expecting.finish(value);
+}
+
+// Resolves when the player says it. Without speech recognition the player taps a button instead.
+function waitForPlayer({ promptLabel, accepts, showChoices = false }) {
+  return new Promise((resolve) => {
+    const finish = (value) => {
+      expecting = null;
+      promptEl.hidden = true;
+      choicesEl.hidden = true;
+      nextHintEl.hidden = true;
+      resolve(value);
+    };
+
+    expecting = { accepts, finish };
+    promptTextEl.textContent = promptLabel;
+    promptEl.hidden = showChoices || !TAP_ANSWERS;
+    choicesEl.hidden = !showChoices || !TAP_ANSWERS;
+    nextHintEl.hidden = !showChoices; // shown, never spoken: it just tells the player to say "next"
+    promptEl.onclick = () => finish(true);
+    choicesEl.querySelectorAll('button').forEach((button) => { button.onclick = () => finish(button.dataset.choice); });
+  });
+}
+
+async function gameSays(text, { knock = false } = {}) {
+  addLine('game', text);
+  if (knock) await knockOnDoor();
+  await speak(text);
+}
+
+async function playerSays(line, expectation) {
+  await waitForPlayer(expectation);
+  addLine('you', line);
+}
+
+async function tellJoke({ setup, punchline }) {
+  clearDialogue();
+  await gameSays('Knock knock!', { knock: true });
+  await playerSays("Who's there?", {
+    promptLabel: "Who's there?",
+    accepts: (text) => isWhosThere(text),
+  });
+  await gameSays(`${setup}.`);
+  await playerSays(`${setup} who?`, {
+    promptLabel: `${setup} who?`,
+    accepts: (text) => isSetupWho(text),
+  });
+  await gameSays(punchline);
+  showLaugh();
+}
+
+function askWhatNext() {
+  return waitForPlayer({
+    promptLabel: 'Next joke or Again',
+    accepts: chooseOption,
+    showChoices: true,
+  });
+}
+
+// Every joke is told once, in random order, before any repeats.
+async function playGame() {
+  let order = shuffledOrder(JOKES);
+  let position = 0;
+  for (;;) {
+    await tellJoke(order[position]);
+    const choice = await askWhatNext();
+    if (choice !== 'next') continue;
+    position++;
+    if (position >= order.length) {
+      order = shuffledOrder(JOKES, order[order.length - 1]);
+      position = 0;
+    }
+  }
+}
+
+async function startGame() {
+  startButton.hidden = true;
+  ensureAudio();
+  if (synth) populateVoices();
+  if (recognition) {
+    listenEnabled = true;
+    setVoiceState('starting');
+    syncRecognition();
+    await waitForMicReady(); // so the permission prompt shows before the game starts talking
+  }
+  playGame();
+}
+
+// ----- Wiring -----
+
+startButton.addEventListener('click', startGame);
+voiceToggle.addEventListener('click', toggleVoice);
+
+if (!synth) {
+  startButton.disabled = true;
+  showToast('This browser cannot speak out loud.', 60000);
+} else {
+  populateVoices();
+  loadVoicesWhenAvailable();
+  synth.addEventListener('voiceschanged', populateVoices);
+  voiceSelect.addEventListener('change', () => {
+    userPickedVoice = true;
+    populateVoices();
+  });
+}
+
+if (RecognitionCtor) {
+  recognition = createRecognition();
+} else {
+  voiceToggle.disabled = true;
+  voiceToggle.textContent = '🎤 Voice not supported';
+  showToast('No speech recognition here — tap the yellow buttons to answer instead.', 12000);
+}
+</script>
+</body>
+</html>
