@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>The Big Bowl Protocol</title>
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Bowl">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1f5c45">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green: #1f5c45;
+    --green-dk: #154432;
+    --leaf: #3f9d63;
+    --leaf-bg: #e6f3ea;
+    --protein: #c2452d;
+    --protein-bg: #fbe9e4;
+    --fat: #b7821a;
+    --fat-bg: #fbf0d4;
+    --ink: #1d2a24;
+    --muted: #61706a;
+    --line: #dde5df;
+    --paper: #f6f4ee;
+    --card: #ffffff;
+  }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    font-family: 'Inter', -apple-system, system-ui, sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.55;
+    padding-bottom: calc(40px + env(safe-area-inset-bottom));
+  }
+
+  h1, h2, h3 { font-family: 'Fraunces', Georgia, serif; line-height: 1.2; }
+
+  .hero {
+    background: var(--green);
+    color: #fff;
+    padding: calc(40px + env(safe-area-inset-top)) 20px 24px;
+  }
+  .wrap { max-width: 680px; margin: 0 auto; }
+  .hero h1 { font-size: 2.1rem; margin-bottom: 12px; }
+  .hero p { color: #cfe5d8; font-size: 1.02rem; }
+
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: rgba(31, 92, 69, 0.94);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    padding: 0 16px 14px;
+  }
+  .nav-inner {
+    max-width: 680px;
+    margin: 0 auto;
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 14px;
+    background: rgba(0, 0, 0, 0.22);
+  }
+  .nav a {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    border-radius: 10px;
+    color: #cfe5d8;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .nav a[aria-current="page"] { background: #fff; color: var(--green); }
+
+  main { max-width: 680px; margin: 16px auto 0; padding: 0 16px; }
+  .view[hidden] { display: none; }
+
+  .video-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 44px;
+    margin-bottom: 16px;
+    padding: 14px 18px;
+    border-radius: 16px;
+    background: var(--green);
+    color: #fff;
+    text-decoration: none;
+  }
+  .video-link:active { background: var(--green-dk); }
+  .video-link strong { display: block; }
+  .video-link small { display: block; color: #cfe5d8; font-size: 0.85rem; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 2px rgba(20, 50, 35, 0.05);
+  }
+  .card h2 { font-size: 1.35rem; margin-bottom: 12px; }
+  .card p { margin-bottom: 10px; }
+  .card p:last-child { margin-bottom: 0; }
+  .eyebrow {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--leaf);
+    margin-bottom: 6px;
+  }
+
+  /* Golden rules */
+  .rules { list-style: none; counter-reset: rule; }
+  .rules li {
+    counter-increment: rule;
+    display: flex;
+    gap: 14px;
+    padding: 12px 0;
+    border-top: 1px solid var(--line);
+  }
+  .rules li:first-child { border-top: 0; padding-top: 0; }
+  .rules li::before {
+    content: counter(rule);
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--green);
+    color: #fff;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+  }
+
+  /* Bowl formula */
+  .bowl-bar {
+    display: flex;
+    height: 56px;
+    border-radius: 12px;
+    overflow: hidden;
+    margin: 4px 0 14px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #fff;
+  }
+  .bowl-bar div { display: grid; place-items: center; text-align: center; }
+  .seg-volume { flex: 60; background: var(--leaf); }
+  .seg-protein { flex: 32; background: var(--protein); }
+  .seg-fat { flex: 8; background: var(--fat); }
+  .formula { list-style: none; }
+  .formula li { display: flex; gap: 10px; padding: 10px 0; align-items: baseline; }
+  .formula .detail { display: block; color: var(--muted); font-size: 0.92rem; margin-top: 2px; }
+  .dot { flex: none; width: 12px; height: 12px; border-radius: 50%; transform: translateY(1px); }
+
+  .why { list-style: none; }
+  .why li { padding: 12px 0; border-top: 1px solid var(--line); }
+  .why li:first-child { border-top: 0; padding-top: 0; }
+  .why strong { color: var(--green); }
+
+  .plain { padding-left: 20px; }
+  .plain li { margin-bottom: 8px; }
+
+  /* Food lists */
+  .card .note { color: var(--muted); margin-bottom: 14px; }
+  .sub {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin-bottom: 14px; }
+  .chips:last-child { margin-bottom: 0; }
+  .chip {
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 0.92rem;
+    background: var(--leaf-bg);
+    color: var(--green-dk);
+  }
+  .volume .eyebrow { color: var(--leaf); }
+  .protein .eyebrow { color: var(--protein); }
+  .protein .chip { background: var(--protein-bg); color: #8a2c19; }
+  .fat .eyebrow { color: var(--fat); }
+  .fat .chip { background: var(--fat-bg); color: #7a560c; }
+  .flavor .eyebrow { color: var(--muted); }
+  .flavor .chip { background: #eceeed; color: var(--ink); }
+  .callout {
+    margin-bottom: 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--protein-bg);
+    color: #8a2c19;
+    font-size: 0.92rem;
+  }
+
+  /* Bowl size */
+  .size-table { width: 100%; border-collapse: collapse; }
+  .size-table thead { position: absolute; left: -9999px; }
+  .size-table tr { display: block; padding: 16px 0; border-top: 1px solid var(--line); }
+  .size-table tbody tr:first-child { border-top: 0; padding-top: 0; }
+  .size-table tbody tr:last-child { padding-bottom: 0; }
+  .size-table td { display: block; padding: 3px 0; }
+  .size-table td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .size-table .profile { font-weight: 700; font-size: 1.05rem; margin-bottom: 4px; }
+  .size-table .profile small { display: block; font-weight: 400; color: var(--muted); font-size: 0.88rem; }
+  .size-table .capacity { color: var(--green); font-weight: 700; font-size: 1.15rem; }
+  .size-table .capacity small { color: var(--muted); font-weight: 500; font-size: 0.88rem; }
+
+  @media (min-width: 640px) {
+    .size-table thead { position: static; }
+    .size-table th {
+      text-align: left;
+      padding: 0 10px 10px 0;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .size-table tr { display: table-row; padding: 0; }
+    .size-table td { display: table-cell; padding: 14px 10px 14px 0; vertical-align: top; border-top: 1px solid var(--line); }
+    .size-table tbody tr:first-child td { padding-top: 14px; }
+    .size-table td::before { display: none; }
+    .size-table .profile { margin-bottom: 0; }
+  }
+
+  footer { max-width: 680px; margin: 24px auto 0; padding: 0 20px; font-size: 0.82rem; color: var(--muted); }
+
+  @media (min-width: 640px) {
+    .hero h1 { font-size: 2.6rem; }
+    .card { padding: 28px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>The Big Bowl Protocol</h1>
+    <p>No calorie counting. Fill one oversized bowl three times a day with protein and volume foods, measure a single serving of fat, and let fullness create the deficit.</p>
+  </div>
+</header>
+
+<nav class="nav" aria-label="Sections">
+  <div class="nav-inner">
+    <a href="#protocol" data-view="protocol" aria-current="page">Plan</a>
+    <a href="#foods" data-view="foods">Food lists</a>
+    <a href="#bowl-size" data-view="bowl-size">Bowl size</a>
+  </div>
+</nav>
+
+<main>
+
+<div class="view" id="protocol">
+
+  <a class="video-link" href="https://youtu.be/z9cd8jJqELw" target="_blank" rel="noopener">
+    <span>
+      <strong>Watch the original video</strong>
+      <small>Jeremy Ethier &middot; &ldquo;It&rsquo;s Weird, But It Destroys Your Body Fat In 30 Days&rdquo;</small>
+    </span>
+    <span aria-hidden="true">&nearr;</span>
+  </a>
+
+  <section class="card">
+    <div class="eyebrow">The three golden rules</div>
+    <ol class="rules">
+      <li><span><strong>3 meals a day</strong> in <strong>one oversized bowl</strong> (1.5&ndash;2&nbsp;L / 6&ndash;8 cups, scaled to your size). Zero snacks.</span></li>
+      <li><span>Every bowl is <strong>volume + protein + 1 measured fat</strong>.</span></li>
+      <li><span><strong>Fill the bowl to the rim</strong> at every meal.</span></li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <div class="eyebrow">Bowl assembly</div>
+    <h2>What goes in the bowl</h2>
+    <div class="bowl-bar" role="img" aria-label="Bowl is about 60% volume foods, 32% lean protein, and a measured serving of fat">
+      <div class="seg-volume">Volume</div>
+      <div class="seg-protein">Protein</div>
+      <div class="seg-fat" aria-hidden="true"></div>
+    </div>
+    <ul class="formula">
+      <li><span class="dot" style="background:var(--leaf)"></span><span><strong>Volume, 50&ndash;70%.</strong> Unlimited.
+        <span class="detail">Broccoli, cabbage, lettuce, spinach, mushrooms, cucumber, cauliflower or cauliflower rice, zucchini, kimchi, pumpkin, carrots, squash, konjac noodles, sugar-free Jell-O. For a sweet bowl: strawberries, watermelon, cantaloupe.</span></span></li>
+      <li><span class="dot" style="background:var(--protein)"></span><span><strong>Protein, 25&ndash;40%.</strong> Unlimited.
+        <span class="detail">Skinless chicken breast, shrimp, egg whites, tuna in water, lean white fish (tilapia, cod, haddock), 0% Greek yogurt, 0% cottage cheese. Low-fat fish only: skip salmon and other fatty fish.</span></span></li>
+      <li><span class="dot" style="background:var(--fat)"></span><span><strong>Fat, exactly one serving.</strong> Measure it.
+        <span class="detail">1 tbsp olive or sesame oil, 1 tbsp light mayo, 2 tbsp chia seeds, 2 tbsp light cream cheese, &frac12; avocado, 2 whole eggs, 20 almonds, or 20 olives.</span></span></li>
+      <li><span class="dot" style="background:#7d8c85"></span><span><strong>Flavor.</strong> Unlimited.
+        <span class="detail">Salt, pepper, garlic and onion powder, paprika, cumin, chili flakes, herbs, soy and fish sauce, sriracha, hot sauce, mustard, salsa, fat-free tomato sauce, vinegar, and sugar-free syrups.</span></span></li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <div class="eyebrow">Make it easier</div>
+    <h2>Tips</h2>
+    <ol class="plain">
+      <li><strong>Drink bone broth</strong> before the meal. A cup or two of hot, low-calorie broth pre-fills your stomach and cuts what you eat by roughly 20%.</li>
+      <li><strong>Drink a carbonated beverage</strong> with the meal. Sparkling water or diet soda adds stomach volume.</li>
+      <li><strong>Use a kids&rsquo; or awkward utensil</strong>, like a teaspoon, small dessert fork, or chopsticks. Smaller bites slow you down, giving your gut 15&ndash;20 minutes to tell your brain you&rsquo;re full.</li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <div class="eyebrow">The science</div>
+    <h2>Why it works</h2>
+    <ul class="why">
+      <li><strong>Volume = physical fullness.</strong> Stretch receptors in your stomach wall signal your brain through the vagus nerve. Water- and fiber-rich food fills the stomach and slows emptying, so you feel full on very few calories.</li>
+      <li><strong>Protein = muscle protection and satiety.</strong> It keeps you burning fat rather than muscle, suppresses the hunger hormone ghrelin, raises the fullness hormones GLP-1 and PYY, and burns 20&ndash;30% of its own calories in digestion.</li>
+      <li><strong>Measured fat = satisfaction without creep.</strong> Fat carries flavor, triggers the satisfaction hormone CCK, and lets you absorb vitamins A, D, E, and K from your veg. At 9&nbsp;kcal/g versus 4 for protein and carbs, one measured serving keeps meals enjoyable without accidental extra calories.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <div class="eyebrow">Sticking with it</div>
+    <h2>Avoiding pitfalls</h2>
+    <ul class="plain">
+      <li><strong>Prevent flavor fatigue.</strong> Rotate cooking methods (air-fry, stir-fry in broth and soy, cold salads, sweet yogurt bowls) and change sauces every few days.</li>
+      <li><strong>Plan for social meals.</strong> A huge bowl looks unusual at restaurants and gatherings. Eat beforehand, or bring prepped ingredients in a big container.</li>
+      <li><strong>Hydrate.</strong> A lot of fiber needs plenty of water to keep digestion smooth and prevent bloating.</li>
+    </ul>
+  </section>
+
+</div>
+
+<div class="view" id="foods" hidden>
+
+  <section class="card volume">
+    <div class="eyebrow">Volume</div>
+    <h2>Fill 50&ndash;70% of the bowl</h2>
+    <p class="note">Unlimited within the bowl.</p>
+    <div class="sub">Vegetables</div>
+    <ul class="chips">
+      <li class="chip">Broccoli</li>
+      <li class="chip">Cabbage (green, red, napa)</li>
+      <li class="chip">Lettuce (all varieties)</li>
+      <li class="chip">Spinach</li>
+      <li class="chip">Mushrooms</li>
+      <li class="chip">Cucumber</li>
+      <li class="chip">Cauliflower or cauliflower rice</li>
+      <li class="chip">Zucchini</li>
+      <li class="chip">Kimchi</li>
+      <li class="chip">Pumpkin</li>
+      <li class="chip">Carrots</li>
+      <li class="chip">Squash (butternut, yellow, spaghetti)</li>
+    </ul>
+    <div class="sub">Fruit</div>
+    <ul class="chips">
+      <li class="chip">Strawberries</li>
+      <li class="chip">Watermelon</li>
+      <li class="chip">Cantaloupe (rockmelon)</li>
+    </ul>
+    <div class="sub">Other</div>
+    <ul class="chips">
+      <li class="chip">Konjac (shirataki) noodles</li>
+      <li class="chip">Sugar-free Jell-O</li>
+    </ul>
+  </section>
+
+  <section class="card protein">
+    <div class="eyebrow">Protein</div>
+    <h2>Fill 25&ndash;40% of the bowl</h2>
+    <p class="note">Unlimited within the bowl. Lean only.</p>
+    <div class="sub">Poultry</div>
+    <ul class="chips">
+      <li class="chip">Chicken breast, skinless</li>
+    </ul>
+    <div class="callout">Fish must be low-fat: tilapia, cod, haddock, or tuna in water. Skip salmon and other fatty fish.</div>
+    <div class="sub">Fish</div>
+    <ul class="chips">
+      <li class="chip">Tilapia</li>
+      <li class="chip">Cod</li>
+      <li class="chip">Haddock</li>
+      <li class="chip">Tuna, canned in water</li>
+    </ul>
+    <div class="sub">Shellfish</div>
+    <ul class="chips">
+      <li class="chip">Shrimp / prawns</li>
+    </ul>
+    <div class="sub">Eggs &amp; dairy</div>
+    <ul class="chips">
+      <li class="chip">Egg whites</li>
+      <li class="chip">0% fat, sugar-free Greek yogurt</li>
+      <li class="chip">0% fat cottage cheese</li>
+    </ul>
+  </section>
+
+  <section class="card fat">
+    <div class="eyebrow">Fat</div>
+    <h2>One serving per meal</h2>
+    <p class="note">Pick strictly one, and measure it.</p>
+    <div class="sub">Oils &amp; spreads</div>
+    <ul class="chips">
+      <li class="chip">1 tbsp (15&nbsp;ml) olive or sesame oil</li>
+      <li class="chip">1 tbsp (15&nbsp;g) half-fat / light mayo</li>
+      <li class="chip">2 tbsp (30&nbsp;g) light cream cheese</li>
+    </ul>
+    <div class="sub">Whole foods</div>
+    <ul class="chips">
+      <li class="chip">&frac12; medium avocado</li>
+      <li class="chip">2 whole eggs</li>
+      <li class="chip">20 almonds</li>
+      <li class="chip">20 olives</li>
+      <li class="chip">2 tbsp (20&nbsp;g) chia seeds</li>
+    </ul>
+  </section>
+
+  <section class="card flavor">
+    <div class="eyebrow">Flavor &amp; drinks</div>
+    <h2>Unlimited</h2>
+    <p class="note">Oil, butter, and sugar are restricted, so season aggressively.</p>
+    <div class="sub">Dry seasonings</div>
+    <ul class="chips">
+      <li class="chip">Salt</li>
+      <li class="chip">Black pepper</li>
+      <li class="chip">Garlic powder</li>
+      <li class="chip">Onion powder</li>
+      <li class="chip">Paprika</li>
+      <li class="chip">Cumin</li>
+      <li class="chip">Chili flakes</li>
+      <li class="chip">Dried or fresh herbs</li>
+    </ul>
+    <div class="sub">Savory condiments</div>
+    <ul class="chips">
+      <li class="chip">Fish sauce</li>
+      <li class="chip">Soy sauce</li>
+      <li class="chip">Sriracha</li>
+      <li class="chip">Hot sauce</li>
+      <li class="chip">Mustard</li>
+      <li class="chip">Salsa</li>
+      <li class="chip">Fat-free tomato sauce</li>
+      <li class="chip">Vinegar</li>
+    </ul>
+    <div class="sub">Sweeteners &amp; sweet sauces</div>
+    <ul class="chips">
+      <li class="chip">Splenda</li>
+      <li class="chip">Stevia</li>
+      <li class="chip">Monk fruit</li>
+      <li class="chip">Sugar-free syrups (maple, chocolate, caramel)</li>
+      <li class="chip">Sugar-free sauces</li>
+    </ul>
+    <div class="sub">Drinks</div>
+    <ul class="chips">
+      <li class="chip">Water</li>
+      <li class="chip">Sparkling water</li>
+      <li class="chip">Diet soda</li>
+      <li class="chip">Black coffee</li>
+      <li class="chip">Unsweetened tea</li>
+      <li class="chip">Low-calorie broth</li>
+    </ul>
+  </section>
+
+</div>
+
+<div class="view" id="bowl-size" hidden>
+
+  <section class="card">
+    <div class="eyebrow">Bowl size</div>
+    <h2>Pick your bowl</h2>
+    <p class="note">Match the bowl to your frame. It should hold roughly one meal&rsquo;s worth of calories when packed to the rim.</p>
+    <table class="size-table">
+      <thead>
+        <tr><th>Profile &amp; frame size</th><th>Target calories / bowl</th><th>Bowl capacity</th><th>Kitchen equivalent</th></tr>
+      </thead>
+      <tbody>
+      <tr>
+        <td class="profile" data-label="Profile"><span>Smaller frame / petite women</span><small>e.g. under 165&nbsp;cm / 5&prime;5&Prime;, under 65&nbsp;kg / 145&nbsp;lbs</small></td>
+        <td data-label="Target calories / bowl">400&ndash;500 kcal</td>
+        <td class="capacity" data-label="Recommended bowl capacity">1.0&ndash;1.2&nbsp;L <small>(4&ndash;5 cups)</small></td>
+        <td data-label="Kitchen equivalent">Medium soup or ramen bowl, or a large cereal bowl</td>
+      </tr>
+      <tr>
+        <td class="profile" data-label="Profile"><span>Average women / smaller men</span><small>e.g. 165&ndash;178&nbsp;cm / 5&prime;5&Prime;&ndash;5&prime;10&Prime;, 65&ndash;80&nbsp;kg / 145&ndash;175&nbsp;lbs</small></td>
+        <td data-label="Target calories / bowl">500&ndash;650 kcal</td>
+        <td class="capacity" data-label="Recommended bowl capacity">1.4&ndash;1.7&nbsp;L <small>(6&ndash;7 cups)</small></td>
+        <td data-label="Kitchen equivalent">Standard individual salad bowl, or a small mixing bowl</td>
+      </tr>
+      <tr>
+        <td class="profile" data-label="Profile"><span>Taller / larger men</span><small>e.g. over 178&nbsp;cm / 5&prime;10&Prime;, over 80&nbsp;kg / 175&nbsp;lbs</small></td>
+        <td data-label="Target calories / bowl">650&ndash;850+ kcal</td>
+        <td class="capacity" data-label="Recommended bowl capacity">1.9&ndash;2.4&nbsp;L <small>(8&ndash;10 cups)</small></td>
+        <td data-label="Kitchen equivalent">Medium stainless-steel or glass mixing bowl</td>
+      </tr>
+      </tbody>
+    </table>
+  </section>
+
+</div>
+
+</main>
+
+<footer>
+  Based on Jeremy Ethier&rsquo;s 30-day high-volume, low-calorie-density experiment. General information, not medical advice.
+</footer>
+
+<script>
+  (function () {
+    var views = document.querySelectorAll('.view');
+    var links = document.querySelectorAll('.nav a');
+
+    function show() {
+      var name = ['foods', 'bowl-size'].indexOf(location.hash.slice(1)) >= 0 ? location.hash.slice(1) : 'protocol';
+      views.forEach(function (v) { v.hidden = v.id !== name; });
+      links.forEach(function (a) {
+        if (a.dataset.view === name) a.setAttribute('aria-current', 'page');
+        else a.removeAttribute('aria-current');
+      });
+      window.scrollTo(0, 0);
+    }
+
+    window.addEventListener('hashchange', show);
+    show();
+  })();
+</script>
+
+</body>
+</html>
