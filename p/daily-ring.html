@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🚪 Escapable #02 — The Best Man's Nightmare</title>
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --bg-panel: #1e293b;
+      --bg-card: #273549;
+      --border-card: #3b4f6b;
+      --hover-card: #334663;
+      --accent: #f59e0b;
+      --accent-glow: rgba(245, 158, 11, 0.35);
+      --win-best: #10b981;
+      --win-funny: #38bdf8;
+      --win-lucky: #a3e635;
+      --win-shame: #e879f9;
+      --loss-stuck: #94a3b8;
+      --loss-disaster: #f43f5e;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, #090d16 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand h1 {
+      font-size: 1.55rem;
+      letter-spacing: -0.5px;
+      color: #ffffff;
+    }
+
+    .brand-tag {
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .stats-bar {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      font-size: 0.88rem;
+    }
+
+    .stat-pill {
+      background: rgba(0, 0, 0, 0.35);
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .stat-pill strong {
+      color: var(--win-best);
+    }
+
+    /* Scenario Card */
+    .scenario-card {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(30, 41, 59, 0.85));
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 14px;
+      padding: 18px 22px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .scenario-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--accent);
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .scenario-text {
+      font-size: 1.02rem;
+      line-height: 1.5;
+      color: #e2e8f0;
+    }
+
+    /* Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 740px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid var(--border-card);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .panel-header h2 {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+    }
+
+    button {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-card);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--hover-card);
+      border-color: var(--accent);
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    button.btn-reset {
+      border-color: rgba(244, 63, 94, 0.5);
+      color: #fda4af;
+    }
+
+    /* 6-Item Inventory Grid */
+    .inventory-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      min-height: 210px;
+    }
+
+    @media (max-width: 500px) {
+      .inventory-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .item-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border-card);
+      border-radius: 12px;
+      padding: 11px 9px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 5px;
+      cursor: grab;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      position: relative;
+    }
+
+    .item-card:hover {
+      background: var(--hover-card);
+      transform: translateY(-2px);
+    }
+
+    .item-card.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 14px var(--accent-glow);
+      background: #334663;
+    }
+
+    .item-card.drag-over {
+      border-color: var(--win-best);
+      transform: scale(1.03);
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.45);
+    }
+
+    .item-emoji {
+      font-size: 1.95rem;
+      line-height: 1;
+    }
+
+    .item-name {
+      font-weight: 700;
+      font-size: 0.85rem;
+      line-height: 1.2;
+    }
+
+    .item-traits {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      line-height: 1.2;
+    }
+
+    .tier-badge {
+      position: absolute;
+      top: 5px;
+      right: 7px;
+      font-size: 0.62rem;
+      color: var(--accent);
+      opacity: 0.85;
+      font-weight: 700;
+    }
+
+    /* Obstacle Drop Zone */
+    .obstacle-zone {
+      flex: 1;
+      border: 2px dashed rgba(245, 158, 11, 0.55);
+      border-radius: 12px;
+      background: radial-gradient(circle at center, rgba(245, 158, 11, 0.08), rgba(15, 23, 42, 0.7));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      gap: 10px;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      min-height: 210px;
+    }
+
+    .obstacle-zone.drag-over,
+    .obstacle-zone.ready-target:hover {
+      border-color: var(--accent);
+      background: rgba(245, 158, 11, 0.18);
+      transform: scale(1.01);
+    }
+
+    .obstacle-icons {
+      font-size: 2.5rem;
+      letter-spacing: 6px;
+    }
+
+    .obstacle-title {
+      font-weight: 700;
+      font-size: 1.02rem;
+      color: #fbbf24;
+    }
+
+    .obstacle-hint {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      max-width: 270px;
+      line-height: 1.4;
+    }
+
+    /* Verdict & Share Box */
+    .verdict-box {
+      border-radius: 14px;
+      padding: 20px 22px;
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      animation: popIn 0.25s ease-out;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .verdict-box.visible { display: flex; }
+
+    /* Outcome Rank Themes */
+    .verdict-box.rank-BEST { background: rgba(16, 185, 129, 0.14); border: 2px solid var(--win-best); }
+    .verdict-box.rank-FUNNY { background: rgba(56, 189, 248, 0.14); border: 2px solid var(--win-funny); }
+    .verdict-box.rank-LUCKY { background: rgba(163, 230, 53, 0.14); border: 2px solid var(--win-lucky); }
+    .verdict-box.rank-SHAMEFUL { background: rgba(232, 121, 249, 0.14); border: 2px solid var(--win-shame); }
+    .verdict-box.rank-STUCK { background: rgba(148, 163, 184, 0.14); border: 2px solid var(--loss-stuck); }
+    .verdict-box.rank-DISASTER { background: rgba(244, 63, 94, 0.14); border: 2px solid var(--loss-disaster); }
+
+    .verdict-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .rank-badge {
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .rank-BEST .rank-badge { color: var(--win-best); }
+    .rank-FUNNY .rank-badge { color: var(--win-funny); }
+    .rank-LUCKY .rank-badge { color: var(--win-lucky); }
+    .rank-SHAMEFUL .rank-badge { color: var(--win-shame); }
+    .rank-STUCK .rank-badge { color: #cbd5e1; }
+    .rank-DISASTER .rank-badge { color: #fb7185; }
+
+    .tested-item-pill {
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.35);
+      color: #f8fafc;
+    }
+
+    .verdict-story {
+      font-size: 1rem;
+      line-height: 1.55;
+      color: #f1f5f9;
+    }
+
+    /* Share Card Drawer */
+    .share-section {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .share-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .share-header span {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .spoiler-toggle {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+
+    .share-preview {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.86rem;
+      line-height: 1.45;
+      background: #090d16;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      white-space: pre-wrap;
+      color: #e2e8f0;
+      user-select: all;
+    }
+
+    .share-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn-copy {
+      background: var(--accent);
+      color: #090d16;
+      border: none;
+      font-weight: 800;
+      padding: 9px 16px;
+      font-size: 0.9rem;
+    }
+
+    .btn-copy:hover {
+      background: #fbbf24;
+    }
+
+    /* Discovery Panel */
+    .discovery-panel {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 16px 20px;
+    }
+
+    .discovery-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .discovery-header h3 {
+      font-size: 0.88rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+    }
+
+    .endings-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .ending-chip {
+      font-size: 0.8rem;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-muted);
+    }
+
+    .ending-chip.unlocked {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: var(--win-best);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .helper-tip {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <span style="font-size: 1.85rem;">🚪</span>
+        <h1>Escapable</h1>
+        <span class="brand-tag">Daily #02 💍</span>
+      </div>
+      <div class="stats-bar">
+        <div class="stat-pill">Victory Ranks: <strong id="winsCount">0</strong> / 4</div>
+        <div class="stat-pill">Items Discovered: <strong id="discoveredCount">6</strong> / 63</div>
+      </div>
+    </header>
+
+    <div class="scenario-card">
+      <div class="scenario-title">Scenario #02 — The Best Man's Nightmare 💍</div>
+      <div class="scenario-text">
+        The outdoor wedding starts in 10 minutes, and you just dropped the <strong>platinum diamond ring</strong> straight through the iron bars of a street storm drain! It's resting on damp leaves three feet down—and the bride's mother is walking toward you. Combine your items and save the wedding!
+      </div>
+    </div>
+
+    <div class="workspace">
+      <!-- Workbench -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Your Pockets (6 Items)</h2>
+          <div class="controls">
+            <button id="undoBtn" onclick="undoMerge()" disabled>↩ Undo</button>
+            <button class="btn-reset" onclick="resetLevel()">↻ Reset</button>
+          </div>
+        </div>
+        <div class="inventory-grid" id="inventoryGrid"></div>
+        <div class="helper-tip">
+          Drag one item onto another (or click two items) to combine them.
+        </div>
+      </div>
+
+      <!-- Obstacle -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2>The Obstacle</h2>
+          <span style="font-size: 0.78rem; color: var(--accent);">No Time Limit</span>
+        </div>
+        <div class="obstacle-zone" id="obstacleZone" onclick="handleObstacleClick()">
+          <div class="obstacle-icons">🕳️ 🍂 💍</div>
+          <div class="obstacle-title">Iron Storm Drain Grate</div>
+          <div class="obstacle-hint" id="obstacleHint">
+            Drag any item here (or select an item and click here) to attempt a rescue!
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Verdict & Copy Results Card -->
+    <div class="verdict-box" id="verdictBox">
+      <div class="verdict-top">
+        <span class="rank-badge" id="rankBadge"></span>
+        <span class="tested-item-pill" id="testedItemPill"></span>
+      </div>
+      <div class="verdict-story" id="verdictStory"></div>
+
+      <div class="share-section">
+        <div class="share-header">
+          <span>Share Your Run</span>
+          <label class="spoiler-toggle">
+            <input type="checkbox" id="hideEmojisCheckbox" onchange="updateSharePreview()" />
+            Hide item emojis (Zero-Spoiler Mode)
+          </label>
+        </div>
+        <div class="share-preview" id="sharePreview"></div>
+        <div class="share-actions">
+          <button class="btn-copy" id="copyBtn" onclick="copyShareText()">📋 Copy Results</button>
+          <button onclick="resetLevel()">🔄 Play Again for Another Rank</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Victory Ranks Tracker -->
+    <div class="discovery-panel">
+      <div class="discovery-header">
+        <h3>Victory Ranks Unlocked</h3>
+        <span style="font-size: 0.78rem; color: var(--text-muted);">Can you find all 4 winning styles (Best, Funny, Lucky, Shameful)?</span>
+      </div>
+      <div class="endings-list" id="endingsList"></div>
+    </div>
+  </div>
+
+  <script>
+    // 6 Starting Items
+    const BASE_ITEMS = {
+      gum: {
+        name: "Chewing Gum",
+        emoji: "🫧",
+        traits: "Sticky when chewed • Minty",
+        rank: "STUCK",
+        solved: false,
+        verdict: "You chew two pieces of mint gum and drop the wad straight down the grate hoping it bounces back up with the ring attached. Instead, you now have a minty leaf down in the gutter."
+      },
+      stick: {
+        name: "Selfie Stick",
+        emoji: "🦯",
+        traits: "3ft telescoping rod • Phone clamp",
+        rank: "STUCK",
+        solved: false,
+        verdict: "You extend the selfie stick all the way down between the iron bars and poke at the ring like a miniature golf putter. You manage to nudge it half an inch deeper into the leaves."
+      },
+      magnet: {
+        name: "Taco Fridge Magnet",
+        emoji: "🧲",
+        traits: "Strong ceramic magnet • Taco-shaped",
+        rank: "STUCK",
+        solved: false,
+        verdict: "You dangle the novelty taco magnet through the grate. Fun science fact: platinum and diamonds are completely non-magnetic! The magnet sticks firmly to the iron grate instead."
+      },
+      flashlight: {
+        name: "Keychain Flashlight",
+        emoji: "🔦",
+        traits: "Bright LED beam • Steel split-ring",
+        rank: "STUCK",
+        solved: false,
+        verdict: "You shine the tiny LED beam into the drain. Good news: you can see the diamond sparkling crystal-clear! Bad news: photons cannot physically lift platinum."
+      },
+      cider: {
+        name: "Sparkling Cider",
+        emoji: "🍾",
+        traits: "Pressurized fizz • Sticky sweet",
+        rank: "DISASTER",
+        solved: false,
+        verdict: "You pour the entire bottle of sparkling cider down the storm drain hoping to 'flush the leaves away.' Instead, the sudden flood washes the ring straight down the city sewer pipe!"
+      },
+      silk: {
+        name: "Silk Pocket Square",
+        emoji: "🧣",
+        traits: "12-inch smooth cloth • Strong weave",
+        rank: "STUCK",
+        solved: false,
+        verdict: "You lower the corner of your silk pocket square into the drain like a tiny luxury fishing line. It brushes softly across the ring and comes back up completely empty."
+      }
+    };
+
+    // Curated Handcrafted Combinations (Key = alphabetically sorted pipe-joined base keys)
+    const CURATED_COMBOS = {
+      // --- TIER 2: PAIRS (15) ---
+      "gum|stick": {
+        name: "Sticky Telescoping Grabber",
+        emoji: "🥢",
+        traits: "3ft reach • Chewed gum tip",
+        rank: "FUNNY",
+        solved: true,
+        verdict: "FUNNY ESCAPE! You mash a giant wad of chewed mint gum onto the selfie stick's phone clamp, squint blindly into the dark drain, and blindly stab at the leaves. Against all odds, you pull up two soggy maple leaves, a gum wrapper, and—miraculously—the ring!"
+      },
+      "flashlight|stick": {
+        name: "Illuminated Periscope Probe",
+        emoji: "🔭",
+        traits: "3ft reach • Spotlight tip",
+        rank: "STUCK",
+        solved: false,
+        verdict: "You clamp the keychain flashlight onto the end of the selfie stick and lower a high-tech inspection camera into the drain. You now have 4K visibility of the ring, yet zero ability to pick it up."
+      },
+      "magnet|stick": {
+        name: "Telescoping Taco-Magnet Wand",
+        emoji: "🎣",
+        traits: "3ft reach • Non-platinum magnet",
+        rank: "STUCK",
+        solved: false,
+        verdict: "You extend your magnetic taco wand onto the wedding ring. *Clink. Clink.* Platinum still isn't magnetic, though you do successfully rescue a rusty 1998 bottle cap."
+      },
+      "cider|stick": {
+        name: "Cider-Battering Ram",
+        emoji: "🏏",
+        traits: "Heavy bottle • Unwieldy reach",
+        rank: "DISASTER",
+        solved: false,
+        verdict: "You clamp the heavy glass cider bottle to the flimsy aluminum selfie stick and lower it down. The stick snaps in half, dropping a full glass bottle directly onto the ring and burying it in mud."
+      },
+      "silk|stick": {
+        name: "Miniature Surrender Flag",
+        emoji: "🏳️",
+        traits: "3ft pole • Smooth silk",
+        rank: "STUCK",
+        solved: false,
+        verdict: "You tie your silk pocket square to the end of the selfie stick and wave it pitifully at the bride's mother. She does not find your comedy bit amusing."
+      },
+      "gum|magnet": {
+        name: "Sticky Taco Magnet",
+        emoji: "🌮",
+        traits: "Chewed gum • Ceramic magnet",
+        rank: "STUCK",
+        solved: false,
+        verdict: "You coat the novelty taco magnet in chewed gum, creating an impressive arts-and-crafts project that still lacks the 3 feet of reach needed to touch the bottom of the drain."
+      },
+      "flashlight|gum": {
+        name: "Glowing Gum Blob",
+        emoji: "🔮",
+        traits: "Illuminated adhesive • No reach",
+        rank: "STUCK",
+        solved: false,
+        verdict: "You stick chewed gum onto the lens of your keychain flashlight. It glows like a radioactive mint lozenge, which looks cool in your palm while the ring stays three feet below you."
+      },
+      "cider|gum": {
+        name: "Mint-Cider Foam Bomb",
+        emoji: "🌋",
+        traits: "Pressurized eruption • Sticky fizz",
+        rank: "DISASTER",
+        solved: false,
+        verdict: "You drop five mint gums into the sparkling cider bottle and shake it! It erupts like a sticky champagne volcano—soaking your tuxedo while flushing the ring deeper into the sewer."
+      },
+      "gum|silk": {
+        name: "Sticky Yo-Yo Snare",
+        emoji: "🪀",
+        traits: "Flexible tether • Gum weight",
+        rank: "LUCKY",
+        solved: true,
+        verdict: "LUCKY ESCAPE! You knead the entire pack of gum into a heavy ball tied to the corner of your silk pocket square and swing it down like a pendulum. On the third swing, the gum slaps dead-center onto the diamond ring!"
+      },
+      "flashlight|magnet": {
+        name: "Magnetic Steel-Ring Beacon",
+        emoji: "🧲",
+        traits: "Steel split-ring • Bright LED",
+        rank: "STUCK",
+        solved: false,
+        verdict: "The taco magnet snaps onto the flashlight's steel keychain ring! You've discovered that steel is magnetic—now if only you had a way to lower it three feet down."
+      },
+      "cider|magnet": {
+        name: "Magnetized Cider Bottle",
+        emoji: "🍾",
+        traits: "Heavy glass • Taco emblem",
+        rank: "STUCK",
+        solved: false,
+        verdict: "You stick the taco magnet onto the metal bottle cap of the sparkling cider. It looks like a promotional beverage from a Tex-Mex restaurant, and solves nothing."
+      },
+      "magnet|silk": {
+        name: "Taco-Magnet Pendulum",
+        emoji: "🧭",
+        traits: "Silk tether • Non-platinum magnet",
+        rank: "STUCK",
+        solved: false,
+        verdict: "You tie the taco magnet to your silk pocket square and lower it down. It swings around uselessly above the non-magnetic platinum ring like a broken compass."
+      },
+      "cider|flashlight": {
+        name: "Backlit Disco Bottle",
+        emoji: "🪩",
+        traits: "Glowing amber liquid • Sticky",
+        rank: "STUCK",
+        solved: false,
+        verdict: "Holding the flashlight under the sparkling cider bottle creates a gorgeous golden centerpiece glow! Unfortunately, you are standing next to a storm drain, not a wedding reception."
+      },
+      "flashlight|silk": {
+        name: "Lowered Drop-Lantern",
+        emoji: "🏮",
+        traits: "12-inch drop • Bright spotlight",
+        rank: "STUCK",
+        solved: false,
+        verdict: "You tie the keychain flashlight to your pocket square and dangle it into the grate. The drain basin is now beautifully lit, revealing the ring—and a very confused spider."
+      },
+      "cider|silk": {
+        name: "Cider-Lubricated Arm Sleeve",
+        emoji: "💪",
+        traits: "Slippery sugar glaze • Silk wrap",
+        rank: "SHAMEFUL",
+        solved: true,
+        verdict: "SHAMEFUL ESCAPE! You pour slippery cider down your forearm, wrap your wrist in the silk square to prevent scrapes, and jam your entire arm shoulder-deep through the filthy grate! You yank the ring out covered in gutter sludge just as the wedding march starts."
+      },
+
+      // --- KEY TIER 3 TRIPLES ---
+      "flashlight|gum|stick": {
+        name: "Illuminated Precision Gum-Probe",
+        emoji: "🎯",
+        traits: "Spotlight • 3ft reach • Sticky tip",
+        rank: "BEST",
+        solved: true,
+        verdict: "BEST ESCAPE! You clamp the keychain flashlight onto the telescoping selfie stick, shape the chewed gum into a neat tacky pad on the tip, illuminate the ring with surgical precision, and lift it out spotless with 7 minutes to spare!"
+      },
+      "flashlight|magnet|stick": {
+        name: "Telescoping Steel-Tab Spatula",
+        emoji: "🥄",
+        traits: "Lit 3ft rod • Magnetic steel loop",
+        rank: "FUNNY",
+        solved: true,
+        verdict: "FUNNY ESCAPE! Using the flashlight beam, you spot a rusty steel soda tab wedged right underneath the non-magnetic platinum ring! You lower the taco magnet on the selfie stick, snap onto the soda tab, and lift the ring out on top of it like a tiny metallic spatula!"
+      },
+      "cider|gum|silk": {
+        name: "Pressurized Foam-Geyser Net",
+        emoji: "⛲",
+        traits: "Mint-cider jet • Silk catch-net",
+        rank: "LUCKY",
+        solved: true,
+        verdict: "LUCKY ESCAPE! You drop mint gum into the cider bottle and wedge it nozzle-down into the drain's side spillway. The pressurized foam blast floods the leaf basin and floats the ring right up into your outstretched silk pocket square!"
+      },
+      "gum|magnet|stick": {
+        name: "Tacky Magnetic Reach-Rod",
+        emoji: "🥢",
+        traits: "3ft reach • Gum + magnet tip",
+        rank: "FUNNY",
+        solved: true,
+        verdict: "FUNNY ESCAPE! Even though the taco magnet does zero work on the platinum ring, the wad of chewed gum you stuck onto the magnet grabs the diamond band cleanly on your second blind poke!"
+      },
+      "gum|silk|stick": {
+        name: "Extended Sticky Lasso",
+        emoji: "🤠",
+        traits: "4ft reach • Gum adhesive tip",
+        rank: "BEST",
+        solved: true,
+        verdict: "BEST ESCAPE! Tying the gum-tipped silk pocket square to the end of the fully extended selfie stick gives you effortless reach to the bottom of the drain, snagging the ring cleanly without breaking a sweat!"
+      },
+      "cider|gum|stick": {
+        name: "Sticky Foam-Cannon Lance",
+        emoji: "🚀",
+        traits: "3ft pole • Fizzing gum tip",
+        rank: "DISASTER",
+        solved: false,
+        verdict: "You attach a mint-gum-primed cider bottle to the selfie stick and thrust it into the drain. It detonates sideways, coating your entire suit in sticky apple foam while the ring stays put."
+      },
+      "flashlight|gum|silk": {
+        name: "Lit Sticky Pendulum",
+        emoji: "🪀",
+        traits: "Spotlight • Gum-weighted silk",
+        rank: "LUCKY",
+        solved: true,
+        verdict: "LUCKY ESCAPE! Dangling the lit flashlight and gum-ball on your silk pocket square lets you aim your sticky pendulum directly onto the ring's band and haul it up into the sunlight!"
+      },
+      "cider|magnet|stick": {
+        name: "Magnetic Cider Pendulum",
+        emoji: "⚓",
+        traits: "3ft pole • Heavy glass weight",
+        rank: "DISASTER",
+        solved: false,
+        verdict: "The taco magnet loses its grip on the heavy cider bottle mid-descent, sending the bottle crashing down onto the storm drain leaves with a deafening smash."
+      },
+      "flashlight|silk|stick": {
+        name: "Illuminated Silk Grappler",
+        emoji: "🪝",
+        traits: "Lit 3ft rod • Cloth loop",
+        rank: "STUCK",
+        solved: false,
+        verdict: "You can clearly see the ring through the silk loop at the end of your lit selfie stick, but without anything sticky to grab it, the smooth silk just slides right off."
+      },
+      "cider|silk|stick": {
+        name: "Long-Reach Cider Mop",
+        emoji: "🧹",
+        traits: "3ft rod • Cider-soaked cloth",
+        rank: "SHAMEFUL",
+        solved: true,
+        verdict: "SHAMEFUL ESCAPE! You soak the silk pocket square in sticky sparkling cider, wrap it around the selfie stick tip, and mash it onto the ring until the drying sugar syrup glues the diamond band to the cloth!"
+      },
+
+      // --- TIER 6: ULTIMATE FULL INVENTORY (ALL 6 ITEMS) ---
+      "cider|flashlight|gum|magnet|silk|stick": {
+        name: "The Omega Best-Man Swiss Army Contraption",
+        emoji: "🛸",
+        traits: "All 6 items fused • Maximum engineering",
+        rank: "FUNNY",
+        solved: true,
+        verdict: "FUNNY ESCAPE! You fuse all six items into a terrifying, glowing, taco-magnetized, cider-powered, silk-wrapped sticky harpoon! The bride's mother watches in stunned silence as this Rube Goldberg monstrosity hoists the ring triumphantly out of the gutter."
+      }
+    };
+
+    // Deterministic generator for any remaining 3-, 4-, or 5-item combinations (so all 63 states work!)
+    function getItemData(canonicalKey) {
+      if (BASE_ITEMS[canonicalKey]) {
+        return { key: canonicalKey, tier: 1, ...BASE_ITEMS[canonicalKey] };
+      }
+      if (CURATED_COMBOS[canonicalKey]) {
+        return {
+          key: canonicalKey,
+          tier: canonicalKey.split("|").length,
+          ...CURATED_COMBOS[canonicalKey]
+        };
+      }
+
+      // Procedural fallback for remaining multi-item combos (4 & 5 item permutations)
+      const parts = canonicalKey.split("|");
+      const tier = parts.length;
+      const hasStick = parts.includes("stick");
+      const hasGum = parts.includes("gum");
+      const hasLight = parts.includes("flashlight");
+      const hasSilk = parts.includes("silk");
+      const hasCider = parts.includes("cider");
+      const hasMagnet = parts.includes("magnet");
+
+      const reach = hasStick || hasSilk;
+      const grab = hasGum;
+
+      // Determine outcome rank & story based on physical traits present
+      if (reach && grab && hasLight && !hasCider) {
+        return {
+          key: canonicalKey,
+          tier,
+          name: hasMagnet ? "Lit Taco-Guided Gum Harpoon" : "Illuminated Silk-Gum Telescoping Probe",
+          emoji: "🎯",
+          traits: "Spotlight • Extended reach • Gum tip",
+          rank: "BEST",
+          solved: true,
+          verdict: "BEST ESCAPE! Combining extended reach, bright LED illumination, and sticky chewed gum lets you guide your makeshift probe directly onto the diamond ring and lift it out cleanly!"
+        };
+      }
+
+      if (reach && grab && hasCider) {
+        return {
+          key: canonicalKey,
+          tier,
+          name: "Fizzing Sticky Mega-Probe",
+          emoji: "🫧",
+          traits: "Extended reach • Foaming gum adhesive",
+          rank: "LUCKY",
+          solved: true,
+          verdict: "LUCKY ESCAPE! Despite the sparkling cider foaming all over your hands, the sticky gum on your extended probe catches the ring just before the fizz washes it away!"
+        };
+      }
+
+      if (reach && grab) {
+        return {
+          key: canonicalKey,
+          tier,
+          name: "Multi-Stage Sticky Retrieval Rig",
+          emoji: "🪝",
+          traits: "Extended reach • Chewed gum snare",
+          rank: "FUNNY",
+          solved: true,
+          verdict: "FUNNY ESCAPE! It looks completely ridiculous, but your over-engineered reach-and-gum contraption snags the platinum band out of the leaves right before the ceremony!"
+        };
+      }
+
+      if (reach && hasCider && hasSilk && !grab) {
+        return {
+          key: canonicalKey,
+          tier,
+          name: "Syrup-Soaked Silk Dip-Rod",
+          emoji: "🍯",
+          traits: "Sticky dried cider • Extended reach",
+          rank: "SHAMEFUL",
+          solved: true,
+          verdict: "SHAMEFUL ESCAPE! Without gum, you soak your silk pocket square in sugary cider and press it onto the ring until the drying syrup sticks just enough to hoist it up!"
+        };
+      }
+
+      if (hasCider && !reach) {
+        return {
+          key: canonicalKey,
+          tier,
+          name: "Pressurized Taco-Cider Geyser",
+          emoji: "💥",
+          traits: "Uncontrolled fizz • Zero reach",
+          rank: "DISASTER",
+          solved: false,
+          verdict: "DISASTER! Shaking up your multi-item cider contraption over the grate unleashes a sticky apple-scented geyser onto your tuxedo while flushing the ring deeper into the storm drain!"
+        };
+      }
+
+      return {
+        key: canonicalKey,
+        tier,
+        name: hasMagnet ? "Over-Engineered Non-Magnetic Rig" : "Tangled Pocket-Junk Bundle",
+        emoji: "🪢",
+        traits: `${tier} items combined • Missing grabber`,
+        rank: "STUCK",
+        solved: false,
+        verdict: "STUCK! You built an impressive multi-tool out of your pockets, but without both reach and something sticky to grab non-magnetic platinum, the ring stays right where it is."
+      };
+    }
+
+    const VICTORY_RANKS = [
+      { id: "BEST", label: "🏆 BEST ESCAPE" },
+      { id: "FUNNY", label: "🤡 FUNNY ESCAPE" },
+      { id: "LUCKY", label: "🍀 LUCKY ESCAPE" },
+      { id: "SHAMEFUL", label: "🙈 SHAMEFUL ESCAPE" }
+    ];
+
+    const RANK_DISPLAY = {
+      BEST: "🏆 BEST ESCAPE",
+      FUNNY: "🤡 FUNNY ESCAPE",
+      LUCKY: "🍀 LUCKY ESCAPE",
+      SHAMEFUL: "🙈 SHAMEFUL ESCAPE",
+      STUCK: "❌ STUCK (FAILED)",
+      DISASTER: "💀 DISASTER (FAILED)"
+    };
+
+    const INITIAL_KEYS = ["gum", "stick", "magnet", "flashlight", "cider", "silk"];
+
+    // Game State
+    let inventory = [];
+    let historyStack = [];
+    let actionLog = []; // Tracks steps for the share card
+    let selectedIndex = null;
+    let draggedIndex = null;
+    let lastTestedItem = null;
+
+    // Persistent Stats
+    let discoveredKeys = new Set(INITIAL_KEYS);
+    let unlockedRanks = new Set();
+
+    function initGame() {
+      resetLevel();
+      renderEndings();
+    }
+
+    function resetLevel() {
+      inventory = INITIAL_KEYS.map(k => getItemData(k));
+      historyStack = [];
+      actionLog = [];
+      selectedIndex = null;
+      lastTestedItem = null;
+      document.getElementById("verdictBox").className = "verdict-box";
+      updateUI();
+    }
+
+    function undoMerge() {
+      if (historyStack.length === 0) return;
+      const prev = historyStack.pop();
+      inventory = prev.inventory;
+      actionLog = prev.actionLog;
+      selectedIndex = null;
+      document.getElementById("verdictBox").className = "verdict-box";
+      updateUI();
+    }
+
+    function getCanonicalKey(keyA, keyB) {
+      const parts = [...keyA.split("|"), ...keyB.split("|")];
+      return [...new Set(parts)].sort().join("|");
+    }
+
+    function combineItems(idxA, idxB) {
+      if (idxA === idxB) return;
+      const itemA = inventory[idxA];
+      const itemB = inventory[idxB];
+
+      historyStack.push({
+        inventory: JSON.parse(JSON.stringify(inventory)),
+        actionLog: [...actionLog]
+      });
+
+      const canonicalKey = getCanonicalKey(itemA.key, itemB.key);
+      const newItem = getItemData(canonicalKey);
+
+      actionLog.push({
+        type: "merge",
+        emojiA: itemA.emoji,
+        emojiB: itemB.emoji,
+        resultEmoji: newItem.emoji
+      });
+
+      const high = Math.max(idxA, idxB);
+      const low = Math.min(idxA, idxB);
+      inventory.splice(high, 1);
+      inventory.splice(low, 1);
+      inventory.push(newItem);
+
+      discoveredKeys.add(canonicalKey);
+      selectedIndex = null;
+      document.getElementById("verdictBox").className = "verdict-box";
+      updateUI();
+    }
+
+    function testItemOnObstacle(idx) {
+      const item = inventory[idx];
+      if (!item) return;
+
+      lastTestedItem = item;
+      actionLog.push({
+        type: "test",
+        emoji: item.emoji,
+        solved: item.solved,
+        rank: item.rank
+      });
+
+      const verdictBox = document.getElementById("verdictBox");
+      verdictBox.className = `verdict-box visible rank-${item.rank}`;
+
+      document.getElementById("rankBadge").textContent = RANK_DISPLAY[item.rank];
+      document.getElementById("testedItemPill").textContent = `Tested: ${item.emoji} ${item.name}`;
+      document.getElementById("verdictStory").textContent = item.verdict;
+
+      if (item.solved) {
+        unlockedRanks.add(item.rank);
+        renderEndings();
+      }
+
+      updateSharePreview();
+      selectedIndex = null;
+      updateUI();
+    }
+
+    function buildShareText() {
+      if (!lastTestedItem) return "";
+      const hideEmojis = document.getElementById("hideEmojisCheckbox").checked;
+      const rankLabel = RANK_DISPLAY[lastTestedItem.rank].replace(" (FAILED)", "");
+
+      if (hideEmojis) {
+        // Zero-spoiler compact path
+        const strip = actionLog.map(step => {
+          if (step.type === "merge") return "⚗️";
+          return step.solved ? "✅" : "❌";
+        }).join(" ➔ ");
+
+        return [
+          `🚪 Escapable #02 💍`,
+          `Outcome: ${rankLabel}`,
+          `${strip} (${actionLog.length} moves)`,
+          `escapable.game`
+        ].join("\n");
+      } else {
+        // Expressive crafting log
+        const lines = actionLog.map(step => {
+          if (step.type === "merge") {
+            return `${step.emojiA} + ${step.emojiB} ➔ ${step.resultEmoji}`;
+          } else {
+            return `${step.emoji} ➔ 🕳️ ${step.solved ? "✅" : "❌"}`;
+          }
+        });
+
+        return [
+          `🚪 Escapable #02 💍`,
+          `Outcome: ${rankLabel}`,
+          ...lines,
+          `escapable.game`
+        ].join("\n");
+      }
+    }
+
+    function updateSharePreview() {
+      document.getElementById("sharePreview").textContent = buildShareText();
+    }
+
+    async function copyShareText() {
+      const text = buildShareText();
+      const btn = document.getElementById("copyBtn");
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.textContent = "✅ Copied to Clipboard!";
+        setTimeout(() => {
+          btn.textContent = "📋 Copy Results";
+        }, 2000);
+      } catch (err) {
+        // Fallback selection if clipboard API is restricted
+        const range = document.createRange();
+        range.selectNode(document.getElementById("sharePreview"));
+        window.getSelection().removeAllRanges();
+        window.getSelection().addRange(range);
+        btn.textContent = "✅ Selected! Press Ctrl+C";
+        setTimeout(() => {
+          btn.textContent = "📋 Copy Results";
+        }, 2500);
+      }
+    }
+
+    function handleCardClick(idx) {
+      if (selectedIndex === null) {
+        selectedIndex = idx;
+      } else if (selectedIndex === idx) {
+        selectedIndex = null;
+      } else {
+        combineItems(selectedIndex, idx);
+        return;
+      }
+      updateUI();
+    }
+
+    function handleObstacleClick() {
+      if (selectedIndex !== null) {
+        testItemOnObstacle(selectedIndex);
+      }
+    }
+
+    function updateUI() {
+      const grid = document.getElementById("inventoryGrid");
+      grid.innerHTML = "";
+
+      inventory.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "item-card" + (selectedIndex === idx ? " selected" : "");
+        card.draggable = true;
+
+        card.innerHTML = `
+          <span class="tier-badge">T${item.tier}</span>
+          <div class="item-emoji">${item.emoji}</div>
+          <div class="item-name">${item.name}</div>
+          <div class="item-traits">${item.traits}</div>
+        `;
+
+        card.addEventListener("click", () => handleCardClick(idx));
+
+        card.addEventListener("dragstart", (e) => {
+          draggedIndex = idx;
+          e.dataTransfer.effectAllowed = "move";
+        });
+
+        card.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          if (draggedIndex !== null && draggedIndex !== idx) {
+            card.classList.add("drag-over");
+          }
+        });
+
+        card.addEventListener("dragleave", () => {
+          card.classList.remove("drag-over");
+        });
+
+        card.addEventListener("drop", (e) => {
+          e.preventDefault();
+          card.classList.remove("drag-over");
+          if (draggedIndex !== null && draggedIndex !== idx) {
+            combineItems(draggedIndex, idx);
+          }
+          draggedIndex = null;
+        });
+
+        grid.appendChild(card);
+      });
+
+      const obstacleZone = document.getElementById("obstacleZone");
+      const obstacleHint = document.getElementById("obstacleHint");
+      if (selectedIndex !== null && inventory[selectedIndex]) {
+        obstacleZone.classList.add("ready-target");
+        obstacleHint.innerHTML = `Click here to test <strong>${inventory[selectedIndex].emoji} ${inventory[selectedIndex].name}</strong> on the storm drain!`;
+      } else {
+        obstacleZone.classList.remove("ready-target");
+        obstacleHint.textContent = "Drag any item here (or select an item and click here) to attempt a rescue!";
+      }
+
+      document.getElementById("undoBtn").disabled = historyStack.length === 0;
+      document.getElementById("winsCount").textContent = unlockedRanks.size;
+      document.getElementById("discoveredCount").textContent = discoveredKeys.size;
+    }
+
+    function renderEndings() {
+      const list = document.getElementById("endingsList");
+      list.innerHTML = "";
+      VICTORY_RANKS.forEach(rank => {
+        const chip = document.createElement("div");
+        const isUnlocked = unlockedRanks.has(rank.id);
+        chip.className = "ending-chip" + (isUnlocked ? " unlocked" : "");
+        chip.textContent = isUnlocked ? rank.label : `🔒 ${rank.id} ESCAPE`;
+        list.appendChild(chip);
+      });
+    }
+
+    const obstacleEl = document.getElementById("obstacleZone");
+    obstacleEl.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      obstacleEl.classList.add("drag-over");
+    });
+    obstacleEl.addEventListener("dragleave", () => {
+      obstacleEl.classList.remove("drag-over");
+    });
+    obstacleEl.addEventListener("drop", (e) => {
+      e.preventDefault();
+      obstacleEl.classList.remove("drag-over");
+      if (draggedIndex !== null) {
+        testItemOnObstacle(draggedIndex);
+        draggedIndex = null;
+      }
+    });
+
+    initGame();
+  </script>
+</body>
+</html>

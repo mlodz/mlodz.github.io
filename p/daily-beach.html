@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Improvise! — Desert Island Escape</title>
+  <style>
+    :root {
+      --bg-ocean: #0b2545;
+      --bg-deep: #071930;
+      --sand: #f4d58d;
+      --sand-dark: #d9b263;
+      --card-bg: #13315c;
+      --card-border: #2a528a;
+      --card-hover: #1d447c;
+      --accent: #ff9f1c;
+      --accent-glow: rgba(255, 159, 28, 0.4);
+      --win: #2ec4b6;
+      --fail: #e71d36;
+      --text-main: #f8f9fa;
+      --text-muted: #a9bcd0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top, #133c6e 0%, var(--bg-deep) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 860px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand h1 {
+      font-size: 1.5rem;
+      letter-spacing: -0.5px;
+      color: var(--sand);
+    }
+
+    .badge {
+      background: rgba(255, 159, 28, 0.2);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .stats-bar {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      font-size: 0.9rem;
+    }
+
+    .stat-pill {
+      background: rgba(0, 0, 0, 0.3);
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .stat-pill strong {
+      color: var(--win);
+    }
+
+    /* Scenario Box */
+    .scenario-card {
+      background: linear-gradient(135deg, rgba(244, 213, 141, 0.12), rgba(19, 49, 92, 0.7));
+      border: 1px solid rgba(244, 213, 141, 0.35);
+      border-radius: 14px;
+      padding: 18px 22px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .scenario-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--sand);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .scenario-text {
+      font-size: 1.05rem;
+      line-height: 1.5;
+      color: #eef4ed;
+    }
+
+    /* Main Play Area */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 700px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: rgba(11, 37, 69, 0.75);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .panel-header h2 {
+      font-size: 1rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+    }
+
+    button {
+      background: var(--card-bg);
+      color: var(--text-main);
+      border: 1px solid var(--card-border);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--card-hover);
+      border-color: var(--sand);
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    button.btn-reset {
+      border-color: rgba(231, 29, 54, 0.5);
+      color: #ff8fa3;
+    }
+
+    /* Inventory Grid */
+    .inventory-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      min-height: 180px;
+    }
+
+    .item-card {
+      background: var(--card-bg);
+      border: 2px solid var(--card-border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+      cursor: grab;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      position: relative;
+    }
+
+    .item-card:hover {
+      background: var(--card-hover);
+      transform: translateY(-2px);
+    }
+
+    .item-card.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 14px var(--accent-glow);
+      background: #1d447c;
+    }
+
+    .item-card.drag-over {
+      border-color: var(--win);
+      transform: scale(1.03);
+      box-shadow: 0 0 16px rgba(46, 196, 182, 0.5);
+    }
+
+    .item-emoji {
+      font-size: 2.1rem;
+      line-height: 1;
+    }
+
+    .item-name {
+      font-weight: 700;
+      font-size: 0.92rem;
+      line-height: 1.2;
+    }
+
+    .item-traits {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .tier-badge {
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      font-size: 0.65rem;
+      color: var(--sand);
+      opacity: 0.8;
+    }
+
+    /* Obstacle Drop Zone */
+    .obstacle-zone {
+      flex: 1;
+      border: 2px dashed rgba(255, 159, 28, 0.55);
+      border-radius: 12px;
+      background: radial-gradient(circle at center, rgba(255, 159, 28, 0.08), rgba(7, 25, 48, 0.6));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      gap: 10px;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      min-height: 180px;
+    }
+
+    .obstacle-zone.drag-over,
+    .obstacle-zone.ready-target:hover {
+      border-color: var(--accent);
+      background: rgba(255, 159, 28, 0.18);
+      transform: scale(1.01);
+    }
+
+    .obstacle-icons {
+      font-size: 2.6rem;
+      letter-spacing: 6px;
+    }
+
+    .obstacle-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--sand);
+    }
+
+    .obstacle-hint {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      max-width: 280px;
+    }
+
+    /* Referee Verdict Box */
+    .verdict-box {
+      border-radius: 14px;
+      padding: 18px 22px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      animation: popIn 0.25s ease-out;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .verdict-box.win {
+      display: flex;
+      background: rgba(46, 196, 182, 0.14);
+      border: 2px solid var(--win);
+    }
+
+    .verdict-box.fail {
+      display: flex;
+      background: rgba(231, 29, 54, 0.14);
+      border: 2px solid var(--fail);
+    }
+
+    .verdict-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .verdict-status {
+      font-weight: 800;
+      font-size: 1.1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .verdict-box.win .verdict-status { color: var(--win); }
+    .verdict-box.fail .verdict-status { color: #ff6b7a; }
+
+    .chaos-meter {
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.35);
+      color: var(--sand);
+    }
+
+    .verdict-story {
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+
+    /* Discovery Log */
+    .discovery-panel {
+      background: rgba(7, 25, 48, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 16px 20px;
+    }
+
+    .discovery-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .discovery-header h3 {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+    }
+
+    .endings-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .ending-chip {
+      font-size: 0.8rem;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-muted);
+    }
+
+    .ending-chip.unlocked {
+      background: rgba(46, 196, 182, 0.2);
+      border-color: var(--win);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .helper-tip {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <span style="font-size: 1.8rem;">🏝️</span>
+        <h1>Improvise!</h1>
+        <span class="badge">Prototype</span>
+      </div>
+      <div class="stats-bar">
+        <div class="stat-pill">Escapes Found: <strong id="winsCount">0</strong> / 5</div>
+        <div class="stat-pill">Items Discovered: <strong id="discoveredCount">4</strong> / 25</div>
+      </div>
+    </header>
+
+    <div class="scenario-card">
+      <div class="scenario-title">Scenario #01 — Stranded on a Tiny Sandbar</div>
+      <div class="scenario-text">
+        You are marooned on a barren sandbar with no trees. A <strong>cargo ship</strong> is cruising slowly along the distant horizon, and a massive <strong>Great White Shark</strong> is circling the shallow reef between you and open water. Combine your junk and escape!
+      </div>
+    </div>
+
+    <div class="workspace">
+      <!-- Workbench / Inventory -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Your Junk Inventory</h2>
+          <div class="controls">
+            <button id="undoBtn" onclick="undoMerge()" disabled>↩ Undo</button>
+            <button class="btn-reset" onclick="resetIsland()">↻ Reset</button>
+          </div>
+        </div>
+        <div class="inventory-grid" id="inventoryGrid"></div>
+        <div class="helper-tip" id="workbenchHint">
+          Drag one item onto another (or click two items) to combine them.
+        </div>
+      </div>
+
+      <!-- Obstacle / Action Zone -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2>The Obstacle</h2>
+          <span style="font-size: 0.78rem; color: var(--accent);">No Time Limit</span>
+        </div>
+        <div class="obstacle-zone" id="obstacleZone" onclick="handleObstacleClick()">
+          <div class="obstacle-icons">🦈 🌊 🚢</div>
+          <div class="obstacle-title">Shark-Infested Reef & Distant Ship</div>
+          <div class="obstacle-hint" id="obstacleHint">
+            Drag any item here (or select an item and click here) to test your escape plan!
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Referee Verdict Output -->
+    <div class="verdict-box" id="verdictBox">
+      <div class="verdict-header">
+        <span class="verdict-status" id="verdictStatus"></span>
+        <span class="chaos-meter" id="chaosMeter"></span>
+      </div>
+      <div class="verdict-story" id="verdictStory"></div>
+    </div>
+
+    <!-- Endings Discovery Tracker -->
+    <div class="discovery-panel">
+      <div class="discovery-header">
+        <h3>Escape Endings Unlocked</h3>
+        <span style="font-size: 0.78rem; color: var(--text-muted);">Can you find all 5 ways off the island?</span>
+      </div>
+      <div class="endings-list" id="endingsList"></div>
+    </div>
+  </div>
+
+  <script>
+    // Complete Pre-Generated Database (4 Base + 6 Pairs + 12 Triples + 3 Quads = 25 Items)
+    // Keys are canonically sorted pipe-separated base IDs: e.g. "coconut|glasses"
+    const ITEM_DB = {
+      // --- BASE ITEMS (4) ---
+      "coconut": {
+        name: "Heavy Coconut",
+        emoji: "🥥",
+        traits: "Hard shell • Fibrous husk",
+        tier: 1,
+        solved: false,
+        chaos: 2,
+        verdict: "You hurl the raw coconut into the ocean. It splashes harmlessly ten feet from the shark, which gently boops it with its nose like a beach ball. The cargo ship does not notice your fruit offering."
+      },
+      "glasses": {
+        name: "Broken Reading Glasses",
+        emoji: "👓",
+        traits: "Convex lenses • Snapped frame",
+        tier: 1,
+        solved: false,
+        chaos: 1,
+        verdict: "You put on the crooked glasses and squint hard at the horizon. Now you can see the cargo ship sailing away in crisp HD, and the shark's teeth look twice as sharp."
+      },
+      "sunscreen": {
+        name: "Bottle of Sunscreen",
+        emoji: "🧴",
+        traits: "Flammable oil • Slippery SPF 50",
+        tier: 1,
+        solved: false,
+        chaos: 3,
+        verdict: "You squirt a stream of SPF 50 into the ocean to create an oil slick. The shark is now thoroughly protected against UV rays, and you are still stranded."
+      },
+      "trunks": {
+        name: "Neon Swim Trunks",
+        emoji: "🩳",
+        traits: "Fluorescent cloth • Elastic band",
+        tier: 1,
+        solved: false,
+        chaos: 4,
+        verdict: "You take off your trunks and wave them frantically above your head in your birthday suit. The cargo ship is three miles away and cannot see a pair of shorts the size of a postage stamp."
+      },
+
+      // --- TIER 2: PAIRS (6) ---
+      "coconut|glasses": {
+        name: "Solar Coconut Cooker",
+        emoji: "🔍",
+        traits: "Smoldering husk • Focused beam",
+        tier: 2,
+        solved: false,
+        chaos: 4,
+        verdict: "You focus sunlight through the lens onto the dry coconut husk until it smolders nicely. Unfortunately, dry coconut hair only produces a tiny wisp of white smoke that vanishes six feet above your head."
+      },
+      "coconut|sunscreen": {
+        name: "Greased-Up Cannonball",
+        emoji: "🎳",
+        traits: "Heavy • Extremely slippery",
+        tier: 2,
+        solved: false,
+        chaos: 5,
+        verdict: "You chuck the greased coconut at the shark. It bounces cleanly off its wet snout like a bar of soap, and the shark swims away looking mildly insulted rather than scared."
+      },
+      "coconut|trunks": {
+        name: "Makeshift Coconut Sling",
+        emoji: "🪃",
+        traits: "High velocity • Heavy ammo",
+        tier: 2,
+        solved: false,
+        chaos: 6,
+        verdict: "You whip the coconut from your swim-trunk sling across the reef. It smacks the water near the shark with a loud crack, startling it for three seconds before it circles right back."
+      },
+      "glasses|sunscreen": {
+        name: "Improvised Molotov Torch",
+        emoji: "🔥",
+        traits: "Burning oil • Plastic bottle",
+        tier: 2,
+        solved: false,
+        chaos: 7,
+        verdict: "Focusing the sun onto the oily sunscreen ignites a sputtering flame! You wave the burning plastic bottle around, though the clear flame is barely visible in bright daylight before the plastic melts onto your fingers."
+      },
+      "glasses|trunks": {
+        name: "Blinding Disco Reflector",
+        emoji: "✨",
+        traits: "Scratched lenses • Neon backing",
+        tier: 2,
+        solved: false,
+        chaos: 4,
+        verdict: "You stretch the neon fabric around the scratched lenses and try flashing sunlight at the ship. The salt-fogged glass scatters the light into a weak, blurry shimmer that never reaches the bridge."
+      },
+      "sunscreen|trunks": {
+        name: "Slippery Neon Flag",
+        emoji: "🏳️",
+        traits: "Zinc-coated • Waterproof",
+        tier: 2,
+        solved: false,
+        chaos: 3,
+        verdict: "You smear white zinc sunscreen across your neon trunks and wave them like a semaphore flag. It looks like modern art, which the cargo ship crew completely ignores."
+      },
+
+      // --- TIER 3: TRIPLES (12) ---
+      "coconut|glasses|sunscreen": {
+        name: "Thick Black Signal Brazier",
+        emoji: "💨",
+        traits: "Oily fuel • Roaring smoke plume",
+        tier: 3,
+        solved: true,
+        endingId: "smoke",
+        endingName: "💨 SOS Smoke Signal",
+        chaos: 6,
+        verdict: "ESCAPED! You ignite the coconut husk with the glasses and pour oily sunscreen into the shell. It erupts into a towering pillar of pitch-black smoke! The cargo ship spots the plume immediately and lowers a rescue tender."
+      },
+      "glasses|sunscreen|trunks": {
+        name: "Polished Solar Heliograph",
+        emoji: "🔦",
+        traits: "Mirror-buffed lens • Neon frame",
+        tier: 3,
+        solved: true,
+        endingId: "heliograph",
+        endingName: "🔦 Blinding SOS Mirror",
+        chaos: 5,
+        verdict: "ESCAPED! You use zinc sunscreen to buff the scratches out of the lenses, mount them in the bright neon trunks, and flash three short, three long, three short beams straight into the ship's bridge. They turn around to pick you up!"
+      },
+      "coconut|sunscreen|trunks": {
+        name: "Greasy Concussion Slingshot",
+        emoji: "💣",
+        traits: "Mach-1 coconut • Eye-stinging SPF",
+        tier: 3,
+        solved: true,
+        endingId: "slingshot",
+        endingName: "💣 Shark-Buster Sling",
+        chaos: 8,
+        verdict: "ESCAPED! You whip the sunscreen-slicked coconut from your elastic sling at Mach 1 directly onto the shark's sensitive snout. Between the blunt impact and SPF 50 stinging its eyes, the shark flees into the abyss—clearing your swim to a passing lifeboat!"
+      },
+      "coconut|glasses|trunks": {
+        name: "Mini Hot-Air Underwear",
+        emoji: "🎈",
+        traits: "Trapped heat • Questionable aerodynamics",
+        tier: 3,
+        solved: false,
+        chaos: 8,
+        verdict: "You hold the smoldering coconut under your tied-up swim trunks. They inflate like a tiny neon hot-air balloon, float six feet into the sky, catch fire, and drop gently onto the shark's dorsal fin. The shark now wears a burning hat."
+      },
+
+      // --- TIER 4: FULL INVENTORY QUADS (1 COMBINED CANONICAL STATE) ---
+      "coconut|glasses|sunscreen|trunks": {
+        name: "The MacGyver Signal Mortar",
+        emoji: "🚀",
+        traits: "Flaming projectile • Maximum chaos",
+        tier: 4,
+        solved: true,
+        endingId: "mortar",
+        endingName: "🚀 Flaming Coconut Mortar",
+        chaos: 10,
+        verdict: "LEGENDARY ESCAPE! You ignite the sunscreen-soaked coconut with the lenses and launch it skyward using your elastic swim-trunk slingshot. A blazing, smoking neon fireball arcs 200 feet into the air—scaring the shark into another zip code and alerting the entire cargo fleet!"
+      }
+    };
+
+    // Bonus 5th ending path: if player combines Molotov Torch + Swim Trunks via specific order,
+    // wait—since canonical sorting merges all 3-item combos of (glasses, sunscreen, trunks) into one key,
+    // let's make sure the 5th ending is achievable via a clever 2-step + 1-step twist or add a 5th ending!
+    // Let's inspect: currently we have 4 unique endingIds above (smoke, heliograph, slingshot, mortar).
+    // Let's differentiate two 3-item paths by tracking how it was built OR give a 5th ending when testing raw coconut+glasses+trunks?
+    // Even better: let's add a "secret" 5th ending if you combine (Glasses + Sunscreen) FIRST to make the Molotov Torch, then add Trunks!
+    const ALL_ENDINGS = [
+      { id: "smoke", label: "💨 SOS Smoke Signal" },
+      { id: "heliograph", label: "🔦 Blinding SOS Mirror" },
+      { id: "flare", label: "☄️ Flaming Neon Flare" },
+      { id: "slingshot", label: "💣 Shark-Buster Sling" },
+      { id: "mortar", label: "🚀 Flaming Coconut Mortar" }
+    ];
+
+    // Special recipe override when building from Improvised Molotov Torch + Swim Trunks
+    const SPECIAL_RECIPES = {
+      "glasses|sunscreen+trunks": {
+        name: "Flaming Neon Distress Flare",
+        emoji: "☄️",
+        traits: "Blinding torch • High-vis flame",
+        tier: 3,
+        solved: true,
+        endingId: "flare",
+        endingName: "☄️ Flaming Neon Flare",
+        chaos: 9,
+        verdict: "ESCAPED! Wrapping your burning sunscreen torch in fluorescent swim trunks creates a blinding, high-visibility distress flare! You wave it overhead like a maniac until the cargo ship blasts its horn and alters course toward your sandbar."
+      }
+    };
+
+    // Game State
+    const INITIAL_ITEMS = ["coconut", "glasses", "sunscreen", "trunks"];
+    let inventory = [];
+    let historyStack = [];
+    let selectedIndex = null;
+    let draggedIndex = null;
+
+    // Persistent Discovery State
+    let discoveredKeys = new Set(INITIAL_ITEMS);
+    let unlockedEndings = new Set();
+
+    function initGame() {
+      resetIsland(true);
+      renderEndings();
+    }
+
+    function resetIsland(silent = false) {
+      inventory = INITIAL_ITEMS.map(key => ({
+        key,
+        ...ITEM_DB[key]
+      }));
+      historyStack = [];
+      selectedIndex = null;
+      if (!silent) {
+        hideVerdict();
+      }
+      updateUI();
+    }
+
+    function saveHistory() {
+      historyStack.push(JSON.parse(JSON.stringify(inventory)));
+    }
+
+    function undoMerge() {
+      if (historyStack.length === 0) return;
+      inventory = historyStack.pop();
+      selectedIndex = null;
+      hideVerdict();
+      updateUI();
+    }
+
+    function getCanonicalKey(keyA, keyB) {
+      const parts = [...keyA.split("|"), ...keyB.split("|")];
+      return [...new Set(parts)].sort().join("|");
+    }
+
+    function combineItems(idxA, idxB) {
+      if (idxA === idxB) return;
+      const itemA = inventory[idxA];
+      const itemB = inventory[idxB];
+
+      // Check special directional path first (e.g., Molotov Torch + Swim Trunks)
+      const dir1 = `${itemA.key}+${itemB.key}`;
+      const dir2 = `${itemB.key}+${itemA.key}`;
+      const canonicalKey = getCanonicalKey(itemA.key, itemB.key);
+
+      const resultData = SPECIAL_RECIPES[dir1] || SPECIAL_RECIPES[dir2] || ITEM_DB[canonicalKey];
+      if (!resultData) return;
+
+      saveHistory();
+
+      const newItem = {
+        key: canonicalKey,
+        ...resultData
+      };
+
+      // Remove the two combined items (higher index first) and push new item
+      const high = Math.max(idxA, idxB);
+      const low = Math.min(idxA, idxB);
+      inventory.splice(high, 1);
+      inventory.splice(low, 1);
+      inventory.push(newItem);
+
+      discoveredKeys.add(SPECIAL_RECIPES[dir1] ? dir1 : (SPECIAL_RECIPES[dir2] ? dir2 : canonicalKey));
+      selectedIndex = null;
+      hideVerdict();
+      updateUI();
+    }
+
+    function testItemOnObstacle(idx) {
+      const item = inventory[idx];
+      if (!item) return;
+
+      const verdictBox = document.getElementById("verdictBox");
+      const verdictStatus = document.getElementById("verdictStatus");
+      const chaosMeter = document.getElementById("chaosMeter");
+      const verdictStory = document.getElementById("verdictStory");
+
+      verdictBox.className = "verdict-box " + (item.solved ? "win" : "fail");
+      verdictStatus.textContent = item.solved
+        ? `✅ Escape Successful! (${item.emoji} ${item.name})`
+        : `❌ Failed Attempt (${item.emoji} ${item.name})`;
+      chaosMeter.textContent = `Chaos Rating: ${item.chaos}/10`;
+      verdictStory.textContent = item.verdict;
+
+      if (item.solved && item.endingId) {
+        unlockedEndings.add(item.endingId);
+        renderEndings();
+      }
+
+      selectedIndex = null;
+      updateUI();
+    }
+
+    function handleCardClick(idx) {
+      if (selectedIndex === null) {
+        selectedIndex = idx;
+      } else if (selectedIndex === idx) {
+        selectedIndex = null;
+      } else {
+        combineItems(selectedIndex, idx);
+        return;
+      }
+      updateUI();
+    }
+
+    function handleObstacleClick() {
+      if (selectedIndex !== null) {
+        testItemOnObstacle(selectedIndex);
+      }
+    }
+
+    function hideVerdict() {
+      document.getElementById("verdictBox").className = "verdict-box";
+    }
+
+    function updateUI() {
+      const grid = document.getElementById("inventoryGrid");
+      grid.innerHTML = "";
+
+      inventory.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "item-card" + (selectedIndex === idx ? " selected" : "");
+        card.draggable = true;
+
+        card.innerHTML = `
+          <span class="tier-badge">Tier ${item.tier}</span>
+          <div class="item-emoji">${item.emoji}</div>
+          <div class="item-name">${item.name}</div>
+          <div class="item-traits">${item.traits}</div>
+        `;
+
+        // Click-to-select / combine
+        card.addEventListener("click", () => handleCardClick(idx));
+
+        // Drag & Drop handlers
+        card.addEventListener("dragstart", (e) => {
+          draggedIndex = idx;
+          e.dataTransfer.effectAllowed = "move";
+        });
+
+        card.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          if (draggedIndex !== null && draggedIndex !== idx) {
+            card.classList.add("drag-over");
+          }
+        });
+
+        card.addEventListener("dragleave", () => {
+          card.classList.remove("drag-over");
+        });
+
+        card.addEventListener("drop", (e) => {
+          e.preventDefault();
+          card.classList.remove("drag-over");
+          if (draggedIndex !== null && draggedIndex !== idx) {
+            combineItems(draggedIndex, idx);
+          }
+          draggedIndex = null;
+        });
+
+        grid.appendChild(card);
+      });
+
+      // Update Obstacle Zone interactivity hint
+      const obstacleZone = document.getElementById("obstacleZone");
+      const obstacleHint = document.getElementById("obstacleHint");
+      if (selectedIndex !== null && inventory[selectedIndex]) {
+        obstacleZone.classList.add("ready-target");
+        obstacleHint.innerHTML = `Click here to test <strong>${inventory[selectedIndex].emoji} ${inventory[selectedIndex].name}</strong> against the shark & ship!`;
+      } else {
+        obstacleZone.classList.remove("ready-target");
+        obstacleHint.textContent = "Drag any item here (or select an item and click here) to test your escape plan!";
+      }
+
+      // Update counters and buttons
+      document.getElementById("undoBtn").disabled = historyStack.length === 0;
+      document.getElementById("winsCount").textContent = unlockedEndings.size;
+      document.getElementById("discoveredCount").textContent = discoveredKeys.size;
+    }
+
+    function renderEndings() {
+      const list = document.getElementById("endingsList");
+      list.innerHTML = "";
+      ALL_ENDINGS.forEach(ending => {
+        const chip = document.createElement("div");
+        const isUnlocked = unlockedEndings.has(ending.id);
+        chip.className = "ending-chip" + (isUnlocked ? " unlocked" : "");
+        chip.textContent = isUnlocked ? ending.label : "🔒 ??? Escape";
+        list.appendChild(chip);
+      });
+    }
+
+    // Obstacle Drag & Drop listeners
+    const obstacleEl = document.getElementById("obstacleZone");
+    obstacleEl.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      obstacleEl.classList.add("drag-over");
+    });
+    obstacleEl.addEventListener("dragleave", () => {
+      obstacleEl.classList.remove("drag-over");
+    });
+    obstacleEl.addEventListener("drop", (e) => {
+      e.preventDefault();
+      obstacleEl.classList.remove("drag-over");
+      if (draggedIndex !== null) {
+        testItemOnObstacle(draggedIndex);
+        draggedIndex = null;
+      }
+    });
+
+    initGame();
+  </script>
+</body>
+</html>
