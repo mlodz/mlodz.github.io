@@ -220,33 +220,35 @@
       }
 
       /* 2. Full-Width Interactive Desert Island Scenario Banner with Transparent Overlay */
+      /* Combined play area: scenario + inventory share one bordered box */
+      .play-area {
+        flex: 1 1 auto;
+        min-height: 0;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        border: 2px solid var(--ink);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--comic-shadow);
+        overflow: hidden;
+      }
+
       .scenario-banner {
         flex: 1 1 auto;
         min-height: 0;
         width: 100%;
         position: relative;
-        border-radius: var(--radius-lg);
-        border: 2px solid var(--ink);
         background: var(--sea);
         overflow: hidden;
         cursor: pointer;
-        box-shadow: var(--comic-shadow);
         transition:
           flex-basis 0.2s ease,
-          border-color 0.18s ease,
           box-shadow 0.18s ease;
-      }
-
-      .scenario-banner.minimized {
-        flex: 0 0 98px;
       }
 
       .scenario-banner.ready-target,
       .scenario-banner.drop-hover {
-        border-color: var(--ocean);
-        box-shadow:
-          0 0 0 3px var(--accent-glow),
-          var(--comic-shadow);
+        box-shadow: inset 0 0 0 3px var(--ocean);
       }
 
       .scene-illustration {
@@ -279,13 +281,6 @@
         pointer-events: none;
       }
 
-      .scenario-toggle {
-        position: absolute;
-        top: 11px;
-        right: 14px;
-        pointer-events: auto;
-      }
-
       .scenario-title {
         font-size: 0.76rem;
         text-transform: uppercase;
@@ -306,16 +301,6 @@
         padding: 7px 11px;
         border-radius: var(--radius-md);
         border: 2px solid var(--ink);
-      }
-
-      .scenario-banner.minimized .scenario-text {
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-        font-size: 0.78rem;
-        line-height: 1.28;
-        padding: 5px 9px;
       }
 
       .scene-drop-badge {
@@ -343,9 +328,6 @@
       }
 
       @media (max-width: 640px) {
-        .scenario-banner.minimized {
-          flex: 0 0 88px;
-        }
         .scenario-text {
           font-size: 0.76rem;
           line-height: 1.3;
@@ -359,34 +341,34 @@
         width: 100%;
         background: var(--panel-bg);
         backdrop-filter: blur(12px);
-        border: 2px solid var(--ink);
-        border-radius: var(--radius-lg);
+        border-top: 2px solid var(--ink);
         padding: 10px 12px;
         display: flex;
         flex-direction: column;
         gap: 8px;
-        box-shadow: var(--comic-shadow);
       }
 
-      .panel-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 8px;
-        flex-shrink: 0;
-      }
-
-      .panel-header h2 {
+      .canvas-title {
+        position: absolute;
+        top: 8px;
+        left: 10px;
+        z-index: 0;
         font-size: 0.82rem;
         font-weight: 800;
         color: var(--ink);
         text-transform: uppercase;
         letter-spacing: 0.08em;
+        background: rgba(248, 244, 230, 0.82);
+        padding: 2px 9px;
+        border-radius: 999px;
+        pointer-events: none;
       }
 
       .controls {
         display: flex;
         gap: 6px;
+        flex-shrink: 0;
+        justify-content: flex-end;
       }
 
       .freeform-canvas {
@@ -921,6 +903,19 @@
         align-items: center;
         gap: 8px;
       }
+
+      /* Escape confirmation modal */
+      .confirm-text {
+        font-size: 1rem;
+        line-height: 1.5;
+        color: var(--ink);
+      }
+
+      .confirm-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+      }
     </style>
   </head>
   <body>
@@ -937,8 +932,10 @@
         </button>
       </header>
 
-      <!-- 2. Full-Width Interactive Desert Island Scenario Banner with Transparent Overlay -->
-      <div
+      <!-- Combined play area: scenario banner + inventory share one box -->
+      <div class="play-area">
+        <!-- 2. Full-Width Interactive Desert Island Scenario Banner -->
+        <div
         class="scenario-banner"
         id="sceneDropZone"
         onclick="handleSceneTap()"
@@ -961,27 +958,24 @@
               shallow reef. Combine your items and escape!
             </div>
           </div>
-          <button
-            type="button"
-            id="toggleScenarioBtn"
-            class="scenario-toggle"
-            onclick="
-              event.stopPropagation();
-              toggleScenario();
-            "
-          >
-            Minimize
-          </button>
           <span class="scene-drop-badge" id="sceneDropBadge"
             >🎯 Drag item here to escape</span
           >
         </div>
       </div>
 
-      <!-- 3. Bottom Full-Width Free-Form Drag-and-Drop Inventory Area -->
-      <div class="inventory-panel">
-        <div class="panel-header">
-          <h2>Inventory</h2>
+        <!-- 3. Free-Form Drag-and-Drop Inventory Area (shares the box above) -->
+        <div class="inventory-panel">
+          <div
+            class="freeform-canvas"
+            id="freeformCanvas"
+            onclick="handleCanvasBackgroundClick(event)"
+          >
+            <h2 class="canvas-title">Inventory</h2>
+            <span class="canvas-watermark"
+              >Drag freely • Drop onto another item to combine</span
+            >
+          </div>
           <div class="controls">
             <button id="undoBtn" type="button" onclick="undoMerge()" disabled>
               ↩ Undo
@@ -990,15 +984,6 @@
               ↻ Reset
             </button>
           </div>
-        </div>
-        <div
-          class="freeform-canvas"
-          id="freeformCanvas"
-          onclick="handleCanvasBackgroundClick(event)"
-        >
-          <span class="canvas-watermark"
-            >Drag freely • Drop onto another item to combine</span
-          >
         </div>
       </div>
 
@@ -1101,6 +1086,31 @@
           id="itemDetailRecipe"
           style="display: none"
         ></div>
+      </div>
+    </div>
+
+    <!-- Escape Confirmation Modal -->
+    <div
+      class="modal-backdrop"
+      id="confirmModal"
+      onclick="handleConfirmBackdropClick(event)"
+    >
+      <div
+        class="modal-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="confirmTitle"
+      >
+        <div class="modal-header">
+          <h2 id="confirmTitle">🏝️ Final Answer?</h2>
+        </div>
+        <div class="confirm-text" id="confirmEscapeText"></div>
+        <div class="confirm-actions">
+          <button type="button" onclick="cancelEscape()">Cancel</button>
+          <button class="btn-victory" type="button" onclick="confirmEscape()">
+            🚀 Yes, escape!
+          </button>
+        </div>
       </div>
     </div>
 
@@ -1328,7 +1338,7 @@
 
         const col1 = Math.max(12, Math.min(36, w * 0.06));
         const col2 = Math.max(col1 + 168, Math.min(w - 190, w * 0.54));
-        const row1 = Math.max(10, Math.min(20, h * 0.1));
+        const row1 = Math.max(38, Math.min(48, h * 0.14));
         const row2 = Math.max(row1 + 64, Math.min(h - 70, h * 0.54));
 
         return [
@@ -1370,14 +1380,6 @@
         lastMergedId = null;
         closeVerdict();
         updateUI();
-      }
-
-      function toggleScenario() {
-        const banner = document.getElementById("sceneDropZone");
-        const btn = document.getElementById("toggleScenarioBtn");
-        const isMin = banner.classList.toggle("minimized");
-        btn.textContent = isMin ? "Expand" : "Minimize";
-        requestAnimationFrame(clampAllItemsIntoCanvas);
       }
 
       const THEME_VARS = [
@@ -1627,10 +1629,37 @@
         document.getElementById("verdictSheet").classList.remove("open");
       }
 
+      let pendingEscapeItem = null;
+
+      // Ask the player to confirm before an escape attempt is scored.
+      function requestEscape(item) {
+        if (!item) return;
+        pendingEscapeItem = item;
+        document.getElementById("confirmEscapeText").innerHTML =
+          `Attempt to escape using the <strong>${item.emoji} ${item.name}</strong>? Is that your final answer?`;
+        document.getElementById("confirmModal").classList.add("open");
+      }
+
+      function confirmEscape() {
+        const item = pendingEscapeItem;
+        pendingEscapeItem = null;
+        document.getElementById("confirmModal").classList.remove("open");
+        if (item) testItemOnScene(item);
+      }
+
+      function cancelEscape() {
+        pendingEscapeItem = null;
+        document.getElementById("confirmModal").classList.remove("open");
+      }
+
+      function handleConfirmBackdropClick(e) {
+        if (e.target.id === "confirmModal") cancelEscape();
+      }
+
       function useSelectedForEscape() {
         if (!selectedId) return;
         const item = items.find((it) => it.id === selectedId);
-        if (item) testItemOnScene(item);
+        if (item) requestEscape(item);
       }
 
       function handleSceneTap() {
@@ -1649,6 +1678,44 @@
       function clearSelection() {
         selectedId = null;
         updateUI();
+      }
+
+      // While dragging, lift the inventory above the scene and let pills spill
+      // out of the canvas so they can reach the escape zone.
+      function setDragLayer(on) {
+        const panel = document.querySelector(".inventory-panel");
+        const canvas = document.getElementById("freeformCanvas");
+        if (!panel || !canvas) return;
+        if (on) {
+          panel.style.position = "relative";
+          panel.style.zIndex = "60";
+          canvas.style.overflow = "visible";
+        } else {
+          panel.style.position = "";
+          panel.style.zIndex = "";
+          canvas.style.overflow = "";
+        }
+      }
+
+      // Animate a pill back to its pre-drag spot inside the canvas.
+      function slidePillBack(pillEl, item, originX, originY) {
+        item.x = originX;
+        item.y = originY;
+        let finished = false;
+        const done = () => {
+          if (finished) return;
+          finished = true;
+          pillEl.removeEventListener("transitionend", done);
+          pillEl.style.transition = "";
+          setDragLayer(false);
+          updateUI();
+        };
+        pillEl.style.transition = "transform 0.25s cubic-bezier(0.22, 1, 0.36, 1)";
+        requestAnimationFrame(() => {
+          pillEl.style.transform = `translate3d(${originX}px, ${originY}px, 0)`;
+        });
+        pillEl.addEventListener("transitionend", done);
+        setTimeout(done, 350); // fallback if the transform doesn't change
       }
 
       function attachPillPointerHandlers(pillEl, item) {
@@ -1685,18 +1752,15 @@
           if (!dragState.dragging && Math.hypot(dx, dy) > 6) {
             dragState.dragging = true;
             pillEl.classList.add("is-dragging");
+            setDragLayer(true); // lift above the scene + allow leaving the canvas
           }
 
           if (!dragState.dragging) return;
 
-          const nextPos = clampPosition(
-            dragState.originX + dx,
-            dragState.originY + dy,
-            pillEl.offsetWidth,
-            pillEl.offsetHeight,
-          );
-          item.x = nextPos.x;
-          item.y = nextPos.y;
+          // Free movement so the pill can be dragged up out of the canvas
+          // (e.g. onto the escape zone). Position is reconciled on drop.
+          item.x = dragState.originX + dx;
+          item.y = dragState.originY + dy;
           pillEl.style.transform = `translate3d(${item.x}px, ${item.y}px, 0)`;
 
           pillEl.style.pointerEvents = "none";
@@ -1711,6 +1775,9 @@
           const targetScene = underEl
             ? underEl.closest("#sceneDropZone")
             : null;
+          dragState.overCanvas = underEl
+            ? Boolean(underEl.closest("#freeformCanvas"))
+            : false;
 
           if (targetPill && targetPill.dataset.itemId !== item.id) {
             targetPill.classList.add("drop-hover");
@@ -1747,21 +1814,28 @@
           }
 
           if (current.hoveredItemId) {
+            setDragLayer(false);
             mergeItems(item.id, current.hoveredItemId);
           } else if (current.hoveredScene) {
-            const restoredPos = clampPosition(
-              current.originX,
-              current.originY,
+            // Dropped on the escape zone → confirm first, then slide the pill home.
+            selectedId = item.id;
+            requestEscape(item);
+            slidePillBack(pillEl, item, current.originX, current.originY);
+          } else if (current.overCanvas) {
+            // Dropped inside the canvas → leave it where it landed (clamped).
+            const clamped = clampPosition(
+              item.x,
+              item.y,
               pillEl.offsetWidth,
               pillEl.offsetHeight,
             );
-            item.x = restoredPos.x;
-            item.y = restoredPos.y;
-            selectedId = item.id;
+            item.x = clamped.x;
+            item.y = clamped.y;
+            setDragLayer(false);
             updateUI();
-            testItemOnScene(item);
           } else {
-            updateUI();
+            // Dropped outside the canvas but not on the escape zone → slide home.
+            slidePillBack(pillEl, item, current.originX, current.originY);
           }
         };
 
