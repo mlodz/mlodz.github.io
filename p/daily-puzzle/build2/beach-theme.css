@@ -1,0 +1,66 @@
+/* Color theme derived from the vintage Sunday comic island illustration */
+:root {
+  /* Brand / Primary Palette */
+  --color-primary-ocean: #2882a8;       /* Deep ocean teal-blue (primary buttons, active states, key branding) */
+  --color-secondary-sea: #4da3c4;     /* Lighter tropical sea blue (secondary branding, accents, icons) */
+  --color-accent-sand: #e6c587;       /* Warm beach island sand (accent highlights, badges, warm callouts) */
+  --color-accent-sand-light: #f4e2b8; /* Light sandy cream (card backgrounds, subtle warm containers) */
+  
+  /* Neutral / Base Palette */
+  --color-bg-paper: #f8f4e6;          /* Vintage newsprint off-white (primary website background) */
+  --color-bg-card: #ffffff;           /* Clean white for content cards and surface panels */
+  
+  /* Typography & Lines */
+  --color-text-primary: #1a242d;      /* Deep ink navy-black (headings, body text, primary interface elements) */
+  --color-text-secondary: #3b5266;    /* Muted navy (subheadings, metadata, captions, secondary text) */
+  --color-text-light: #627c91;        /* Soft slate (borders, subtle dividers, disabled states) */
+  --color-border: #22303c;            /* Comic ink-style dark line (borders, buttons, cards, prominent dividers) */
+
+  /* Utility / Feedback States */
+  --color-ocean-tint: #e4f1f7;        /* Very light sea foam tint (hover states, subtle alert backgrounds) */
+  --color-sky-light: #b4d9e7;         /* Soft morning sky blue (badges, tag backgrounds) */
+  --color-palm-green: #3c7746;        /* Palm tree green accent (success state, nature/environment callouts) */
+
+  /* UI Variables */
+  --border-radius: 6px;
+  --border-comic: 2px solid var(--color-border);
+  --box-shadow: 4px 4px 0px 0px var(--color-border); /* Punchy, comic-style hard drop shadow */
+}
+
+/* Sample application */
+body {
+  background-color: var(--color-bg-paper);
+  color: var(--color-text-primary);
+  font-family: 'Comic Neue', 'Segoe UI', system-ui, sans-serif;
+  margin: 0;
+}
+
+header {
+  background-color: var(--color-primary-ocean);
+  color: var(--color-bg-card);
+  border-bottom: var(--border-comic);
+}
+
+.card {
+  background-color: var(--color-bg-card);
+  border: var(--border-comic);
+  border-radius: var(--border-radius);
+  box-shadow: var(--box-shadow);
+  padding: 1.5rem;
+}
+
+.button-primary {
+  background-color: var(--color-accent-sand);
+  color: var(--color-text-primary);
+  border: var(--border-comic);
+  border-radius: var(--border-radius);
+  font-weight: bold;
+  cursor: pointer;
+  transition: transform 0.1s ease;
+}
+
+.button-primary:hover {
+  background-color: var(--color-secondary-sea);
+  color: #ffffff;
+  transform: translate(-1px, -1px);
+}
