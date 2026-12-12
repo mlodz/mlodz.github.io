@@ -1254,9 +1254,8 @@
 
       function openItemDetailModal(item) {
         if (!item) return;
-        document.getElementById("itemDetailTitle").textContent =
-          `${item.emoji} ${item.name}`;
-        document.getElementById("itemDetailEmoji").textContent = item.emoji;
+        document.getElementById("itemDetailTitle").textContent = item.name;
+        document.getElementById("itemDetailEmoji").style.display = "none";
         document.getElementById("itemDetailTier").textContent =
           item.tier === 1
             ? "Tier 1 • Base Item"
@@ -1266,7 +1265,7 @@
         const recipeBox = document.getElementById("itemDetailRecipe");
         if (item.parents && item.parents.length === 2) {
           recipeBox.style.display = "flex";
-          recipeBox.innerHTML = `<strong>Combined from:</strong> ${item.parents[0].emoji} ${item.parents[0].name} + ${item.parents[1].emoji} ${item.parents[1].name}`;
+          recipeBox.innerHTML = `<strong>Combined from:</strong> ${item.parents[0].name} + ${item.parents[1].name}`;
         } else {
           recipeBox.style.display = "none";
         }
@@ -1446,8 +1445,8 @@
         sheet.className =
           "verdict-sheet open " + (item.solved ? "win" : "fail");
         verdictStatus.textContent = item.solved
-          ? `✅ Escape Successful! (${item.emoji} ${item.name})`
-          : `❌ Failed (${item.emoji} ${item.name})`;
+          ? `✅ Escape Successful! (${item.name})`
+          : `❌ Failed (${item.name})`;
         chaosMeter.textContent = `Chaos: ${item.chaos}/10`;
         verdictStory.textContent = item.verdict;
 
@@ -1469,7 +1468,7 @@
         if (!item) return;
         pendingEscapeItem = item;
         document.getElementById("confirmEscapeText").innerHTML =
-          `Attempt to escape using the <strong>${item.emoji} ${item.name}</strong>? Is that your final answer?`;
+          `Attempt to escape using the <strong>${item.name}</strong>? Is that your final answer?`;
         document.getElementById("confirmModal").classList.add("open");
       }
 
@@ -1700,10 +1699,6 @@
           const topRow = document.createElement("div");
           topRow.className = "pill-top-row";
 
-          const emojiSpan = document.createElement("span");
-          emojiSpan.className = "pill-emoji";
-          emojiSpan.textContent = item.emoji;
-
           const nameSpan = document.createElement("span");
           nameSpan.className = "pill-name";
           nameSpan.textContent = item.name;
@@ -1719,7 +1714,6 @@
             openItemDetailModal(item);
           });
 
-          topRow.appendChild(emojiSpan);
           topRow.appendChild(nameSpan);
           topRow.appendChild(infoBtn);
           pill.appendChild(topRow);
@@ -1727,7 +1721,7 @@
           if (isCombined) {
             const parentsRow = document.createElement("div");
             parentsRow.className = "pill-parents-row";
-            parentsRow.textContent = `${item.parents[0].emoji} + ${item.parents[1].emoji}`;
+            parentsRow.textContent = `${item.parents[0].name} + ${item.parents[1].name}`;
             pill.appendChild(parentsRow);
           }
 
@@ -1749,11 +1743,11 @@
 
         if (selectedItem) {
           sceneDropZone.classList.add("ready-target");
-          sceneDropBadge.textContent = `🚀 Tap to use ${selectedItem.emoji} ${selectedItem.name}`;
+          sceneDropBadge.textContent = `🚀 Tap to use ${selectedItem.name}`;
 
           actionDock.className = "action-dock has-selection";
           dockStatus.innerHTML = `
-          <span class="dock-selected-badge">${selectedItem.emoji} ${selectedItem.name}</span>
+          <span class="dock-selected-badge">${selectedItem.name}</span>
         `;
 
           const canDeconstruct =
