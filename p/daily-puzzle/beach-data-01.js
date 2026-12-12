@@ -207,4 +207,16 @@ const ALL_ENDINGS = [
   { id: "mortar", label: "🚀 Flaming Coconut Mortar" },
 ];
 
+// Fallback result when two items are combined but no recipe matches.
+const USELESS_JUNK = {
+  name: "Useless Junk",
+  emoji: "🗑️",
+  traits: "A pointless mash-up • Does nothing",
+  tier: 2,
+  solved: false,
+  chaos: 1,
+  verdict:
+    "You jam the two things together and... nothing useful happens. You're now holding a sad, pointless lump of junk. Try a different combination — or deconstruct it to get your items back.",
+};
+
 const INITIAL_ITEMS = ["coconut", "glasses", "sunscreen", "trunks"];

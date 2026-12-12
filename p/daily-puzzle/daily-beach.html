@@ -1137,27 +1137,46 @@
         updateModalStats();
       }
 
-      function getInitialPositions() {
+      // Lay out any number of starting items in a grid that fits the canvas.
+      function getInitialPositions(count) {
         const canvas = document.getElementById("freeformCanvas");
         const rect = canvas.getBoundingClientRect();
         const w = rect.width || 360;
         const h = rect.height || 220;
 
-        const col1 = Math.max(12, Math.min(36, w * 0.06));
-        const col2 = Math.max(col1 + 168, Math.min(w - 190, w * 0.54));
-        const row1 = Math.max(38, Math.min(48, h * 0.14));
-        const row2 = Math.max(row1 + 64, Math.min(h - 70, h * 0.54));
+        const pillW = 170;
+        const pillH = 56;
+        const padX = Math.max(10, Math.min(36, w * 0.05));
+        const padTop = Math.max(38, Math.min(48, h * 0.14)); // clear the label
+        const padBottom = 12;
+        const gapX = 14;
 
-        return [
-          { x: col1, y: row1 },
-          { x: col2, y: row1 + 4 },
-          { x: col1 + 8, y: row2 },
-          { x: col2 - 4, y: row2 + 4 },
-        ];
+        // As many columns as fit (1–2 keeps pills readable on phones).
+        const cols = Math.max(
+          1,
+          Math.min(2, Math.floor((w - padX * 2 + gapX) / (pillW + gapX))),
+        );
+        const rows = Math.max(1, Math.ceil(count / cols));
+
+        const colStep = cols > 1 ? (w - padX * 2 - pillW) / (cols - 1) : 0;
+        const usableH = Math.max(pillH, h - padTop - padBottom - pillH);
+        const rowStep = rows > 1 ? usableH / (rows - 1) : 0;
+
+        const positions = [];
+        for (let i = 0; i < count; i++) {
+          const c = i % cols;
+          const r = Math.floor(i / cols);
+          const jitter = (r % 2) * 8; // slight stagger between rows
+          positions.push({
+            x: padX + c * colStep + jitter,
+            y: padTop + r * rowStep,
+          });
+        }
+        return positions;
       }
 
       function resetIsland(silent = false) {
-        const positions = getInitialPositions();
+        const positions = getInitialPositions(INITIAL_ITEMS.length);
         items = INITIAL_ITEMS.map((key, idx) => ({
           id: makeId(),
           key,
@@ -1319,11 +1338,11 @@
         const dir2 = `${itemB.key}+${itemA.key}`;
         const canonicalKey = getCanonicalKey(itemA.key, itemB.key);
 
+        const specialRecipe = SPECIAL_RECIPES[dir1] || SPECIAL_RECIPES[dir2];
+        // Fall back to Useless Junk when the pairing has no real recipe.
         const resultData =
-          SPECIAL_RECIPES[dir1] ||
-          SPECIAL_RECIPES[dir2] ||
-          ITEM_DB[canonicalKey];
-        if (!resultData) return;
+          specialRecipe || ITEM_DB[canonicalKey] || USELESS_JUNK;
+        const isRealRecipe = Boolean(specialRecipe || ITEM_DB[canonicalKey]);
 
         saveHistory();
 
@@ -1347,12 +1366,15 @@
           ...resultData,
         };
 
-        const discoveryToken = SPECIAL_RECIPES[dir1]
-          ? dir1
-          : SPECIAL_RECIPES[dir2]
-            ? dir2
-            : canonicalKey;
-        discoveredKeys.add(discoveryToken);
+        // Only count genuine recipes toward discovery (not junk fallbacks).
+        if (isRealRecipe) {
+          const discoveryToken = SPECIAL_RECIPES[dir1]
+            ? dir1
+            : SPECIAL_RECIPES[dir2]
+              ? dir2
+              : canonicalKey;
+          discoveredKeys.add(discoveryToken);
+        }
 
         items = items.filter((it) => it.id !== sourceId && it.id !== targetId);
         items.push(newItem);
