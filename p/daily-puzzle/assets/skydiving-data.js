@@ -1,7 +1,11 @@
 // Skydiving Scenario Data File — Off-Target Wind Shift
 const SCENARIO = {
-  "title": "Off-Target Wind Shift",
-  "description": "An unexpected crosswind blew you past the drop zone. Your chute is open, and you are drifting toward a busy county fairground with an open field on one side, vendor tents in the middle, and a muddy creek along the edge."
+  title: "Blown Off Course While Skydiving",
+  description:
+    "You are skydiving, and a strong wind has blown you far off course. Your parachute is " +
+    "open, but you are drifting toward a busy <strong>county fair</strong>, with an open " +
+    "field on one side and a <strong>muddy creek</strong> on the other. Combine your " +
+    "items and land safely!",
 };
 
 const INITIAL_ITEMS = [
@@ -61,12 +65,12 @@ const BASE_ITEMS = {
   },
   "small-towel": {
     "alias": "small-towel",
-    "name": "Small Towel",
+    "name": "Towel",
     "traits": "Soft \u2022 Flappy",
     "tier": 1,
     "solved": false,
     "chaos": 2,
-    "verdict": "You hold the small towel out into the slipstream. It snaps like a flag in a storm, tugging at your fingers."
+    "verdict": "You hold the towel out into the slipstream. It snaps like a flag in a storm, tugging at your fingers."
   }
 };
 
@@ -118,16 +122,16 @@ const RECIPES = {
   },
   "small-towel|string": {
     "alias": "tethered-wind-flag",
-    "name": "Tethered Wind Flag",
+    "name": "Towel Wind Flag",
     "traits": "Fluttering \u2022 Clear",
     "tier": 2,
     "solved": false,
     "chaos": 2,
-    "verdict": "You tie the small towel to the string and let it stream out. Its angle shows the exact direction and strength of the crosswind."
+    "verdict": "You tie the towel to the string and let it stream out. Its angle shows the exact direction and strength of the crosswind."
   },
   "small-towel|sunglasses": {
     "alias": "clean-visor-kit",
-    "name": "Clean Visor Kit",
+    "name": "Clean Sunglasses",
     "traits": "Crystal-clear \u2022 Focused",
     "tier": 2,
     "solved": false,
@@ -141,7 +145,7 @@ const RECIPES = {
     "tier": 2,
     "solved": false,
     "chaos": 3,
-    "verdict": "You pour water over the small towel until it is soaked and heavy. It stops flapping wildly and holds its shape in the wind."
+    "verdict": "You pour water over the towel until it is soaked and heavy. It stops flapping wildly and holds its shape in the wind."
   },
   "small-towel|windbreaker": {
     "alias": "padded-jacket",
@@ -163,7 +167,7 @@ const RECIPES = {
   },
   "string|water-bottle": {
     "alias": "plumb-line-bottle",
-    "name": "Plumb-Line Bottle",
+    "name": "Bottle on a String",
     "traits": "Weighted \u2022 Swinging",
     "tier": 2,
     "solved": false,
@@ -199,7 +203,7 @@ const RECIPES = {
   },
   "water-bottle|windbreaker": {
     "alias": "ballasted-jacket",
-    "name": "Ballasted Jacket",
+    "name": "Weighted Jacket",
     "traits": "Weighted \u2022 Stable",
     "tier": 2,
     "solved": false,
@@ -224,7 +228,7 @@ const RECIPES = {
     "chaos": 1,
     "endingId": "best-landing",
     "endingName": "Textbook Pasture Touchdown",
-    "verdict": "You check the breeze with a quick flick of the towel, keep your sunglasses locked on the clearing, and flare smoothly onto the open grass beside the fairground without a scratch."
+    "verdict": "BEST LANDING! You check the breeze with a quick flick of the towel, keep your sunglasses locked on the clearing, and flare smoothly onto the open grass beside the fairground without a scratch."
   },
   "tethered-wind-flag|water-bottle": {
     "alias": "weighted-wind-sock",
@@ -235,7 +239,7 @@ const RECIPES = {
     "chaos": 2,
     "endingId": "clever-windsock",
     "endingName": "DIY Wind Sock",
-    "verdict": "Using the water bottle as a counterweight on your tethered towel, you read the exact ground gust angle and steer neatly into a calm pocket behind the grandstand."
+    "verdict": "CLEVER LANDING! Using the water bottle as a counterweight on your tethered towel, you read the exact ground gust angle and steer neatly into a calm pocket behind the grandstand."
   },
   "rigged-air-brake|small-towel": {
     "alias": "makeshift-drag-sail",
@@ -246,7 +250,7 @@ const RECIPES = {
     "chaos": 4,
     "endingId": "lucky-haystack",
     "endingName": "Haystack Cushion Drop",
-    "verdict": "Your rigged windbreaker and towel catch a sudden upward gust right over the fairground fence, slowing your drop just enough to plop you softly onto a towering stack of fresh hay bales."
+    "verdict": "LUCKY LANDING! Your rigged windbreaker and towel catch a sudden upward gust right over the fairground fence, slowing your drop just enough to plop you softly onto a towering stack of fresh hay bales."
   },
   "damp-towel-wrap|windbreaker": {
     "alias": "splash-glide-cape",
@@ -257,7 +261,7 @@ const RECIPES = {
     "chaos": 5,
     "endingId": "unexpected-kettle-corn",
     "endingName": "Kettle-Corn Stand Landing",
-    "verdict": "The damp towel pulls your windbreaker into an accidental rudder, steering you straight onto the empty grass beside the kettle-corn stand\u2014where the vendor hands you a free bag before you even unclip."
+    "verdict": "UNEXPECTED LANDING! The damp towel pulls your windbreaker into an accidental rudder, steering you straight onto the empty grass beside the kettle-corn stand\u2014where the vendor hands you a free bag before you even unclip."
   },
   "pocket-trail-mix|water-bottle": {
     "alias": "mid-air-snack-pack",
@@ -277,7 +281,7 @@ const RECIPES = {
     "chaos": 6,
     "endingId": "unserious-picnic",
     "endingName": "Mid-Air Picnic",
-    "verdict": "Shades on, granola in one hand, water bottle in the other, you drift effortlessly onto a vacant picnic table right as the fair's brass band hits its final note."
+    "verdict": "UNSERIOUS LANDING! Shades on, granola in one hand, water bottle in the other, you drift effortlessly onto a vacant picnic table right as the fair's brass band hits its final note."
   },
   "oat-slurry-bottle|small-towel": {
     "alias": "sticky-mess-bundle",
@@ -288,7 +292,7 @@ const RECIPES = {
     "chaos": 8,
     "endingId": "shameful-creek",
     "endingName": "Muddy Creek Belly-Flop",
-    "verdict": "Your oat-slurry bottle bursts onto your towel mid-flare, blinding you just long enough to belly-flop into the shallow muddy creek\u2014walking out unharmed, covered in mud and soggy oats."
+    "verdict": "SHAMEFUL LANDING! Your oat-slurry bottle bursts onto your towel mid-flare, blinding you just long enough to belly-flop into the shallow muddy creek\u2014walking out unharmed, covered in mud and soggy oats."
   }
 };
 
@@ -305,37 +309,37 @@ const USELESS_JUNK = {
 const ALL_ENDINGS = [
   {
     "id": "best-landing",
-    "name": "Textbook Pasture Touchdown",
+    "label": "Textbook Pasture Touchdown",
     "type": "Best",
     "description": "Spot the clearing clearly, check the breeze, and land cleanly on the open grass."
   },
   {
     "id": "clever-windsock",
-    "name": "DIY Wind Sock",
+    "label": "DIY Wind Sock",
     "type": "Clever",
     "description": "Rig a weighted wind indicator to read the gusts and slip behind the grandstand."
   },
   {
     "id": "lucky-haystack",
-    "name": "Haystack Cushion Drop",
+    "label": "Haystack Cushion Drop",
     "type": "Lucky",
     "description": "Catch a last-second gust into a towering stack of soft hay bales."
   },
   {
     "id": "unexpected-kettle-corn",
-    "name": "Kettle-Corn Stand Landing",
+    "label": "Kettle-Corn Stand Landing",
     "type": "Unexpected",
     "description": "Touch down right beside the kettle-corn stand and score a free snack."
   },
   {
     "id": "unserious-picnic",
-    "name": "Mid-Air Picnic",
+    "label": "Mid-Air Picnic",
     "type": "Unserious",
     "description": "Enjoy snacks and shades all the way down onto an empty picnic table."
   },
   {
     "id": "shameful-creek",
-    "name": "Muddy Creek Belly-Flop",
+    "label": "Muddy Creek Belly-Flop",
     "type": "Shameful",
     "description": "Survive completely unharmed after sliding straight into the muddy creek."
   }

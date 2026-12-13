@@ -1,12 +1,12 @@
 /**
- * Game data for Improvise! — Scenario #02 ("The Best Man's Nightmare").
+ * Game data for Improvise! — Scenario "ring" ("The Best Man's Nightmare").
  *
  * Authored for the game.html / Improvise! data engine following README-DATA.md.
  * Load this file BEFORE the main game script.
  */
 
 const SCENARIO = {
-  title: "Scenario #02 — The Best Man's Nightmare",
+  title: "The Best Man's Nightmare",
   description:
     "The outdoor wedding starts in 10 minutes, and you just dropped the " +
     "<strong>platinum diamond ring</strong> straight through the iron bars of a " +
@@ -27,7 +27,7 @@ const BASE_ITEMS = {
   },
   flashlight: {
     alias: "flashlight",
-    name: "Keychain Flashlight",
+    name: "Flashlight",
     traits: "Bright LED beam • Steel split-ring",
     tier: 1,
     solved: false,
@@ -47,23 +47,23 @@ const BASE_ITEMS = {
   },
   magnet: {
     alias: "magnet",
-    name: "Taco Fridge Magnet",
-    traits: "Ceramic magnet • Taco-shaped",
+    name: "Fridge Magnet",
+    traits: "Small magnet • Sticks to steel",
     tier: 1,
     solved: false,
     chaos: 2,
     verdict:
-      "You lower the novelty taco magnet through the grate. Platinum and diamonds are non-magnetic, so the magnet clanks uselessly against the iron bars.",
+      "You lower the fridge magnet through the grate. Platinum and diamonds are non-magnetic, so the magnet clanks uselessly against the iron bars.",
   },
   silk: {
     alias: "silk",
-    name: "Silk Pocket Square",
+    name: "Silk Handkerchief",
     traits: "12-inch smooth cloth • Strong weave",
     tier: 1,
     solved: false,
     chaos: 2,
     verdict:
-      "You lower a corner of your silk pocket square into the drain like a tiny rope. It brushes softly over the leaves and comes back up empty.",
+      "You lower a corner of your silk handkerchief into the drain like a tiny rope. It brushes softly over the leaves and comes back up empty.",
   },
   stick: {
     alias: "stick",
@@ -78,6 +78,46 @@ const BASE_ITEMS = {
 };
 
 const RECIPES = {
+  "cider|flashlight": {
+    alias: "glowing-cider",
+    name: "Glowing Cider",
+    traits: "Bubbly • Softly lit",
+    tier: 2,
+    solved: false,
+    chaos: 2,
+    verdict:
+      "You shine the flashlight through the cider bottle and it glows like a golden lamp. It is a lovely centerpiece, but the ring is still three feet down.",
+  },
+  "cider|magnet": {
+    alias: "magnet-bottle",
+    name: "Magnet Bottle",
+    traits: "Heavy • Magnetic cap",
+    tier: 2,
+    solved: false,
+    chaos: 2,
+    verdict:
+      "The magnet snaps onto the metal cap of the cider bottle and stays there. You have rescued a bottle cap. The ring is not impressed.",
+  },
+  "flashlight|silk": {
+    alias: "soft-lantern",
+    name: "Soft Lantern",
+    traits: "Warm glow • Romantic",
+    tier: 2,
+    solved: false,
+    chaos: 2,
+    verdict:
+      "You drape the silk handkerchief over the flashlight and get a soft, romantic glow. It is perfect lighting for telling the groom that the ring is gone.",
+  },
+  "magnet|silk": {
+    alias: "magnet-on-a-cloth",
+    name: "Magnet on a Cloth",
+    traits: "Dangling • Too short",
+    tier: 2,
+    solved: false,
+    chaos: 2,
+    verdict:
+      "You tie the magnet into a corner of the silk handkerchief and dangle it through the bars. It is too short to reach, and the ring isn't magnetic anyway.",
+  },
   // --- TIER 2: PAIRS (sorted keys) ---
   "gum|stick": {
     alias: "sticky-telescoping-grabber",
@@ -93,23 +133,23 @@ const RECIPES = {
   },
   "flashlight|stick": {
     alias: "illuminated-periscope-probe",
-    name: "Illuminated Periscope Probe",
+    name: "Flashlight on a Stick",
     traits: "3ft reach • Spotlight tip",
     tier: 2,
     solved: false,
     chaos: 3,
     verdict:
-      "You clamp the keychain flashlight onto the selfie stick and lower a lit inspection rod into the drain. You have a clear view of the ring, but nothing to grab it with.",
+      "You clamp the flashlight onto the selfie stick and lower a lit inspection rod into the drain. You have a clear view of the ring, but nothing to grab it with.",
   },
   "magnet|stick": {
     alias: "telescoping-taco-wand",
-    name: "Telescoping Taco Wand",
+    name: "Long Magnet Wand",
     traits: "3ft reach • Non-platinum magnet",
     tier: 2,
     solved: false,
     chaos: 3,
     verdict:
-      "You extend the magnetic taco wand down to the ring. Platinum still ignores the magnet, though you do pull up a rusty bottle cap.",
+      "You extend the magnet wand down to the ring. Platinum still ignores the magnet, though you do pull up a rusty bottle cap.",
   },
   "cider|stick": {
     alias: "cider-battering-ram",
@@ -129,17 +169,17 @@ const RECIPES = {
     solved: false,
     chaos: 3,
     verdict:
-      "You tie your silk pocket square to the selfie stick and wave it at the bride's mother. She does not find the gesture reassuring.",
+      "You tie your silk handkerchief to the selfie stick and wave it at the bride's mother. She does not find the gesture reassuring.",
   },
   "gum|magnet": {
     alias: "sticky-taco-magnet",
-    name: "Sticky Taco Magnet",
+    name: "Sticky Magnet",
     traits: "Chewed gum • Ceramic magnet",
     tier: 2,
     solved: false,
     chaos: 3,
     verdict:
-      "You coat the taco magnet in chewed gum. It looks like a strange craft project, but it still cannot reach three feet down to the bottom of the drain.",
+      "You coat the fridge magnet in chewed gum. It looks like a strange craft project, but it still cannot reach three feet down to the bottom of the drain.",
   },
   "flashlight|gum": {
     alias: "glowing-gum-blob",
@@ -171,7 +211,7 @@ const RECIPES = {
     endingName: "Lucky Pendulum Snare",
     chaos: 6,
     verdict:
-      "LUCKY ESCAPE! You knead the gum into a heavy ball tied to your silk pocket square and swing it like a pendulum. On the third swing, the gum sticks squarely to the ring and lifts it free!",
+      "LUCKY ESCAPE! You knead the gum into a heavy ball tied to your silk handkerchief and swing it like a pendulum. On the third swing, the gum sticks squarely to the ring and lifts it free!",
   },
   "flashlight|magnet": {
     alias: "magnetic-steel-ring-pair",
@@ -181,7 +221,7 @@ const RECIPES = {
     solved: false,
     chaos: 2,
     verdict:
-      "The taco magnet snaps onto the flashlight's steel keychain ring. You confirmed steel is magnetic, though you still need a way to reach the ring.",
+      "The fridge magnet snaps onto the flashlight's steel keychain ring. You confirmed steel is magnetic, though you still need a way to reach the ring.",
   },
   "cider|silk": {
     alias: "cider-lubricated-sleeve",
@@ -199,7 +239,7 @@ const RECIPES = {
   // --- TIER 3: TRIPLES (path-dependent combinations) ---
   "gum|illuminated-periscope-probe": {
     alias: "illuminated-precision-gum-probe",
-    name: "Illuminated Precision Gum-Probe",
+    name: "Lighted Gum Grabber",
     traits: "Spotlight • 3ft reach • Sticky tip",
     tier: 3,
     solved: true,
@@ -211,7 +251,7 @@ const RECIPES = {
   },
   "illuminated-periscope-probe|magnet": {
     alias: "telescoping-steel-tab-spatula",
-    name: "Telescoping Steel-Tab Spatula",
+    name: "Long Magnet Scoop",
     traits: "Lit 3ft rod • Magnetic steel loop",
     tier: 3,
     solved: true,
@@ -231,11 +271,11 @@ const RECIPES = {
     endingName: "Best Precision Rescue",
     chaos: 5,
     verdict:
-      "BEST ESCAPE! Tying the gum-tipped silk square to the end of your extended selfie stick gives you smooth reach to the bottom of the drain and lifts the ring out cleanly!",
+      "BEST ESCAPE! Tying the gum-tipped silk handkerchief to the end of your extended selfie stick gives you smooth reach to the bottom of the drain and lifts the ring out cleanly!",
   },
   "cider|sticky-yo-yo-snare": {
     alias: "pressurized-foam-geyser-net",
-    name: "Pressurized Foam-Geyser Net",
+    name: "Cider Geyser Net",
     traits: "Mint-cider jet • Silk catch-net",
     tier: 3,
     solved: true,
@@ -281,10 +321,10 @@ const USELESS_JUNK = {
 };
 
 const ALL_ENDINGS = [
-  { id: "best-precision", label: "Best Precision Rescue" },
-  { id: "funny-grabber", label: "Sticky Grabber Rescue" },
-  { id: "lucky-snare", label: "Lucky Pendulum Snare" },
-  { id: "shameful-reach", label: "Shameful Gutter Reach" },
+  { id: "best-precision", label: "Best Precision Rescue", type: "Best" },
+  { id: "funny-grabber", label: "Sticky Grabber Rescue", type: "Funny" },
+  { id: "lucky-snare", label: "Lucky Pendulum Snare", type: "Lucky" },
+  { id: "shameful-reach", label: "Shameful Gutter Reach", type: "Shameful" },
 ];
 
 const INITIAL_ITEMS = ["cider", "flashlight", "gum", "magnet", "silk", "stick"];

@@ -1,5 +1,5 @@
 /**
- * Game data for Improvise! — Beach scenario 01 ("Stranded on a Tiny Sandbar").
+ * Game data for Improvise! — Beach scenario ("Stranded on a Tiny Island").
  *
  * This file holds everything that defines the puzzle itself: the scenario
  * narrative, the craftable items, the recipes, and the endings.
@@ -29,19 +29,18 @@
  */
 
 const SCENARIO = {
-  title: "Scenario #01 — Stranded on a Tiny Sandbar",
+  title: "Stranded on a Tiny Island",
   description:
-    "You are marooned on a barren sandbar. A <strong>cargo ship</strong> " +
-    "cruises along the distant horizon while a massive " +
-    "<strong>Great White Shark</strong> circles the shallow reef. " +
-    "Combine your items and escape!",
+    "You are stranded on a tiny, empty island. A <strong>cargo ship</strong> is passing " +
+    "far away, and a huge <strong>great white shark</strong> is circling in the shallow " +
+    "water. Combine your items to signal the ship or scare off the shark!",
 };
 
 // Base items the player starts with. Keyed by alias.
 const BASE_ITEMS = {
   coconut: {
     alias: "coconut",
-    name: "Heavy Coconut",
+    name: "Coconut",
     traits: "Hard shell • Fibrous husk",
     tier: 1,
     solved: false,
@@ -61,7 +60,7 @@ const BASE_ITEMS = {
   },
   sunscreen: {
     alias: "sunscreen",
-    name: "Sunscreen Bottle",
+    name: "Sunscreen",
     traits: "Flammable oil • Slippery SPF 50",
     tier: 1,
     solved: false,
@@ -71,7 +70,7 @@ const BASE_ITEMS = {
   },
   trunks: {
     alias: "trunks",
-    name: "Neon Swim Trunks",
+    name: "Swim Trunks",
     traits: "Fluorescent cloth • Elastic band",
     tier: 1,
     solved: false,
@@ -86,7 +85,7 @@ const RECIPES = {
   // --- TIER 2: base + base ---
   "coconut|glasses": {
     alias: "solar-coconut-cooker",
-    name: "Solar Coconut Cooker",
+    name: "Smoking Coconut",
     traits: "Smoldering husk • Focused beam",
     tier: 2,
     solved: false,
@@ -112,11 +111,11 @@ const RECIPES = {
     solved: false,
     chaos: 6,
     verdict:
-      "You whip the coconut from your swim-trunk sling across the reef. It smacks the water near the shark with a loud crack, startling it for three seconds before it circles right back.",
+      "You whip the coconut from your swim-trunk sling across the water. It lands near the shark with a loud crack, startling it for three seconds before it circles right back.",
   },
   "glasses|sunscreen": {
     alias: "molotov-torch",
-    name: "Molotov Torch",
+    name: "Sunscreen Torch",
     traits: "Burning oil • Plastic bottle",
     tier: 2,
     solved: false,
@@ -146,10 +145,10 @@ const RECIPES = {
   },
 
   // --- TIER 3: a tier-2 result + a base ---
-  // Solar Coconut Cooker (coconut+glasses) + sunscreen → smoke signal.
+  // Smoking Coconut (coconut+glasses) + sunscreen → smoke signal.
   "solar-coconut-cooker|sunscreen": {
     alias: "black-signal-brazier",
-    name: "Black Signal Brazier",
+    name: "Black Smoke Coconut",
     traits: "Oily fuel • Roaring smoke plume",
     tier: 3,
     solved: true,
@@ -157,12 +156,12 @@ const RECIPES = {
     endingName: "💨 SOS Smoke Signal",
     chaos: 6,
     verdict:
-      "ESCAPED! You ignite the coconut husk with the glasses and pour oily sunscreen into the shell. It erupts into a towering pillar of pitch-black smoke! The cargo ship spots the plume immediately and lowers a rescue tender.",
+      "OBVIOUS ESCAPE! You ignite the coconut husk with the glasses and pour oily sunscreen into the shell. It erupts into a towering pillar of pitch-black smoke! The cargo ship spots the plume immediately and lowers a rescue tender.",
   },
   // Disco Reflector (glasses+trunks) + sunscreen → buffed signal mirror.
   "disco-reflector|sunscreen": {
     alias: "solar-heliograph",
-    name: "Solar Heliograph",
+    name: "Sun Signal Mirror",
     traits: "Mirror-buffed lens • Neon frame",
     tier: 3,
     solved: true,
@@ -170,9 +169,9 @@ const RECIPES = {
     endingName: "🔦 Blinding SOS Mirror",
     chaos: 5,
     verdict:
-      "ESCAPED! You use zinc sunscreen to buff the scratches out of the lenses, mount them in the bright neon trunks, and flash three short, three long, three short beams straight into the ship's bridge. They turn around to pick you up!",
+      "CLEVER ESCAPE! You use zinc sunscreen to buff the scratches out of the lenses, mount them in the bright neon trunks, and flash three short, three long, three short beams straight into the ship's bridge. They turn around to pick you up!",
   },
-  // Molotov Torch (glasses+sunscreen) + trunks → wrapped distress flare.
+  // Sunscreen Torch (glasses+sunscreen) + trunks → wrapped distress flare.
   "molotov-torch|trunks": {
     alias: "flaming-distress-flare",
     name: "Flaming Distress Flare",
@@ -183,12 +182,12 @@ const RECIPES = {
     endingName: "☄️ Flaming Neon Flare",
     chaos: 9,
     verdict:
-      "ESCAPED! Wrapping your burning sunscreen torch in fluorescent swim trunks creates a blinding, high-visibility distress flare! You wave it overhead like a maniac until the cargo ship blasts its horn and alters course toward your sandbar.",
+      "SHAMEFUL ESCAPE! You wrap your burning sunscreen torch in your only pair of swim trunks, creating a blinding distress flare! You wave it overhead like a maniac, wearing nothing but a smile, until the cargo ship blasts its horn and turns toward your island.",
   },
   // Coconut Sling (coconut+trunks) + sunscreen → shark-buster sling.
   "coconut-sling|sunscreen": {
     alias: "concussion-slingshot",
-    name: "Concussion Slingshot",
+    name: "Shark Slingshot",
     traits: "Mach-1 coconut • Eye-stinging SPF",
     tier: 3,
     solved: true,
@@ -196,9 +195,9 @@ const RECIPES = {
     endingName: "💣 Shark-Buster Sling",
     chaos: 8,
     verdict:
-      "ESCAPED! You whip the sunscreen-slicked coconut from your elastic sling at Mach 1 directly onto the shark's sensitive snout. Between the blunt impact and SPF 50 stinging its eyes, the shark flees into the abyss—clearing your swim to a passing lifeboat!",
+      "SHOCKING ESCAPE! You whip the sunscreen-slicked coconut from your elastic sling at Mach 1 directly onto the shark's sensitive snout. Between the blunt impact and SPF 50 stinging its eyes, the shark flees into the abyss—clearing your swim to a passing lifeboat!",
   },
-  // Solar Coconut Cooker (coconut+glasses) + trunks → a dead-end balloon.
+  // Smoking Coconut (coconut+glasses) + trunks → a dead-end balloon.
   "solar-coconut-cooker|trunks": {
     alias: "hot-air-underwear",
     name: "Hot-Air Underwear",
@@ -211,10 +210,10 @@ const RECIPES = {
   },
 
   // --- TIER 4: tier-3 result + the last base ---
-  // Black Signal Brazier (coconut+glasses+sunscreen) + trunks → the mortar.
+  // Black Smoke Coconut (coconut+glasses+sunscreen) + trunks → the mortar.
   "black-signal-brazier|trunks": {
     alias: "macgyver-signal-mortar",
-    name: "MacGyver Signal Mortar",
+    name: "Flaming Coconut Launcher",
     traits: "Flaming projectile • Maximum chaos",
     tier: 4,
     solved: true,
@@ -227,11 +226,11 @@ const RECIPES = {
 };
 
 const ALL_ENDINGS = [
-  { id: "smoke", label: "💨 SOS Smoke Signal" },
-  { id: "heliograph", label: "🔦 Blinding SOS Mirror" },
-  { id: "flare", label: "☄️ Flaming Neon Flare" },
-  { id: "slingshot", label: "💣 Shark-Buster Sling" },
-  { id: "mortar", label: "🚀 Flaming Coconut Mortar" },
+  { id: "smoke", label: "💨 SOS Smoke Signal", type: "Obvious" },
+  { id: "heliograph", label: "🔦 Blinding SOS Mirror", type: "Clever" },
+  { id: "flare", label: "☄️ Flaming Neon Flare", type: "Shameful" },
+  { id: "slingshot", label: "💣 Shark-Buster Sling", type: "Shocking" },
+  { id: "mortar", label: "🚀 Flaming Coconut Mortar", type: "Legendary" },
 ];
 
 // Fallback result when two items are combined but no recipe matches.

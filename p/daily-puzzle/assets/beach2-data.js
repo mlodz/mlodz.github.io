@@ -1,5 +1,5 @@
 /**
- * Game data for Improvise! — Beach scenario 02 ("Castaway on Coral Reef").
+ * Game data for Improvise! — Beach scenario ("Stranded on a Desert Island").
  *
  * This file holds everything that defines the puzzle itself: the scenario
  * narrative, the craftable items, the recipes, and the endings.
@@ -29,11 +29,11 @@
  */
 
 const SCENARIO = {
-  title: "Scenario #02 — Castaway on Coral Reef",
+  title: "Stranded on a Desert Island",
   description:
-    "You are stranded on a sun-bleached coral atoll. A <strong>fishing trawler</strong> " +
-    "cruises past the outer reef while a hungry <strong>Tiger Shark</strong> " +
-    "patrols the lagoon channel. Combine your salvaged gear and escape!",
+    "You are stranded on a sunny desert island. A <strong>fishing boat</strong> is " +
+    "passing by, but a hungry <strong>shark</strong> is swimming between you and " +
+    "the boat. Combine your items to get off the island!",
 };
 
 // Base items the player starts with. Keyed by alias.
@@ -50,7 +50,7 @@ const BASE_ITEMS = {
   },
   bottle: {
     alias: "bottle",
-    name: "Glass Soda Bottle",
+    name: "Glass Bottle",
     traits: "Thick green glass • Hollow",
     tier: 1,
     solved: false,
@@ -60,43 +60,43 @@ const BASE_ITEMS = {
   },
   mirror: {
     alias: "mirror",
-    name: "Cracked Pocket Mirror",
-    traits: "Reflective shards • Sharp edge",
+    name: "Broken Mirror",
+    traits: "Shiny pieces • Sharp edge",
     tier: 1,
     solved: false,
     chaos: 2,
     verdict:
-      "You try angling the cracked pocket mirror toward the distant trawler, but the fractured shards scatter the sunlight into wild zigzags across the waves.",
+      "You try angling the broken mirror toward the distant fishing boat, but the cracked pieces scatter the sunlight into wild zigzags across the waves.",
   },
   line: {
     alias: "line",
-    name: "Spool of Fishing Line",
+    name: "Fishing Line",
     traits: "Long monofilament • Thin",
     tier: 1,
     solved: false,
     chaos: 1,
     verdict:
-      "You unspool fifty feet of nearly invisible fishing line toward the channel. Neither the trawler captain nor the tiger shark is impressed by your air-guitar solo.",
+      "You unspool fifty feet of nearly invisible fishing line into the water. Neither the boat captain nor the shark is impressed by your air-guitar solo.",
   },
   coconut: {
     alias: "coconut",
-    name: "Coconut Half-Shell",
+    name: "Coconut Shell",
     traits: "Buoyant bowl • Hard shell",
     tier: 1,
     solved: false,
     chaos: 2,
     verdict:
-      "You toss the hollow coconut shell into the lagoon. It bobs along like a tiny wooden bowl until the shark nudges it aside with a bored flick of its snout.",
+      "You toss the hollow coconut shell into the water. It bobs along like a tiny wooden bowl until the shark nudges it aside with a bored flick of its snout.",
   },
   plank: {
     alias: "plank",
-    name: "Driftwood Plank",
+    name: "Wooden Board",
     traits: "Buoyant timber • Heavy",
     tier: 1,
     solved: false,
     chaos: 4,
     verdict:
-      "You lay the plank in the shallows and try paddling out bare-handed. Two strokes in, the tiger shark's dorsal fin cuts sharply toward you and you scramble back onto the sand.",
+      "You lay the board in the shallow water and try paddling out bare-handed. Two strokes in, the shark's fin cuts sharply toward you and you scramble back onto the sand.",
   },
 };
 
@@ -105,13 +105,13 @@ const RECIPES = {
   // --- TIER 2: base + base ---
   "bottle|mirror": {
     alias: "solar-concentrator",
-    name: "Solar Concentrator",
+    name: "Sunbeam Maker",
     traits: "Focused sunbeam • High heat",
     tier: 2,
     solved: false,
     chaos: 4,
     verdict:
-      "You align the mirror shards behind the curved glass bottle, focusing sunlight into a blinding pinpoint of heat on the sand—hot enough to dry wet gear, though too narrow to sweep the horizon.",
+      "You line up the mirror pieces behind the curved glass bottle, focusing sunlight into a blinding dot of heat on the sand. It is hot enough to dry wet gear, but too narrow for the fishing boat to notice.",
   },
   "bottle|coconut": {
     alias: "water-tuned-bottle-horn",
@@ -123,7 +123,7 @@ const RECIPES = {
     endingName: "Glass-Bottle Foghorn",
     chaos: 7,
     verdict:
-      "FUNNY ESCAPE! Using the coconut shell to scoop just the right amount of seawater into the bottle, you blow across the rim and unleash an ear-splitting, low-frequency foghorn blast! The trawler crew looks over in utter confusion, spots you waving on the reef, and steers in for a pickup.",
+      "FUNNY ESCAPE! Using the coconut shell to scoop just the right amount of seawater into the bottle, you blow across the rim and unleash an ear-splitting foghorn blast! The fishing boat crew looks over in utter confusion, spots you waving on the beach, and steers in to pick you up.",
   },
   "coconut|line": {
     alias: "tethered-coconut-decoy",
@@ -133,7 +133,7 @@ const RECIPES = {
     solved: false,
     chaos: 4,
     verdict:
-      "You tie the hollow coconut to the fishing line and cast it past the breakers, jerking the line so it splashes like struggling prey. The tiger shark takes the bait and circles the bobbing shell—now you just need a way off the reef!",
+      "You tie the hollow coconut to the fishing line and cast it past the waves, jerking the line so it splashes like struggling prey. The shark takes the bait and circles the bobbing shell. Now you just need a way off the island!",
   },
   "mirror|plank": {
     alias: "signaling-paddle",
@@ -143,17 +143,17 @@ const RECIPES = {
     solved: false,
     chaos: 5,
     verdict:
-      "You wedge the mirror onto the driftwood plank and paddle out while flashing sunlight toward the trawler. The crew spots your glint, but the tiger shark blocks the channel before you can make it past the reef.",
+      "You wedge the mirror onto the wooden board and paddle out while flashing sunlight toward the fishing boat. The crew spots your glint, but the shark blocks your way before you can get any closer.",
   },
   "coconut|mirror": {
     alias: "parabolic-sun-scoop",
-    name: "Parabolic Sun Scoop",
+    name: "Coconut Sun Oven",
     traits: "Reflective bowl • Solar heater",
     tier: 2,
     solved: false,
     chaos: 4,
     verdict:
-      "You line the inside of the coconut shell with mirror shards to make a mini solar oven. It gets toasty warm in the midday sun, ready to bake moisture out of anything you put inside.",
+      "You line the inside of the coconut shell with mirror pieces to make a mini sun oven. It gets toasty warm in the midday sun, ready to dry out anything you put inside.",
   },
   "line|plank": {
     alias: "rigged-driftboard",
@@ -163,7 +163,7 @@ const RECIPES = {
     solved: false,
     chaos: 5,
     verdict:
-      "You wrap the driftwood plank with fishing line for grip and paddle hard for open water. Without a shark distraction or a clear distress signal, you end up drifting nervously in open chop.",
+      "You wrap the wooden board with fishing line for grip and paddle hard for open water. With nothing to distract the shark or signal the boat, you drift around nervously and then turn back.",
   },
   "bottle|flare": {
     alias: "glass-cased-flare-gun",
@@ -183,11 +183,81 @@ const RECIPES = {
     solved: false,
     chaos: 5,
     verdict:
-      "You tie the fishing line to the flare trigger and yank from behind a coral boulder. The hammer snaps cleanly, but the damp cartridge still refuses to light.",
+      "You tie the fishing line to the flare trigger and yank it from behind a big rock. The hammer snaps cleanly, but the damp cartridge still refuses to light.",
+  },
+  "flare|mirror": {
+    alias: "shiny-flare-gun",
+    name: "Shiny Flare Gun",
+    traits: "Dazzling • Still damp",
+    tier: 2,
+    solved: false,
+    chaos: 3,
+    verdict:
+      "You stick the mirror pieces all over the flare gun. It looks fantastic. You strike a heroic pose, pull the trigger, and hear a soggy little *click.*",
+  },
+  "coconut|flare": {
+    alias: "flare-in-a-bowl",
+    name: "Flare in a Bowl",
+    traits: "Floating • Still damp",
+    tier: 2,
+    solved: false,
+    chaos: 2,
+    verdict:
+      "You set the flare gun inside the coconut shell and float it in the shallow water. It bobs along nicely, but the flare is still too wet to fire.",
+  },
+  "flare|plank": {
+    alias: "flare-gun-stand",
+    name: "Flare Gun Stand",
+    traits: "Steady aim • Damp cartridge",
+    tier: 2,
+    solved: false,
+    chaos: 3,
+    verdict:
+      "You prop the flare gun against the wooden board and line up the perfect shot. Your aim is flawless. The wet flare just goes *click.*",
+  },
+  "bottle|line": {
+    alias: "bottle-on-a-string",
+    name: "Bottle on a String",
+    traits: "Castable • Good for seaweed",
+    tier: 2,
+    solved: false,
+    chaos: 2,
+    verdict:
+      "You tie the fishing line to the bottle and cast it toward the boat. It lands far too short, and you reel in a bottle full of seaweed.",
+  },
+  "bottle|plank": {
+    alias: "bottle-boat",
+    name: "Bottle Boat",
+    traits: "Tiny ship • No room for you",
+    tier: 2,
+    solved: false,
+    chaos: 3,
+    verdict:
+      "You stand the bottle on the wooden board like a little mast and push it into the water. It sails off beautifully without you, until a wave brings it back.",
+  },
+  "line|mirror": {
+    alias: "spinning-mirror",
+    name: "Spinning Mirror",
+    traits: "Twirling • Flashes everywhere",
+    tier: 2,
+    solved: false,
+    chaos: 3,
+    verdict:
+      "You hang the broken mirror from the fishing line and give it a spin. It flashes at the sand, the sky, and your own eyes, but never at the fishing boat.",
+  },
+  "coconut|plank": {
+    alias: "coconut-drum",
+    name: "Coconut Drum",
+    traits: "Loud knock • Good beat",
+    tier: 2,
+    solved: false,
+    chaos: 3,
+    verdict:
+      "You bang the coconut shell on the wooden board and find a pretty good beat. The fishing boat is too far away to hear it, but the shark seems to enjoy it.",
   },
 
   // --- TIER 3: a tier-2 result + a base ---
-  // Solar Concentrator (bottle+mirror) + flare → dry, fireable flare.
+  // Sunbeam Maker (bottle+mirror) + flare → dry, fireable flare.
   "flare|solar-concentrator": {
     alias: "sun-dried-flare-gun",
     name: "Sun-Dried Flare Gun",
@@ -198,9 +268,9 @@ const RECIPES = {
     endingName: "One-Shot Flare Hail Mary",
     chaos: 6,
     verdict:
-      "LUCKY ESCAPE! Using the bottle-and-mirror solar concentrator, you bake every drop of seawater out of the flare cartridge. You aim into the clear sky and fire—the single red star bursts brilliantly above the reef just as the trawler's lookout turns his binoculars your way!",
+      "LUCKY ESCAPE! Using your bottle-and-mirror sunbeam maker, you bake every drop of seawater out of the flare cartridge. You aim into the clear sky and fire. The single red star bursts brilliantly above the island just as the fishing boat's lookout turns your way!",
   },
-  // Parabolic Sun Scoop (coconut+mirror) + flare → sun-cured flare.
+  // Coconut Sun Oven (coconut+mirror) + flare → sun-cured flare.
   "flare|parabolic-sun-scoop": {
     alias: "solar-kiln-flare-dryer",
     name: "Solar-Kiln Flare Dryer",
@@ -211,7 +281,7 @@ const RECIPES = {
     endingName: "One-Shot Flare Hail Mary",
     chaos: 6,
     verdict:
-      "LUCKY ESCAPE! You nestle the damp flare gun inside your mirror-lined coconut solar kiln until the powder dries bone-dry. One pull of the trigger sends a blazing crimson flare soaring high enough to flag down the passing fishing trawler!",
+      "LUCKY ESCAPE! You nestle the damp flare gun inside your mirror-lined coconut sun oven until the powder is bone-dry. One pull of the trigger sends a blazing red flare soaring high enough to flag down the passing fishing boat!",
   },
   // Tethered Coconut Decoy (coconut+line) + mirror → flashing shark lure.
   "mirror|tethered-coconut-decoy": {
@@ -222,18 +292,18 @@ const RECIPES = {
     solved: false,
     chaos: 6,
     verdict:
-      "You attach a spinning mirror shard to your tethered coconut decoy and cast it far down the lagoon. The strobe-like underwater flashes drive the tiger shark into a frenzy chasing the shiny coconut, leaving the main channel wide open.",
+      "You attach a spinning piece of mirror to your tethered coconut decoy and cast it far down the beach. The underwater flashes drive the shark into a frenzy chasing the shiny coconut, leaving the way to the boat wide open.",
   },
-  // Solar Concentrator (bottle+mirror) + plank → steady heliograph.
+  // Sunbeam Maker (bottle+mirror) + plank → steady heliograph.
   "plank|solar-concentrator": {
     alias: "plank-mounted-heliograph",
-    name: "Plank-Mounted Heliograph",
+    name: "Sun Signal Board",
     traits: "Water-lens beacon • Steady aim",
     tier: 3,
     solved: false,
     chaos: 5,
     verdict:
-      "You mount the water-filled bottle lens and mirror shards onto the steady driftwood plank, beaming crisp Morse-code SOS flashes straight at the trawler. They spot you—now you just need to get past the tiger shark!",
+      "You mount the water-filled bottle and mirror pieces onto the steady wooden board, beaming crisp SOS flashes straight at the fishing boat. They spot you. Now you just need to get past the shark!",
   },
   // Tethered Coconut Decoy (coconut+line) + plank → decoy-towing board.
   "plank|tethered-coconut-decoy": {
@@ -244,20 +314,20 @@ const RECIPES = {
     solved: false,
     chaos: 6,
     verdict:
-      "You paddle out on the driftwood plank while trailing the tethered coconut decoy behind you. The shark peels off after the bobbing shell, giving you a clear lane, though the trawler still hasn't noticed you.",
+      "You paddle out on the wooden board while trailing the tethered coconut decoy behind you. The shark peels off after the bobbing shell, giving you a clear path, though the fishing boat still hasn't noticed you.",
   },
   // Water-Tuned Bottle Horn (bottle+coconut) + plank → paddle-horn.
   "plank|water-tuned-bottle-horn": {
     alias: "tuned-paddle-horn",
     name: "Tuned Paddle-Horn",
-    traits: "Driftwood paddle • Foghorn blast",
+    traits: "Wooden paddle • Foghorn blast",
     tier: 3,
     solved: true,
     endingId: "foghorn",
     endingName: "Glass-Bottle Foghorn",
     chaos: 7,
     verdict:
-      "FUNNY ESCAPE! With a seawater-tuned bottle horn lashed to your driftwood paddle, you row out past the breakers blowing deep, resonant foghorn blasts until the trawler crew spots the lone castaway honking like a tugboat!",
+      "FUNNY ESCAPE! With your bottle horn lashed to the wooden board, you paddle out past the waves blowing deep foghorn blasts until the fishing boat crew spots a lone castaway honking like a tugboat!",
   },
 
   // --- TIER 4: a tier-3 result + one more item ---
@@ -272,7 +342,7 @@ const RECIPES = {
     endingName: "Sacrifice the Lunch, Ride the Tide",
     chaos: 8,
     verdict:
-      "SHAMEFUL ESCAPE! You cast the tethered coconut decoy past the breakers to keep the tiger shark busy fighting a hollow fruit, then belly-flop onto the driftwood plank and paddle furiously toward the trawler while frantically flashing your cracked mirror. You arrive soaking wet, dignity gone, and completely alive!",
+      "SHAMEFUL ESCAPE! You cast the tethered coconut decoy past the waves to keep the shark busy fighting a hollow fruit, then belly-flop onto the wooden board and paddle furiously toward the fishing boat while frantically flashing your broken mirror. You arrive soaking wet, dignity gone, and completely alive!",
   },
   // Tethered Coconut Decoy (coconut+line) + Signaling Paddle (mirror+plank)
   // → a DIFFERENT path to the same ending (was a SPECIAL_RECIPE before).
@@ -286,24 +356,24 @@ const RECIPES = {
     endingName: "Sacrifice the Lunch, Ride the Tide",
     chaos: 8,
     verdict:
-      "SHAMEFUL ESCAPE! You toss your tethered coconut decoy out to keep the tiger shark occupied, then paddle out on your mirrored driftwood board flashing SOS signals until the trawler hauls you aboard!",
+      "SHAMEFUL ESCAPE! You toss your tethered coconut decoy out to keep the shark occupied, then paddle out on your mirrored wooden board flashing SOS signals until the fishing boat crew hauls you aboard!",
   },
   // Flash-Baited Shark Lure (coconut+line+mirror) + bottle → helio-decoy rig.
   "bottle|flash-baited-shark-lure": {
     alias: "tethered-helio-decoy-rig",
-    name: "Tethered Helio-Decoy Rig",
+    name: "Sunbeam and Shark Lure",
     traits: "Water-lens SOS • Flash-baited decoy",
     tier: 4,
     solved: true,
     endingId: "solar_reef",
-    endingName: "Solar Signal & Reef Distraction",
+    endingName: "Sunbeam Signal & Shark Distraction",
     chaos: 5,
     verdict:
-      "BEST ESCAPE! From the safety of the beach, you cast the mirror-glinting coconut decoy down the reef to lure the tiger shark away from the channel, while aiming a razor-sharp water-lens sunbeam straight at the trawler's wheelhouse. Their rescue skiff glides through the shark-free channel to pick you up!",
+      "BEST ESCAPE! From the safety of the beach, you cast the glinting coconut decoy far down the shore to lure the shark away, while aiming a razor-sharp sunbeam straight at the fishing boat. Its rescue raft glides through the shark-free water to pick you up!",
   },
 
   // --- TIER 5 & 6: overkill ---
-  // Tethered Helio-Decoy Rig (bottle+coconut+line+mirror) + flare.
+  // Sunbeam and Shark Lure (bottle+coconut+line+mirror) + flare.
   "flare|tethered-helio-decoy-rig": {
     alias: "shore-battery-flare-decoy-kit",
     name: "Shore-Battery Flare & Decoy Kit",
@@ -311,32 +381,32 @@ const RECIPES = {
     tier: 5,
     solved: true,
     endingId: "solar_reef",
-    endingName: "Solar Signal & Reef Distraction",
+    endingName: "Sunbeam Signal & Shark Distraction",
     chaos: 7,
     verdict:
-      "BEST ESCAPE! You lure the tiger shark away with your tethered coconut decoy, then fire your sun-dried flare cleanly into the sky. With the shark occupied and a bright red flare hanging overhead, the trawler sends a skiff straight to your beach!",
+      "BEST ESCAPE! You lure the shark away with your tethered coconut decoy, then fire your sun-dried flare cleanly into the sky. With the shark occupied and a bright red flare hanging overhead, the fishing boat sends a raft straight to your beach!",
   },
   // Shore-Battery Flare & Decoy Kit (all but plank) + plank → all six items.
   "plank|shore-battery-flare-decoy-kit": {
     alias: "castaway-rube-goldberg-armada",
-    name: "Castaway Rube-Goldberg Armada",
+    name: "The Everything Raft",
     traits: "Every item combined • Maximum absurdity",
     tier: 6,
     solved: true,
     endingId: "armada",
-    endingName: "The Six-Item Rube-Goldberg Armada",
+    endingName: "The Everything Raft",
     chaos: 10,
     verdict:
-      "LEGENDARY ESCAPE! You lash all six salvaged items into one floating contraption: a driftwood board towing a mirror-baited coconut decoy, topped with a seawater foghorn, a sun-lens heliograph, and a sun-cured flare gun. You honk, flash, launch a flare, and distract the shark all at once—earning a standing ovation from the trawler crew!",
+      "LEGENDARY ESCAPE! You lash all six items into one floating contraption: a wooden board towing a mirror-baited coconut decoy, topped with a bottle foghorn, a sunbeam signal, and a sun-dried flare gun. You honk, flash, launch a flare, and distract the shark all at once, earning a standing ovation from the fishing boat crew!",
   },
 };
 
 const ALL_ENDINGS = [
-  { id: "solar_reef", label: "Solar Signal & Reef Distraction" },
-  { id: "foghorn", label: "Glass-Bottle Foghorn" },
-  { id: "flare_hail_mary", label: "One-Shot Flare Hail Mary" },
-  { id: "shameful_tide", label: "Sacrifice the Lunch, Ride the Tide" },
-  { id: "armada", label: "The Six-Item Rube-Goldberg Armada" },
+  { id: "solar_reef", label: "Sunbeam Signal & Shark Distraction", type: "Best" },
+  { id: "foghorn", label: "Glass-Bottle Foghorn", type: "Funny" },
+  { id: "flare_hail_mary", label: "One-Shot Flare Hail Mary", type: "Lucky" },
+  { id: "shameful_tide", label: "Sacrifice the Lunch, Ride the Tide", type: "Shameful" },
+  { id: "armada", label: "The Everything Raft", type: "Legendary" },
 ];
 
 // Fallback result when two items are combined but no recipe matches.
