@@ -840,6 +840,42 @@
         gap: 8px;
       }
 
+      .more-games h3 {
+        margin: 0 0 8px;
+        font-size: 0.95rem;
+      }
+
+      .more-games ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        max-height: min(260px, 40vh);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        background: var(--card);
+        border: 2px solid var(--ink);
+        border-radius: var(--radius-md);
+      }
+
+      .more-games li + li {
+        border-top: 1px solid var(--ink);
+      }
+
+      .more-games a {
+        display: flex;
+        align-items: center;
+        min-height: 48px;
+        padding: 8px 14px;
+        color: var(--ink);
+        font-weight: 700;
+        text-decoration: none;
+      }
+
+      .more-games a:hover,
+      .more-games a:focus-visible {
+        background: var(--sky-light);
+      }
+
       .modal-stats-grid {
         display: grid;
         gap: 10px;
@@ -1051,6 +1087,15 @@
             >
           </div>
         </div>
+
+        <div class="more-games">
+          <h3 id="moreGamesTitle">More games</h3>
+          <ul
+            id="moreGamesList"
+            tabindex="0"
+            aria-labelledby="moreGamesTitle"
+          ></ul>
+        </div>
       </div>
     </div>
 
@@ -1113,6 +1158,7 @@
       </div>
     </div>
 
+    <script src="scenarios.js"></script>
     <!-- Game data for this scenario (must load before the main script) -->
     <script>
       function showMissingScenario() {
@@ -1165,6 +1211,7 @@
         document.getElementById("scenarioText").innerHTML =
           SCENARIO.description;
         resetIsland(true);
+        renderMoreGames();
         updateModalStats();
       }
 
@@ -1243,6 +1290,20 @@
 
       function saveHistory() {
         historyStack.push(JSON.parse(JSON.stringify(items)));
+      }
+
+      function renderMoreGames() {
+        const links = SCENARIOS.filter(({ id }) => id !== SCENARIO_ID).map(
+          ({ id, title }) => {
+            const link = document.createElement("a");
+            link.href = `game.html?id=${id}`;
+            link.textContent = title;
+            const row = document.createElement("li");
+            row.append(link);
+            return row;
+          },
+        );
+        document.getElementById("moreGamesList").replaceChildren(...links);
       }
 
       function openInfoModal() {

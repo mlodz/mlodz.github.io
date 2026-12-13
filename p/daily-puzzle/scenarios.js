@@ -1,0 +1,8 @@
+// Every playable scenario, in display order. Used by index.html and by the
+// "More games" list in game.html. Each id has matching files in assets/.
+const SCENARIOS = [
+  { id: "beach", title: "Stranded on a Tiny Island" },
+  { id: "beach2", title: "Stranded on a Desert Island" },
+  { id: "ring", title: "The Best Man's Nightmare" },
+  { id: "skydiving", title: "Blown Off Course While Skydiving" },
+];

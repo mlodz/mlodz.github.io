@@ -21,8 +21,8 @@ in `assets/`:
 - `assets/<id>-theme.css` — the color theme
 
 Add the three files, then open `game.html?id=<id>` to play or `inspect.html?id=<id>`
-to check the data. To list the scenario on the index page, add it to `SCENARIOS` in
-`index.html`.
+to check the data. To list the scenario on the index page and under "More games" in
+the game's Info window, add it to `scenarios.js`.
 
 The data file is a plain JavaScript file (no `import`/`export`) that declares exactly
 one global, `const SCENARIO`. Don't declare anything else.
