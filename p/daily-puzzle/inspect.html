@@ -84,6 +84,7 @@
       .item.win { background: var(--win-bg); color: var(--win); }
       .overview { list-style: none; padding: 0; margin-top: 8px; }
       .overview li + li { margin-top: 6px; }
+      .verdict + .verdict { margin-top: 10px; }
       .step { display: block; }
       .step + .step { margin-top: 6px; }
       .tag { font-size: 0.85rem; font-weight: 600; color: var(--muted); }
@@ -102,21 +103,26 @@
     <main id="app"></main>
 
     <script>
-      // ?id=<id> inspects assets/<id>-data.js; with no id, data.js is read.
+      // ?id=<id> inspects assets/<id>-data.js.
       var inspectId = new URLSearchParams(location.search).get("id") || "";
-      var dataFile = /^[a-z0-9-]+$/.test(inspectId) ? "assets/" + inspectId + "-data.js" : "data.js";
-
-      // Surfaces syntax/runtime errors thrown while the data file loads.
+      var dataFile = "assets/" + inspectId + "-data.js";
       var dataLoadError = "";
-      window.onerror = function (message, source, line) {
-        // Browsers hide the details of errors in file:// scripts.
-        dataLoadError = dataLoadError || (line
-          ? message + " (line " + line + ")"
-          : dataFile + " has a JavaScript error. Run: node --check " + dataFile);
-      };
-      document.write(
-        '<script src="' + dataFile + '" onerror="dataLoadError = dataFile + \' was not found.\'"><\/script>',
-      );
+
+      if (/^[a-z0-9-]+$/.test(inspectId)) {
+        // Surfaces syntax/runtime errors thrown while the data file loads.
+        window.onerror = function (message, source, line) {
+          // Browsers hide the details of errors in file:// scripts.
+          dataLoadError = dataLoadError || (line
+            ? message + " (line " + line + ")"
+            : dataFile + " has a JavaScript error. Run: node --check " + dataFile);
+        };
+        document.write(
+          '<script src="' + dataFile + '" onerror="dataLoadError = dataFile + \' was not found.\'"><\/script>',
+        );
+      } else {
+        dataFile = "a scenario";
+        dataLoadError = "Add a scenario id to the address, such as inspect.html?id=beach.";
+      }
     </script>
     <script>
       // Wrapped in a function so nothing here collides with the data file's globals.
@@ -134,50 +140,35 @@
         const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
         // ---------- Read the data file ----------
-        // Top-level consts are not on window, so each must be read by name.
-        // The try also covers consts left uninitialized if the data file threw midway.
-        const readers = {
-          SCENARIO: () => SCENARIO,
-          BASE_ITEMS: () => BASE_ITEMS,
-          RECIPES: () => RECIPES,
-          USELESS_JUNK: () => USELESS_JUNK,
-          ALL_ENDINGS: () => ALL_ENDINGS,
-          INITIAL_ITEMS: () => INITIAL_ITEMS,
-        };
-        const data = {};
-        const missing = [];
-        for (const [name, read] of Object.entries(readers)) {
-          try {
-            data[name] = read();
-          } catch {
-            missing.push(name);
-          }
+        // SCENARIO is a top-level const, so it is not on window. Reading it
+        // throws if the file is missing or broken.
+        let scenario = null;
+        try {
+          scenario = SCENARIO;
+        } catch {
+          // Reported below.
         }
+        const required = ["title", "description", "initialItems", "items", "recipes", "uselessJunk"];
+        const missing = scenario ? required.filter((key) => scenario[key] === undefined) : ["SCENARIO"];
         if (missing.length) {
           app.append(
             el("h1", "", `Could not read ${dataFile}`),
-            el("p", "intro", dataLoadError || "The file loaded, but required globals are missing."),
+            el("p", "intro", dataLoadError || "The file loaded, but required data is missing."),
             el("p", "muted intro", `Missing: ${missing.join(", ")}`),
           );
           return;
         }
 
-        const { SCENARIO: scenario, BASE_ITEMS: baseItems, RECIPES: recipeMap } = data;
-        const { USELESS_JUNK: junk, ALL_ENDINGS: endings, INITIAL_ITEMS: initial } = data;
-
-        const recipes = Object.entries(recipeMap).map(([key, result]) => ({
+        const { items, initialItems, uselessJunk } = scenario;
+        const recipes = Object.entries(scenario.recipes).map(([key, result]) => ({
           key,
           inputs: key.split("|"),
           result,
-          // The engine sorts aliases at runtime, so any other key never matches.
-          matchable: key.split("|").length === 2 && key === key.split("|").sort().join("|"),
         }));
-
-        const itemsByAlias = new Map();
-        for (const item of [...Object.values(baseItems), ...recipes.map((r) => r.result)]) {
-          if (!itemsByAlias.has(item.alias)) itemsByAlias.set(item.alias, item);
-        }
-        const nameOf = (alias) => itemsByAlias.get(alias)?.name ?? alias;
+        const itemsByAlias = new Map(items.map((item) => [item.alias, item]));
+        const itemFor = (alias) => itemsByAlias.get(alias) ?? { alias, name: alias, verdict: {} };
+        const nameOf = (alias) => itemFor(alias).name;
+        const isInitial = (alias) => initialItems.includes(alias);
 
         // ---------- Find every way to build every item ----------
         // Combining consumes both inputs, so a build may use each starting item
@@ -185,19 +176,20 @@
         // starting items used, which also keeps circular recipes finite.
         const MAX_BUILDS = 5000;
         const stock = {};
-        for (const alias of initial) stock[alias] = (stock[alias] || 0) + 1;
+        for (const alias of initialItems) stock[alias] = (stock[alias] || 0) + 1;
 
-        const builds = new Map(); // alias -> [{ alias, item, size, used, parts }]
+        const builds = new Map(); // alias -> [{ item, size, used, parts }], smallest first
         let buildCount = 0;
         let truncated = false;
         function addBuild(build) {
-          if (!builds.has(build.alias)) builds.set(build.alias, []);
-          builds.get(build.alias).push(build);
+          const { alias } = build.item;
+          if (!builds.has(alias)) builds.set(alias, []);
+          builds.get(alias).push(build);
           buildCount++;
         }
         for (const alias of Object.keys(stock)) {
-          if (Object.hasOwn(baseItems, alias)) {
-            addBuild({ alias, item: baseItems[alias], size: 1, used: { [alias]: 1 }, parts: null });
+          if (itemsByAlias.has(alias)) {
+            addBuild({ item: itemFor(alias), size: 1, used: { [alias]: 1 }, parts: null });
           }
         }
         function mergeUsed(a, b) {
@@ -208,9 +200,9 @@
           }
           return used;
         }
-        search: for (let size = 2; size <= initial.length; size++) {
-          for (const { inputs, result, matchable } of recipes) {
-            if (!matchable) continue;
+        search: for (let size = 2; size <= initialItems.length; size++) {
+          for (const { inputs, result } of recipes) {
+            if (inputs.length !== 2 || !itemsByAlias.has(result)) continue;
             const [left, right] = inputs.map((alias) => [...(builds.get(alias) || [])]);
             for (const [i, a] of left.entries()) {
               for (const [j, b] of right.entries()) {
@@ -222,12 +214,14 @@
                   truncated = true;
                   break search;
                 }
-                addBuild({ alias: result.alias, item: result, size, used, parts: [a, b] });
+                addBuild({ item: itemFor(result), size, used, parts: [a, b] });
               }
             }
           }
         }
         const isReachable = (alias) => builds.has(alias);
+        const sizeOf = (alias) => builds.get(alias)?.[0].size ?? Infinity;
+        const bySize = (a, b) => (sizeOf(a) === sizeOf(b) ? 0 : sizeOf(a) - sizeOf(b));
 
         // Ordered combine steps, with the just-built item first: (ab + C → abc).
         function stepsOf(build) {
@@ -236,83 +230,91 @@
           return [...parts.flatMap(stepsOf), { parts, item: build.item }];
         }
 
-        // All items that appear somewhere in a winning build.
-        const allBuilds = [...builds.values()].flat();
-        const wins = allBuilds.filter((b) => b.item.solved).sort((a, b) => a.size - b.size);
+        const winningItems = items
+          .filter((item) => item.verdict?.solved)
+          .sort((a, b) => bySize(a.alias, b.alias));
+        const wins = winningItems.flatMap((item) => builds.get(item.alias) || []);
         const leadsToWin = new Set();
         (function mark(list) {
           for (const build of list) {
-            leadsToWin.add(build.alias);
+            leadsToWin.add(build.item.alias);
             if (build.parts) mark(build.parts);
           }
         })(wins);
 
         // ---------- Check the README-DATA.md rules ----------
         const issues = [];
-        const endingIds = new Set(endings.map((e) => e.id));
         const aliasCounts = {};
-        const checkedItems = [
-          ...Object.entries(baseItems).map(([key, item]) => [`BASE_ITEMS.${key}`, item, true]),
-          ...recipes.map((r) => [`Recipe "${r.key}"`, r.result, false]),
-          ["USELESS_JUNK", junk, false],
-        ];
-        const fieldTypes = {
-          alias: "string", name: "string", traits: "string", verdict: "string",
-          tier: "number", chaos: "number", solved: "boolean",
-        };
-        for (const [where, item, isBase] of checkedItems) {
-          for (const [field, type] of Object.entries(fieldTypes)) {
-            if (typeof item[field] !== type) issues.push(`${where}: "${field}" must be a ${type}.`);
+        const sharableCounts = {};
+        for (const item of [...items, uselessJunk]) {
+          const where = item.alias ? `"${item.alias}"` : `Item named "${item.name}"`;
+          const verdict = item.verdict || {};
+          const fields = [
+            ["alias", item.alias, "string"],
+            ["name", item.name, "string"],
+            ["traits", item.traits, "string"],
+            ["verdict.solved", verdict.solved, "boolean"],
+            ["verdict.message", verdict.message, "string"],
+            ["verdict.sharable", verdict.sharable, "string"],
+          ];
+          for (const [field, value, type] of fields) {
+            if (typeof value !== type || value === "") issues.push(`${where}: "${field}" must be a ${type}.`);
           }
           aliasCounts[item.alias] = (aliasCounts[item.alias] || 0) + 1;
-          if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(item.alias)) {
-            issues.push(`${where}: alias "${item.alias}" is not kebab-case.`);
+          if (verdict.sharable) {
+            sharableCounts[verdict.sharable] = (sharableCounts[verdict.sharable] || 0) + 1;
           }
-          if (isBase && item.tier !== 1) issues.push(`${where}: base items must be tier 1.`);
-          if (!isBase && !(item.tier >= 2)) issues.push(`${where}: tier must be 2 or higher.`);
-          if (item.chaos < 0 || item.chaos > 10) issues.push(`${where}: chaos must be 0–10.`);
-          if (item.endingId && !endingIds.has(item.endingId)) {
-            issues.push(`${where}: endingId "${item.endingId}" is not in ALL_ENDINGS.`);
-          }
-          if (item.endingId && !item.solved) {
-            issues.push(`${where}: has an endingId but solved is not true, so it never wins.`);
+          if (item.alias && !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(item.alias)) {
+            issues.push(`${where}: alias is not kebab-case.`);
           }
         }
         for (const [alias, n] of Object.entries(aliasCounts)) {
           if (n > 1) issues.push(`Alias "${alias}" is used by ${n} items; aliases must be unique.`);
         }
-        for (const [key, item] of Object.entries(baseItems)) {
-          if (key !== item.alias) issues.push(`BASE_ITEMS.${key}: key does not match alias "${item.alias}".`);
+        for (const [text, n] of Object.entries(sharableCounts)) {
+          if (n > 1) issues.push(`${n} items have the same sharable: "${text}"`);
         }
-        for (const alias of initial) {
-          if (!Object.hasOwn(baseItems, alias)) issues.push(`INITIAL_ITEMS: "${alias}" is not a base item.`);
+        for (const alias of initialItems) {
+          if (!itemsByAlias.has(alias)) issues.push(`initialItems: "${alias}" is not in items.`);
         }
-        for (const { key, inputs, result, matchable } of recipes) {
-          if (!matchable) {
-            issues.push(`Recipe "${key}" never matches: the key must be two aliases in sorted order.`);
+
+        const pairKey = (a, b) => [a, b].sort().join("|");
+        const seenPairs = new Set();
+        for (const { key, inputs, result } of recipes) {
+          if (inputs.length !== 2) {
+            issues.push(`Recipe "${key}" must be exactly two aliases joined by "|".`);
+            continue;
           }
-          const unknown = inputs.filter((a) => !itemsByAlias.has(a));
-          if (unknown.length) issues.push(`Recipe "${key}" uses unknown alias: ${unknown.join(", ")}.`);
-          if (matchable && !unknown.length && !isReachable(result.alias)) {
-            issues.push(`"${result.name}" can never be built from the starting items.`);
-          }
+          const pair = pairKey(...inputs);
+          if (seenPairs.has(pair)) issues.push(`The pair "${pair}" has more than one recipe.`);
+          seenPairs.add(pair);
+          if (key !== pair) issues.push(`Recipe "${key}" should be written in sorted order: "${pair}".`);
+          const unknown = [...inputs, result].filter((alias) => !itemsByAlias.has(alias));
+          if (unknown.length) issues.push(`Recipe "${key}" uses an alias that is not in items: ${unknown.join(", ")}.`);
         }
-        for (const ending of endings) {
-          if (!wins.some((b) => b.item.endingId === ending.id)) {
-            issues.push(`Ending "${ending.label}" cannot be reached.`);
+        initialItems.forEach((a, i) => {
+          for (const b of initialItems.slice(i + 1)) {
+            if (!seenPairs.has(pairKey(a, b))) {
+              issues.push(`Starting items "${nameOf(a)}" and "${nameOf(b)}" have no recipe.`);
+            }
           }
+        });
+        for (const item of items) {
+          if (!isReachable(item.alias)) issues.push(`"${item.name}" can never be built from the starting items.`);
         }
+        if (!wins.length) issues.push("There is no way to win.");
         if (truncated) {
           issues.push(`Stopped after ${MAX_BUILDS} builds; some paths and items may be missing or wrongly marked unreachable.`);
         }
 
         // ---------- Render ----------
         function chip(item) {
-          const kind = item.solved ? "win" : Object.hasOwn(baseItems, item.alias) ? "base" : "";
+          const kind = item.verdict?.solved ? "win" : isInitial(item.alias) ? "base" : "";
           return el("span", `item ${kind}`, item.name);
         }
+        const chipFor = (alias) => chip(itemFor(alias));
 
-        function renderPath(build, label) {
+        function renderPath(build) {
           const formula = el("p", "formula");
           for (const step of stepsOf(build)) {
             const [a, b] = step.parts;
@@ -320,61 +322,77 @@
               el("span", "step", "(", chip(a.item), " + ", chip(b.item), " → ", chip(step.item), "), "),
             );
           }
-          formula.append(
-            el("span", "step", "Use ", chip(build.item), " to achieve ", el("strong", "", label), " Victory"),
-          );
-          return el(
-            "div",
-            "path",
-            formula,
-            el("details", "", el("summary", "", "Victory text"), el("p", "", build.item.verdict)),
-          );
+          formula.append(el("span", "step", "Use ", chip(build.item), " to achieve ", el("strong", "", "Victory")));
+          return el("div", "path", formula);
         }
 
-        function renderEnding(label, paths) {
+        function renderVerdict({ message, sharable }) {
+          return [
+            el("p", "verdict", el("span", "tag", "Message: "), message ?? "missing"),
+            el("p", "verdict", el("span", "tag", "Sharable: "), sharable ?? "missing"),
+          ];
+        }
+
+        function renderWin(item) {
+          const paths = builds.get(item.alias) || [];
           return el(
             "section",
             "card",
             el(
               "div",
               "card-head",
-              el("h3", "", label),
+              el("h3", "", item.name),
               paths.length
                 ? el("span", "tag", plural(paths.length, "path"))
                 : el("span", "tag bad", "Unreachable"),
             ),
-            paths.map((b) => renderPath(b, label)),
+            paths.map(renderPath),
+            el("details", "", el("summary", "", "Verdict"), renderVerdict(item.verdict)),
           );
         }
 
         function renderItem(item) {
-          const isBase = Object.hasOwn(baseItems, item.alias);
-          const madeFrom = recipes.filter((r) => r.result.alias === item.alias);
-          const usedIn = recipes.filter((r) => r.inputs.includes(item.alias));
           let tag;
           if (!isReachable(item.alias)) tag = el("span", "tag bad", "Unreachable");
-          else if (item.solved) tag = el("span", "tag win", "Wins");
+          else if (item.verdict?.solved) tag = el("span", "tag win", "Wins");
           else if (!leadsToWin.has(item.alias)) tag = el("span", "tag bad", "Dead end");
           else tag = el("span", "tag", "Leads to a win");
 
           const facts = el("ul", "facts");
-          for (const r of madeFrom) {
+          for (const r of recipes.filter((r) => r.result === item.alias)) {
             facts.append(el("li", "", "Made from: ", r.inputs.map(nameOf).join(" + ")));
           }
-          for (const r of usedIn) {
+          for (const r of recipes.filter((r) => r.inputs.includes(item.alias))) {
             const other = r.inputs[0] === item.alias ? r.inputs[1] : r.inputs[0];
-            facts.append(el("li", "", `+ ${nameOf(other)} → ${r.result.name}`));
+            facts.append(el("li", "", `+ ${nameOf(other)} → ${nameOf(r.result)}`));
           }
           return el(
             "section",
             "card",
             el("div", "card-head", el("h3", "", item.name), tag),
             el("p", "muted", item.traits),
-            el("p", "muted", `${item.alias}, ${isBase ? "base item" : `tier ${item.tier}`}, chaos ${item.chaos}/10`),
+            el("p", "muted", item.alias),
             facts,
-            el("details", "", el("summary", "", "Text when used"), el("p", "", item.verdict)),
+            el("details", "", el("summary", "", "Verdict"), renderVerdict(item.verdict || {})),
           );
         }
+
+        function renderOverview(title, rows, unit) {
+          return el(
+            "section",
+            "card",
+            el("div", "card-head", el("h3", "", title), el("span", "tag", plural(rows.length, unit))),
+            el("ul", "overview formula", rows.map((row) => el("li", "", row))),
+          );
+        }
+        // Inputs built from more items go first, matching the win paths.
+        const recipeRow = ({ inputs, result }) => {
+          const ordered = [...inputs].sort((a, b) => bySize(b, a));
+          return [chipFor(result), " = ", ...ordered.flatMap((a, i) => (i ? [" + ", chipFor(a)] : [chipFor(a)]))];
+        };
+        // Secondary = made from two starting items; further = needs a combined item.
+        const isSecondary = (r) => r.inputs.every(isInitial);
+        const orderedRecipes = [...recipes].sort((a, b) => bySize(a.result, b.result));
 
         document.title = `${scenario.title} (inspector)`;
         const description = el("p", "intro");
@@ -386,9 +404,9 @@
             "p",
             "muted stats",
             [
-              plural(initial.length, "starting item"),
+              plural(initialItems.length, "starting item"),
               plural(recipes.length, "recipe"),
-              plural(endings.length, "ending"),
+              plural(winningItems.length, "winning item"),
               plural(wins.length, "winning path"),
             ].join(", "),
           ),
@@ -401,52 +419,35 @@
           );
         }
 
-        // Secondary = made from two base items; further = needs a combined item.
-        const isSecondary = (r) => r.inputs.every((alias) => Object.hasOwn(baseItems, alias));
-        const byTier = [...recipes].sort((a, b) => a.result.tier - b.result.tier);
-        const chipFor = (alias) => chip(itemsByAlias.get(alias) ?? { alias, name: alias });
-        function renderOverview(title, rows) {
-          return el(
-            "section",
-            "card",
-            el("div", "card-head", el("h3", "", title), el("span", "tag", plural(rows.length, "item"))),
-            el("ul", "overview formula", rows.map((row) => el("li", "", row))),
-          );
-        }
-        // Inputs built from more items go first, matching the win paths.
-        const recipeRow = ({ inputs, result }) => {
-          const tierOf = (alias) => itemsByAlias.get(alias)?.tier ?? 0;
-          const [a, b] = [...inputs].sort((x, y) => tierOf(y) - tierOf(x));
-          return [chip(result), " = ", chipFor(a), " + ", chipFor(b)];
-        };
-
         app.append(
           el("h2", "", "All items at a glance"),
           el(
             "p",
             "muted formula legend",
-            el("span", "item base", "Base item"), " ",
+            el("span", "item base", "Starting item"), " ",
             el("span", "item", "Combined item"), " ",
             el("span", "item win", "Winning item"),
           ),
-          renderOverview("Starting items", initial.map((alias) => [chipFor(alias)])),
-          renderOverview("Secondary items", byTier.filter(isSecondary).map(recipeRow)),
-          renderOverview("Further items", byTier.filter((r) => !isSecondary(r)).map(recipeRow)),
-          el("h2", "", "Win conditions"),
-          ...endings.map((e) => renderEnding(e.label, wins.filter((b) => b.item.endingId === e.id))),
-        );
-        const unlisted = wins.filter((b) => !endingIds.has(b.item.endingId));
-        if (unlisted.length) app.append(renderEnding("Unlisted", unlisted));
-
-        app.append(
-          el("h2", "", "Base item details"),
-          ...Object.values(baseItems).map(renderItem),
+          renderOverview("Starting items", initialItems.map((alias) => [chipFor(alias)]), "item"),
+          renderOverview("Secondary items", orderedRecipes.filter(isSecondary).map(recipeRow), "recipe"),
+          renderOverview("Further items", orderedRecipes.filter((r) => !isSecondary(r)).map(recipeRow), "recipe"),
+          el("h2", "", "Ways to win"),
+          ...winningItems.map(renderWin),
+          el("h2", "", "Starting item details"),
+          ...items.filter((item) => isInitial(item.alias)).map(renderItem),
           el("h2", "", "Combined item details"),
-          ...[...new Map(recipes.map((r) => [r.result.alias, r.result])).values()]
-            .sort((a, b) => a.tier - b.tier)
+          ...items
+            .filter((item) => !isInitial(item.alias))
+            .sort((a, b) => bySize(a.alias, b.alias))
             .map(renderItem),
-          el("h2", "", "Fallback for any other combination"),
-          el("section", "card", el("h3", "", junk.name), el("p", "muted", junk.traits), el("p", "", junk.verdict)),
+          el("h2", "", "Result of any other combination"),
+          el(
+            "section",
+            "card",
+            el("h3", "", uselessJunk.name),
+            el("p", "muted", uselessJunk.traits),
+            renderVerdict(uselessJunk.verdict || {}),
+          ),
         );
       })();
     </script>

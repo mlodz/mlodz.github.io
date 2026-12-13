@@ -714,6 +714,8 @@
         transform: translate(-50%, 130%);
         width: calc(100% - 24px);
         max-width: 680px;
+        max-height: calc(100% - 24px);
+        overflow-y: auto;
         border-radius: var(--radius-lg);
         padding: 16px 18px;
         background: var(--paper);
@@ -762,20 +764,31 @@
         color: var(--fail);
       }
 
-      .chaos-meter {
-        font-size: 0.75rem;
-        font-weight: 700;
-        padding: 3px 9px;
-        border-radius: 999px;
-        background: var(--sand);
-        border: 1.5px solid var(--ink);
-        color: var(--ink);
-      }
-
       .verdict-story {
         font-size: 0.92rem;
         line-height: 1.48;
         color: var(--text-main);
+      }
+
+      .verdict-share {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 12px;
+        padding-top: 10px;
+        border-top: 1.5px solid var(--ink);
+      }
+
+      .verdict-share p {
+        flex: 1 1 220px;
+        margin: 0;
+        font-size: 0.95rem;
+        font-weight: 700;
+        line-height: 1.4;
+      }
+
+      .verdict-share button {
+        min-height: 44px;
       }
 
       /* Modals (Progress Info Modal & Item Detail Modal) */
@@ -829,7 +842,6 @@
 
       .modal-stats-grid {
         display: grid;
-        grid-template-columns: 1fr 1fr;
         gap: 10px;
       }
 
@@ -857,37 +869,6 @@
         color: var(--ocean);
       }
 
-      .modal-section-title {
-        font-size: 0.78rem;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-        color: var(--text-muted);
-        font-weight: 800;
-        margin-bottom: 8px;
-      }
-
-      .endings-list {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-      }
-
-      .ending-chip {
-        font-size: 0.78rem;
-        padding: 6px 11px;
-        border-radius: 999px;
-        background: var(--card);
-        border: 1.5px solid var(--ink);
-        color: var(--text-muted);
-      }
-
-      .ending-chip.unlocked {
-        background: #d7ead1;
-        border-color: var(--palm);
-        color: var(--ink);
-        font-weight: 700;
-      }
-
       /* Item Detail Modal Specifics */
       .item-detail-hero {
         display: flex;
@@ -908,20 +889,6 @@
         display: flex;
         flex-direction: column;
         gap: 5px;
-      }
-
-      .item-tier-pill {
-        display: inline-block;
-        align-self: flex-start;
-        font-size: 0.7rem;
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        padding: 3px 8px;
-        border-radius: 999px;
-        background: var(--sand);
-        border: 1.5px solid var(--ink);
-        color: var(--ink);
       }
 
       .item-detail-traits {
@@ -1047,12 +1014,15 @@
     <div class="verdict-sheet" id="verdictSheet">
       <div class="verdict-header">
         <span class="verdict-status" id="verdictStatus"></span>
-        <div style="display: flex; align-items: center; gap: 8px">
-          <span class="chaos-meter" id="chaosMeter"></span>
-          <button type="button" onclick="closeVerdict()">✕</button>
-        </div>
+        <button type="button" onclick="closeVerdict()">✕</button>
       </div>
       <div class="verdict-story" id="verdictStory"></div>
+      <div class="verdict-share">
+        <p id="verdictSharable"></p>
+        <button type="button" id="copySharableBtn" onclick="copySharable()">
+          Copy to clipboard
+        </button>
+      </div>
     </div>
 
     <!-- Game Progress Info Modal -->
@@ -1074,24 +1044,12 @@
 
         <div class="modal-stats-grid">
           <div class="modal-stat-box">
-            <span class="modal-stat-label">Escapes</span>
-            <span class="modal-stat-value"
-              ><span id="modalWinsCount">0</span> /
-              <span id="modalWinsTotal">0</span></span
-            >
-          </div>
-          <div class="modal-stat-box">
             <span class="modal-stat-label">Discovered</span>
             <span class="modal-stat-value"
               ><span id="modalDiscoveredCount">0</span> /
               <span id="modalDiscoveredTotal">0</span></span
             >
           </div>
-        </div>
-
-        <div>
-          <div class="modal-section-title">Escape endings unlocked</div>
-          <div class="endings-list" id="endingsList"></div>
         </div>
       </div>
     </div>
@@ -1117,9 +1075,6 @@
         <div class="item-detail-hero">
           <div class="item-detail-emoji" id="itemDetailEmoji">🥥</div>
           <div class="item-detail-meta">
-            <span class="item-tier-pill" id="itemDetailTier"
-              >Tier 1 • Base Item</span
-            >
             <div class="item-detail-traits" id="itemDetailTraits">
               Hard shell • Fibrous husk
             </div>
@@ -1174,8 +1129,20 @@
       let historyStack = [];
       let topZIndex = 10;
 
-      let discoveredKeys = new Set(INITIAL_ITEMS);
-      let unlockedEndings = new Set();
+      // Lookups built from the scenario data. Recipe keys are re-sorted here, so
+      // a pair works whichever way round it was written.
+      const recipeKey = (aliasA, aliasB) => [aliasA, aliasB].sort().join("|");
+      const itemsByAlias = new Map(
+        SCENARIO.items.map((item) => [item.alias, item]),
+      );
+      const recipes = new Map(
+        Object.entries(SCENARIO.recipes).map(([pair, result]) => [
+          recipeKey(...pair.split("|")),
+          result,
+        ]),
+      );
+
+      let discoveredAliases = new Set(SCENARIO.initialItems);
       let dragState = null;
 
       const MAX_DECONSTRUCTS = 3;
@@ -1198,7 +1165,6 @@
         document.getElementById("scenarioText").innerHTML =
           SCENARIO.description;
         resetIsland(true);
-        renderEndings();
         updateModalStats();
       }
 
@@ -1256,15 +1222,15 @@
 
       function resetIsland(silent = false) {
         clearPendingMerges();
-        const positions = getInitialPositions(INITIAL_ITEMS.length);
-        items = INITIAL_ITEMS.map((alias, idx) => ({
+        const positions = getInitialPositions(SCENARIO.initialItems.length);
+        items = SCENARIO.initialItems.map((alias, idx) => ({
           id: makeId(),
           x: positions[idx].x,
           y: positions[idx].y,
           zIndex: idx + 1,
           parents: null,
           parentSnapshots: null,
-          ...BASE_ITEMS[alias],
+          ...itemsByAlias.get(alias),
         }));
         topZIndex = items.length + 2;
         selectedId = null;
@@ -1281,7 +1247,6 @@
 
       function openInfoModal() {
         updateModalStats();
-        renderEndings();
         document.getElementById("infoModal").classList.add("open");
       }
 
@@ -1293,10 +1258,6 @@
         if (!item) return;
         document.getElementById("itemDetailTitle").textContent = item.name;
         document.getElementById("itemDetailEmoji").style.display = "none";
-        document.getElementById("itemDetailTier").textContent =
-          item.tier === 1
-            ? "Tier 1 • Base Item"
-            : `Tier ${item.tier} • Combined Item`;
         document.getElementById("itemDetailTraits").textContent = item.traits;
 
         const recipeBox = document.getElementById("itemDetailRecipe");
@@ -1321,14 +1282,10 @@
       }
 
       function updateModalStats() {
-        document.getElementById("modalWinsCount").textContent =
-          unlockedEndings.size;
-        document.getElementById("modalWinsTotal").textContent =
-          ALL_ENDINGS.length;
         document.getElementById("modalDiscoveredCount").textContent =
-          discoveredKeys.size;
+          discoveredAliases.size;
         document.getElementById("modalDiscoveredTotal").textContent =
-          Object.keys(BASE_ITEMS).length + Object.keys(RECIPES).length;
+          SCENARIO.items.length;
       }
 
       function clampPosition(x, y, pillWidth = 175, pillHeight = 52) {
@@ -1365,13 +1322,12 @@
         const itemA = items[sourceIdx];
         const itemB = items[targetIdx];
 
-        // Recipe key = the two input aliases, sorted alphabetically and
-        // joined with "|". Path matters: order of operations changes the key.
-        const recipeKey = [itemA.alias, itemB.alias].sort().join("|");
-        const recipe = RECIPES[recipeKey];
-        const isRealRecipe = Boolean(recipe);
-        // Fall back to Useless Junk when the pairing has no real recipe.
-        const resultData = recipe || USELESS_JUNK;
+        // Path matters: the order things are built in changes later pairs.
+        // Pairs with no recipe become Useless Junk.
+        const recipeResult = itemsByAlias.get(
+          recipes.get(recipeKey(itemA.alias, itemB.alias)),
+        );
+        const resultData = recipeResult || SCENARIO.uselessJunk;
 
         saveHistory();
 
@@ -1384,8 +1340,8 @@
           y: clamped.y,
           zIndex: topZIndex,
           parents: [
-            { name: itemA.name, tier: itemA.tier, alias: itemA.alias },
-            { name: itemB.name, tier: itemB.tier, alias: itemB.alias },
+            { name: itemA.name, alias: itemA.alias },
+            { name: itemB.name, alias: itemB.alias },
           ],
           parentSnapshots: [
             JSON.parse(JSON.stringify(itemA)),
@@ -1410,8 +1366,8 @@
           stopRisingTone(rising);
           items.push(newItem);
           // Only count genuine recipes toward discovery (not junk fallbacks).
-          if (isRealRecipe) {
-            discoveredKeys.add(recipeKey);
+          if (recipeResult) {
+            discoveredAliases.add(recipeResult.alias);
           }
           selectedId = newItem.id;
           lastMergedId = newItem.id;
@@ -1524,7 +1480,7 @@
       }
 
       function isDeconstructable(item) {
-        return Boolean(item && item.tier > 1 && item.parentSnapshots);
+        return Boolean(item && item.parentSnapshots);
       }
 
       function deconstructItem(id) {
@@ -1583,22 +1539,37 @@
 
         const sheet = document.getElementById("verdictSheet");
         const verdictStatus = document.getElementById("verdictStatus");
-        const chaosMeter = document.getElementById("chaosMeter");
         const verdictStory = document.getElementById("verdictStory");
 
         sheet.className =
-          "verdict-sheet open " + (item.solved ? "win" : "fail");
-        verdictStatus.textContent = item.solved
+          "verdict-sheet open " + (item.verdict.solved ? "win" : "fail");
+        verdictStatus.textContent = item.verdict.solved
           ? `✅ Escape Successful! (${item.name})`
           : `❌ Failed (${item.name})`;
-        chaosMeter.textContent = `Chaos: ${item.chaos}/10`;
-        verdictStory.textContent = item.verdict;
+        verdictStory.textContent = item.verdict.message;
+        document.getElementById("verdictSharable").textContent =
+          item.verdict.sharable;
+        document.getElementById("copySharableBtn").textContent =
+          "Copy to clipboard";
+      }
 
-        if (item.solved && item.endingId) {
-          unlockedEndings.add(item.endingId);
-          renderEndings();
-          updateModalStats();
+      async function copySharable() {
+        const text = document.getElementById("verdictSharable").textContent;
+        let copied = true;
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          // The clipboard API is missing on insecure pages; use the old way.
+          const field = document.createElement("textarea");
+          field.value = text;
+          document.body.appendChild(field);
+          field.select();
+          copied = document.execCommand("copy");
+          field.remove();
         }
+        document.getElementById("copySharableBtn").textContent = copied
+          ? "Copied!"
+          : "Couldn't copy";
       }
 
       function closeVerdict() {
@@ -1855,8 +1826,7 @@
 
         items.forEach((item) => {
           const pill = document.createElement("div");
-          const isCombined =
-            item.tier > 1 && item.parents && item.parents.length === 2;
+          const isCombined = Boolean(item.parents);
           const isSelected = selectedId === item.id;
           const isJustMerged = lastMergedId === item.id;
 
@@ -1907,18 +1877,6 @@
 
         updateModalStats();
         requestAnimationFrame(clampAllItemsIntoCanvas);
-      }
-
-      function renderEndings() {
-        const list = document.getElementById("endingsList");
-        list.innerHTML = "";
-        ALL_ENDINGS.forEach((ending) => {
-          const chip = document.createElement("div");
-          const isUnlocked = unlockedEndings.has(ending.id);
-          chip.className = "ending-chip" + (isUnlocked ? " unlocked" : "");
-          chip.textContent = isUnlocked ? ending.label : "🔒 ??? Escape";
-          list.appendChild(chip);
-        });
       }
 
       window.addEventListener("resize", clampAllItemsIntoCanvas);
