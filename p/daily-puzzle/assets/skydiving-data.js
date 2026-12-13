@@ -369,7 +369,7 @@ const SCENARIO = {
     verdict: {
       solved: false,
       message:
-        "You try to mash those items together in the rushing wind, ending up with a tangled bundle that does nothing to help your landing.",
+        "You hold your tangled mess up to the wind and hope it steers you somewhere soft. It flaps in your face the whole way down, and you miss the open field completely.",
       sharable: "The sky is no place for arts and crafts.",
     },
   },

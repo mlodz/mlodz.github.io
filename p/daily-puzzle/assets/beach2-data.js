@@ -405,7 +405,7 @@ const SCENARIO = {
     verdict: {
       solved: false,
       message:
-        "You jam the two things together and... nothing useful happens. You're now holding a sad, pointless lump of junk. Try a different combination — or deconstruct it to get your items back.",
+        "You wave your lump of junk at the fishing boat with total confidence. A sailor looks through a telescope, shakes their head, and goes back to lunch. Even the shark looks away.",
       sharable: "The shark is starting to feel sorry for you.",
     },
   },

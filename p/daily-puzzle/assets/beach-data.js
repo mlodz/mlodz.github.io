@@ -215,7 +215,7 @@ const SCENARIO = {
     verdict: {
       solved: false,
       message:
-        "You jam the two things together and... nothing useful happens. You're now holding a sad, pointless lump of junk. Try a different combination — or deconstruct it to get your items back.",
+        "You hold your lump of junk up to the sky and wait to be rescued. The cargo ship sails on. The shark swims closer to get a better look at it, then leaves, disappointed.",
       sharable: "You had one island and zero good ideas.",
     },
   },

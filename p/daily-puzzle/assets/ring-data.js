@@ -623,7 +623,7 @@ const SCENARIO = {
     verdict: {
       solved: false,
       message:
-        "You jam the two items together and get... useless junk. Try another combination or deconstruct it.",
+        "You lower your lump of junk toward the ring and hope for the best. It gets stuck in the bars. The bride's mother asks what it is, and you honestly can't tell her.",
       sharable: "Somewhere, a wedding planner just started crying.",
     },
   },

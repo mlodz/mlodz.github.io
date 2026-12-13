@@ -218,7 +218,13 @@ Every item has a `verdict`, because the player can try to escape with any item. 
 two pieces of text with very different jobs.
 
 ### `message`: for the player, spoilers allowed
-- Shown to the player after they win or lose.
+- Shown only when the player tries to win with the item. It is the ending of their
+  story, so describe what happens when they use the item in the scene.
+- **No game instructions.** Never tell the player how to play or what to do next, such
+  as "try a different combination" or "take it apart to get your items back".
+- This includes `uselessJunk`. Its message is not shown when the junk is made, so write
+  what happens when the player tries to win with it, not how it was put together. It can
+  come from many different pairs, so don't name the items in it.
 - It explains what happened and why it worked or didn't, so it can name the items and
   give everything away.
 
@@ -299,6 +305,8 @@ Content:
 - [ ] Combined item names are as simple as they can be.
 - [ ] 🔍 Every pair of starting items has a recipe.
 - [ ] The winning items cover several victory types that fit the scenario.
+- [ ] Every `message` describes using the item, with no game instructions, including
+      the one in `uselessJunk`.
 - [ ] Every `sharable` is one quick sentence with **no spoilers**.
 - [ ] 🔍 No `sharable` is repeated.
 
@@ -405,7 +413,7 @@ const SCENARIO = {
     traits: "A pointless mash-up • Does nothing",
     verdict: {
       solved: false,
-      message: "You mash them together and get... junk. Try another combo, or take it apart.",
+      message: "You wave your lump of junk at the ranger. They wave back politely and keep walking.",
       sharable: "The woods have never seen anything so pointless.",
     },
   },
