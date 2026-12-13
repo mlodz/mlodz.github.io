@@ -112,6 +112,11 @@ recipes: {
   recipe for each pair.
 - **The path matters.** `(A + B) + C` and `(A + C) + B` are different recipes. They can
   make different items, or the same item if you write both.
+- **Sometimes several orders should make the same item.** If a player would end up with
+  the same thing whichever way they built it, write a recipe for each order. Flashlight,
+  gum and stick make a lighted gum grabber in any order. This is a case-by-case choice,
+  not a rule: if one order gives a different result, make it a different item, and if
+  it makes no sense, leave it as Useless Junk. Don't add orders just to reduce junk.
 - Combining uses up both items, so a path can't need the same starting item twice.
 
 Don't record what an item is made from anywhere else. The game and the inspector work

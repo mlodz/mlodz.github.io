@@ -11,6 +11,7 @@ const SCENARIO = {
 
   // Two item aliases, sorted and joined with "|" -> alias of the item they make.
   recipes: {
+    // Two starting items
     "cider|flashlight": "glowing-cider",
     "cider|magnet": "magnet-bottle",
     "flashlight|silk": "soft-lantern",
@@ -26,12 +27,67 @@ const SCENARIO = {
     "gum|silk": "sticky-yo-yo-snare",
     "flashlight|magnet": "magnetic-steel-ring-pair",
     "cider|silk": "cider-lubricated-sleeve",
+    // Three starting items. Some can be combined in any order, and some can't.
     "gum|illuminated-periscope-probe": "illuminated-precision-gum-probe",
     "illuminated-periscope-probe|magnet": "telescoping-steel-tab-spatula",
     "gum|miniature-surrender-flag": "extended-sticky-lasso",
     "cider|sticky-yo-yo-snare": "pressurized-foam-geyser-net",
     "cider|miniature-surrender-flag": "long-reach-cider-mop",
     "illuminated-periscope-probe|silk": "illuminated-silk-grappler",
+    "flashlight|sticky-telescoping-grabber": "illuminated-precision-gum-probe",
+    "glowing-gum-blob|stick": "illuminated-precision-gum-probe",
+    "flashlight|telescoping-taco-wand": "telescoping-steel-tab-spatula",
+    "magnetic-steel-ring-pair|stick": "telescoping-steel-tab-spatula",
+    "flashlight|miniature-surrender-flag": "illuminated-silk-grappler",
+    "stick|sticky-yo-yo-snare": "extended-sticky-lasso",
+    "cider-lubricated-sleeve|stick": "long-reach-cider-mop",
+    "mint-cider-foam-bomb|silk": "pressurized-foam-geyser-net",
+    "cider|telescoping-taco-wand": "grate-lifter",
+    "magnet-bottle|stick": "grate-lifter",
+    "cider-battering-ram|magnet": "grate-lifter",
+    "stick|sticky-taco-magnet": "sticky-magnet-wand",
+    "gum|telescoping-taco-wand": "sticky-magnet-wand",
+    "magnet|sticky-telescoping-grabber": "sticky-magnet-wand",
+    "glowing-cider|silk": "candlelit-toast",
+    "cider|soft-lantern": "candlelit-toast",
+    "flashlight|mint-cider-foam-bomb": "glowing-foam-party",
+    "glowing-cider|gum": "glowing-foam-party",
+    "cider|glowing-gum-blob": "glowing-foam-party",
+    "cider-lubricated-sleeve|gum": "sticky-glove",
+    "magnet|miniature-surrender-flag": "fishing-rod",
+    "magnet-on-a-cloth|stick": "fishing-rod",
+    "silk|telescoping-taco-wand": "magic-wand",
+    "soft-lantern|stick": "wedding-lantern",
+    "silk|sticky-telescoping-grabber": "giant-lollipop",
+    "magnet|soft-lantern": "ghost-lamp",
+    "magnetic-steel-ring-pair|silk": "ghost-lamp",
+    "magnet-bottle|silk": "wedding-gift",
+    "cider|magnet-on-a-cloth": "wedding-gift",
+    "magnet|mint-cider-foam-bomb": "bottle-rocket",
+    "cider|sticky-taco-magnet": "bottle-rocket",
+    "gum|magnet-bottle": "bottle-rocket",
+    "mint-cider-foam-bomb|stick": "foam-blaster",
+    "cider-battering-ram|gum": "foam-blaster",
+    "glowing-cider|stick": "fancy-torch",
+    "cider-battering-ram|flashlight": "fancy-torch",
+    "flashlight|magnet-bottle": "bottle-lamp",
+    "cider|magnetic-steel-ring-pair": "bottle-lamp",
+    "glowing-cider|magnet": "bottle-lamp",
+    "flashlight|sticky-taco-magnet": "stick-on-spotlight",
+    "gum|magnetic-steel-ring-pair": "stick-on-spotlight",
+    "flashlight|sticky-yo-yo-snare": "glowing-yo-yo",
+    "glowing-gum-blob|silk": "glowing-yo-yo",
+    "magnet|sticky-yo-yo-snare": "sticky-pendulum",
+    "gum|magnet-on-a-cloth": "sticky-pendulum",
+    "silk|sticky-taco-magnet": "sticky-pendulum",
+    // Four starting items
+    "fishing-rod|gum": "sticky-fishing-rod",
+    "stick|sticky-pendulum": "sticky-fishing-rod",
+    "silk|sticky-magnet-wand": "sticky-fishing-rod",
+    "gum|illuminated-silk-grappler": "deluxe-ring-rescuer",
+    "glowing-yo-yo|stick": "deluxe-ring-rescuer",
+    "illuminated-precision-gum-probe|silk": "deluxe-ring-rescuer",
+    "extended-sticky-lasso|flashlight": "deluxe-ring-rescuer",
   },
 
   items: [
@@ -39,7 +95,7 @@ const SCENARIO = {
     {
       alias: "cider",
       name: "Sparkling Cider",
-      traits: "Pressurized fizz • Sticky sweet",
+      traits: "Very fizzy • Sticky sweet",
       verdict: {
         solved: false,
         message:
@@ -51,7 +107,7 @@ const SCENARIO = {
     {
       alias: "flashlight",
       name: "Flashlight",
-      traits: "Bright LED beam • Steel split-ring",
+      traits: "Bright beam • Steel key ring",
       verdict: {
         solved: false,
         message:
@@ -151,13 +207,13 @@ const SCENARIO = {
     },
     {
       alias: "sticky-telescoping-grabber",
-      name: "Sticky Telescoping Grabber",
-      traits: "3ft reach • Chewed gum tip",
+      name: "Gum on a Stick",
+      traits: "3ft reach • Painfully obvious",
       verdict: {
         solved: true,
         message:
-          "FUNNY ESCAPE! You mash chewed mint gum onto the selfie stick clamp, squint into the dark drain, and stab blindly at the leaves. Against all odds, the gum catches the ring and you haul it up!",
-        sharable: "Nobody needs to know how you got that ring back.",
+          "OBVIOUS ESCAPE! You put gum on a stick and poke the ring with it. It sticks. That's it, that's the whole plan. The ring comes up covered in gum and wet leaves, and nobody claps.",
+        sharable: "Yes, you won. No, nobody is impressed.",
       },
     },
     {
@@ -174,7 +230,7 @@ const SCENARIO = {
     {
       alias: "telescoping-taco-wand",
       name: "Long Magnet Wand",
-      traits: "3ft reach • Non-platinum magnet",
+      traits: "3ft reach • Magnet tip",
       verdict: {
         solved: false,
         message:
@@ -207,7 +263,7 @@ const SCENARIO = {
     {
       alias: "sticky-taco-magnet",
       name: "Sticky Magnet",
-      traits: "Chewed gum • Ceramic magnet",
+      traits: "Chewed gum • Small magnet",
       verdict: {
         solved: false,
         message:
@@ -218,7 +274,7 @@ const SCENARIO = {
     {
       alias: "glowing-gum-blob",
       name: "Glowing Gum Blob",
-      traits: "Lit adhesive • No reach",
+      traits: "Glowing and sticky • No reach",
       verdict: {
         solved: false,
         message:
@@ -229,7 +285,7 @@ const SCENARIO = {
     {
       alias: "mint-cider-foam-bomb",
       name: "Mint-Cider Foam Bomb",
-      traits: "Pressurized fizz • Sticky spray",
+      traits: "Ready to burst • Sticky spray",
       verdict: {
         solved: false,
         message:
@@ -240,33 +296,33 @@ const SCENARIO = {
     {
       alias: "sticky-yo-yo-snare",
       name: "Sticky Yo-Yo Snare",
-      traits: "Silk tether • Gum weight",
+      traits: "Good swing • Too short",
       verdict: {
-        solved: true,
+        solved: false,
         message:
-          "LUCKY ESCAPE! You knead the gum into a heavy ball tied to your silk handkerchief and swing it like a pendulum. On the third swing, the gum sticks squarely to the ring and lifts it free!",
-        sharable: "You saved the wedding by pure dumb luck.",
+          "You knead the gum into a ball, tie it into your silk handkerchief, and swing it through the bars. It sticks to everything it touches, but it stops two feet above the ring.",
+        sharable: "So close, and yet the groom is still crying.",
       },
     },
     {
       alias: "magnetic-steel-ring-pair",
-      name: "Magnetic Steel-Ring Pair",
-      traits: "Steel split-ring • Bright LED",
+      name: "Magnet Flashlight",
+      traits: "Steel key ring • Bright beam",
       verdict: {
         solved: false,
         message:
-          "The fridge magnet snaps onto the flashlight's steel keychain ring. You confirmed steel is magnetic, though you still need a way to reach the ring.",
+          "The fridge magnet snaps onto the flashlight's steel key ring. You have proved that steel is magnetic. The platinum ring is still three feet down.",
         sharable: "You learned something today, but the ring is still gone.",
       },
     },
     {
       alias: "cider-lubricated-sleeve",
-      name: "Cider-Lubricated Sleeve",
+      name: "Slippery Sleeve",
       traits: "Slippery sugar glaze • Silk wrap",
       verdict: {
         solved: true,
         message:
-          "SHAMEFUL ESCAPE! You slick your forearm with cider, wrap your wrist in silk to avoid scrapes, and reach shoulder-deep through the grate. You pull out a sludge-coated ring just as the wedding starts!",
+          "SHAMEFUL ESCAPE! You spot a wide gap in the curb beside the grate. You wrap your arm in silk, slick it with cider, and squeeze in up to your shoulder with your cheek on the road. You pull out a sludge-coated ring just as the wedding starts!",
         sharable:
           "The wedding is saved, but you may never be proud of yourself again.",
       },
@@ -285,18 +341,18 @@ const SCENARIO = {
     {
       alias: "telescoping-steel-tab-spatula",
       name: "Long Magnet Scoop",
-      traits: "Lit 3ft rod • Magnetic steel loop",
+      traits: "3ft reach • Lit magnet tip",
       verdict: {
         solved: true,
         message:
-          "FUNNY ESCAPE! Using the flashlight beam, you spot a steel soda tab tucked beneath the non-magnetic ring. You snap the magnet onto the tab and lift the ring out on top of it!",
+          "FUNNY ESCAPE! In the flashlight beam, you spot a steel hairpin caught through the ring. The magnet ignores the platinum but grabs the hairpin, and the ring comes up dangling from it!",
         sharable: "You saved the day, and it looked absolutely ridiculous.",
       },
     },
     {
       alias: "extended-sticky-lasso",
       name: "Extended Sticky Lasso",
-      traits: "4ft reach • Gum adhesive tip",
+      traits: "4ft reach • Sticky tip",
       verdict: {
         solved: true,
         message:
@@ -328,13 +384,233 @@ const SCENARIO = {
     },
     {
       alias: "illuminated-silk-grappler",
-      name: "Illuminated Silk Grappler",
+      name: "Lighted Silk Loop",
       traits: "Lit 3ft rod • Cloth loop",
       verdict: {
         solved: false,
         message:
           "You can see the ring clearly through the silk loop on your lit selfie stick, but smooth silk slips right off without anything sticky to grip it.",
         sharable: "You could almost taste victory, and then it was gone.",
+      },
+    },
+    {
+      alias: "grate-lifter",
+      name: "Grate Lifter",
+      traits: "Grips iron • Strong lever",
+      verdict: {
+        solved: true,
+        message:
+          "CLEVER ESCAPE! The magnet grips the iron grate and lifts it just enough to wedge the stick under. You rest the stick on the bottle, lean on it, and the whole grate pops open. You climb down and pick up the ring like a normal person!",
+        sharable: "You are clearly the smartest person at this wedding.",
+      },
+    },
+    {
+      alias: "sticky-magnet-wand",
+      name: "Sticky Magnet Wand",
+      traits: "3ft reach • Magnet and gum tip",
+      verdict: {
+        solved: true,
+        message:
+          "CONFUSING ESCAPE! You lower the magnet and the ring comes right up! Platinum isn't magnetic, so the gum did all the work. You will be telling people about your amazing magnet for years.",
+        sharable: "You won, and you have no idea why.",
+      },
+    },
+    {
+      alias: "candlelit-toast",
+      name: "Candlelit Toast",
+      traits: "Romantic • Very classy",
+      verdict: {
+        solved: true,
+        message:
+          "CHARMING ESCAPE! You set the glowing cider on the silk and offer the bride's mother a toast beside the drain. She wipes away a tear, says you are like family, and lends you her own ring for the ceremony!",
+        sharable: "Turns out charm is a perfectly good backup plan.",
+      },
+    },
+    {
+      alias: "glowing-foam-party",
+      name: "Glowing Foam Party",
+      traits: "Lots of foam • Bright lights",
+      verdict: {
+        solved: true,
+        message:
+          "WEIRD ESCAPE! Glowing foam pours into the drain, fills it to the top, and floats the ring out onto the street. The guests think it is part of the show and start dancing.",
+        sharable: "Nobody at this wedding knows what they just saw, including you.",
+      },
+    },
+    {
+      alias: "sticky-glove",
+      name: "Sticky Glove",
+      traits: "Slippery arm • Sticky fingers",
+      verdict: {
+        solved: true,
+        message:
+          "GROSS ESCAPE! You squeeze your arm through the gap in the curb with gum on every finger. Up comes the ring, plus eleven leaves, a bus ticket, and something with legs.",
+        sharable: "The ring is back, but please don't shake hands with the best man.",
+      },
+    },
+    {
+      alias: "fishing-rod",
+      name: "Fishing Rod",
+      traits: "Long line • Magnet hook",
+      verdict: {
+        solved: false,
+        message:
+          "You dangle the magnet from the silk on the end of the stick and wait for a bite. You catch a rusty key and an old spoon. The platinum ring isn't biting.",
+        sharable: "You were very patient, and it got you nowhere.",
+      },
+    },
+    {
+      alias: "magic-wand",
+      name: "Magic Wand",
+      traits: "Silk scarf • Dramatic",
+      verdict: {
+        solved: false,
+        message:
+          "You wave the wand, whip away the silk, and shout \"Ta-da!\" The ring does not appear. The bride's mother claps once, very slowly.",
+        sharable: "The only thing that disappeared was your reputation.",
+      },
+    },
+    {
+      alias: "wedding-lantern",
+      name: "Wedding Lantern",
+      traits: "Tall • Soft glow",
+      verdict: {
+        solved: false,
+        message:
+          "You hold the soft lantern up high on the stick. Twelve guests think you are leading them to the ceremony and line up behind you. Now you have an audience.",
+        sharable: "It is going badly, and now there is an audience.",
+      },
+    },
+    {
+      alias: "giant-lollipop",
+      name: "Giant Lollipop",
+      traits: "Minty • Wrapped in silk",
+      verdict: {
+        solved: false,
+        message:
+          "You wrap silk around the gum on the stick, which covers up the only sticky part. It looks delicious, and it slides right off the ring.",
+        sharable: "You had a good thing going, and then you kept going.",
+      },
+    },
+    {
+      alias: "ghost-lamp",
+      name: "Ghost Lamp",
+      traits: "Spooky • Clings to metal",
+      verdict: {
+        solved: false,
+        message:
+          "The magnet sticks the glowing silk to the grate, where it flutters like a tiny ghost. The flower girl screams. The ring stays put.",
+        sharable: "You saved no one and scared a child.",
+      },
+    },
+    {
+      alias: "wedding-gift",
+      name: "Wedding Gift",
+      traits: "Nicely wrapped • Magnet bow",
+      verdict: {
+        solved: false,
+        message:
+          "You wrap the bottle in silk and use the magnet as a bow. The bride's mother loves it. Then she asks to see the ring.",
+        sharable: "The bride's mother liked you for almost nine seconds.",
+      },
+    },
+    {
+      alias: "bottle-rocket",
+      name: "Bottle Rocket",
+      traits: "Plugged tight • About to blow",
+      verdict: {
+        solved: false,
+        message:
+          "The gum makes the cider foam up behind the magnet until the whole bottle takes off. It sails over the wedding tent. It was beautiful, and it was no help at all.",
+        sharable: "You will not be invited to the next wedding.",
+      },
+    },
+    {
+      alias: "foam-blaster",
+      name: "Foam Blaster",
+      traits: "3ft reach • Messy",
+      verdict: {
+        solved: false,
+        message:
+          "You lower the foaming bottle into the drain on the stick. It sprays in every direction except the useful one, and now you can't see the ring at all.",
+        sharable: "You aimed for hero and hit disaster.",
+      },
+    },
+    {
+      alias: "fancy-torch",
+      name: "Fancy Torch",
+      traits: "Tall • Golden glow",
+      verdict: {
+        solved: false,
+        message:
+          "You raise the glowing bottle high on the stick. You look just like a famous statue, and a tourist takes your picture. The ring is still in the drain.",
+        sharable: "At least you looked good while failing.",
+      },
+    },
+    {
+      alias: "bottle-lamp",
+      name: "Bottle Lamp",
+      traits: "Golden glow • Magnet cap",
+      verdict: {
+        solved: false,
+        message:
+          "The magnet holds the flashlight tight against the bottle, and you have made a very nice lamp. A moth moves in. The ring stays where it is.",
+        sharable: "You have a future in something, but it isn't weddings.",
+      },
+    },
+    {
+      alias: "stick-on-spotlight",
+      name: "Stick-On Spotlight",
+      traits: "Clings to metal • Hands-free",
+      verdict: {
+        solved: false,
+        message:
+          "You stick the flashlight to the underside of the grate. The whole drain lights up and both your hands are free. Sadly, your hands are empty.",
+        sharable: "You were so well prepared to do absolutely nothing.",
+      },
+    },
+    {
+      alias: "glowing-yo-yo",
+      name: "Glowing Yo-Yo",
+      traits: "Sticky • Lit • Too short",
+      verdict: {
+        solved: false,
+        message:
+          "You lower a glowing ball of gum on your silk handkerchief. Now you can see exactly how far it is from reaching the ring. It is two feet.",
+        sharable: "You measured your failure, and it was not small.",
+      },
+    },
+    {
+      alias: "sticky-pendulum",
+      name: "Sticky Pendulum",
+      traits: "Heavy swing • Too short",
+      verdict: {
+        solved: false,
+        message:
+          "The magnet gives your sticky silk a lovely heavy swing. It goes back and forth, back and forth, two feet above the ring. You are getting sleepy.",
+        sharable: "You almost had it, if almost means not really.",
+      },
+    },
+    {
+      alias: "sticky-fishing-rod",
+      name: "Sticky Fishing Rod",
+      traits: "Long line • Sticky hook",
+      verdict: {
+        solved: true,
+        message:
+          "PATIENT ESCAPE! You lower the line, let the heavy magnet settle on the ring, and wait for the gum to take hold. Then you reel in the catch of the day: one platinum ring!",
+        sharable: "Calm under pressure, and back before the music started.",
+      },
+    },
+    {
+      alias: "deluxe-ring-rescuer",
+      name: "Deluxe Ring Rescuer",
+      traits: "Lit • Sticky • Padded with silk",
+      verdict: {
+        solved: true,
+        message:
+          "BRILLIANT ESCAPE! The light finds the ring, the gum grabs it, and the silk polishes it on the way up. It comes out cleaner than it went in, and the bride's mother asks if you do this for a living!",
+        sharable: "They should name the first baby after you.",
       },
     },
   ],

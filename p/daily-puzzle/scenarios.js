@@ -5,4 +5,5 @@ const SCENARIOS = [
   { id: "beach2", title: "Stranded on a Desert Island" },
   { id: "ring", title: "The Best Man's Nightmare" },
   { id: "skydiving", title: "Blown Off Course While Skydiving" },
+  { id: "ski-lift", title: "Stuck on a ski lift" },
 ];
