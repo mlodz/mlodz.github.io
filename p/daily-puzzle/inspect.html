@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Puzzle inspector</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f6f7f8;
+        --card: #ffffff;
+        --text: #1a242d;
+        --muted: #566775;
+        --line: #d5dce1;
+        --base: #e4eff5;
+        --combo: #f5e8c8;
+        --win: #23673a;
+        --win-bg: #dcefe0;
+        --bad: #a52a2a;
+        --bad-bg: #fae3e1;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #12181d;
+          --card: #1b2329;
+          --text: #e7ecef;
+          --muted: #9fb0bc;
+          --line: #35424c;
+          --base: #22404f;
+          --combo: #4a3d1d;
+          --win: #8fd4a3;
+          --win-bg: #1f3d29;
+          --bad: #f2a29c;
+          --bad-bg: #4a2422;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font: 16px/1.5 system-ui, -apple-system, sans-serif;
+        -webkit-text-size-adjust: 100%;
+      }
+      main {
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 24px max(16px, env(safe-area-inset-right))
+          calc(40px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+      }
+      h1, h2, h3, p, ul, ol { margin: 0; }
+      h1 { font-size: 1.5rem; line-height: 1.25; text-wrap: balance; }
+      h2 { font-size: 1.2rem; margin: 36px 0 12px; }
+      h3 { font-size: 1.05rem; line-height: 1.35; }
+      .muted { color: var(--muted); font-size: 0.9rem; }
+      .intro { margin-top: 8px; }
+      .stats { margin-top: 12px; }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 16px;
+        margin-bottom: 12px;
+        overflow-wrap: anywhere;
+      }
+      .card-head {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 10px;
+        align-items: baseline;
+        justify-content: space-between;
+      }
+      .path { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 14px; }
+      .formula { line-height: 1.9; }
+      .item {
+        padding: 2px 7px;
+        border-radius: 5px;
+        background: var(--combo);
+        font-weight: 500;
+        -webkit-box-decoration-break: clone;
+        box-decoration-break: clone;
+      }
+      .item.base { background: var(--base); }
+      .item.win { background: var(--win-bg); color: var(--win); }
+      .overview { list-style: none; padding: 0; margin-top: 8px; }
+      .overview li + li { margin-top: 6px; }
+      .step { display: block; }
+      .step + .step { margin-top: 6px; }
+      .tag { font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+      .tag.win { color: var(--win); }
+      .tag.bad { color: var(--bad); }
+      details { margin-top: 4px; }
+      summary { min-height: 44px; padding: 10px 0; cursor: pointer; color: var(--muted); font-size: 0.9rem; }
+      .facts { margin-top: 8px; font-size: 0.93rem; list-style: none; padding: 0; }
+      .facts li + li { margin-top: 4px; }
+      .issues { background: var(--bad-bg); border-color: var(--bad); }
+      .issues ul { margin-top: 8px; padding-left: 20px; }
+      .legend { margin-bottom: 12px; }
+    </style>
+  </head>
+  <body>
+    <main id="app"></main>
+
+    <script>
+      // ?id=<id> inspects assets/<id>-data.js; with no id, data.js is read.
+      var inspectId = new URLSearchParams(location.search).get("id") || "";
+      var dataFile = /^[a-z0-9-]+$/.test(inspectId) ? "assets/" + inspectId + "-data.js" : "data.js";
+
+      // Surfaces syntax/runtime errors thrown while the data file loads.
+      var dataLoadError = "";
+      window.onerror = function (message, source, line) {
+        // Browsers hide the details of errors in file:// scripts.
+        dataLoadError = dataLoadError || (line
+          ? message + " (line " + line + ")"
+          : dataFile + " has a JavaScript error. Run: node --check " + dataFile);
+      };
+      document.write(
+        '<script src="' + dataFile + '" onerror="dataLoadError = dataFile + \' was not found.\'"><\/script>',
+      );
+    </script>
+    <script>
+      // Wrapped in a function so nothing here collides with the data file's globals.
+      (() => {
+        window.onerror = null;
+        const app = document.getElementById("app");
+
+        // ---------- DOM helper: strings become text nodes, never HTML ----------
+        function el(tag, className, ...children) {
+          const node = document.createElement(tag);
+          if (className) node.className = className;
+          node.append(...children.flat().filter((c) => c !== null && c !== undefined));
+          return node;
+        }
+        const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+        // ---------- Read the data file ----------
+        // Top-level consts are not on window, so each must be read by name.
+        // The try also covers consts left uninitialized if the data file threw midway.
+        const readers = {
+          SCENARIO: () => SCENARIO,
+          BASE_ITEMS: () => BASE_ITEMS,
+          RECIPES: () => RECIPES,
+          USELESS_JUNK: () => USELESS_JUNK,
+          ALL_ENDINGS: () => ALL_ENDINGS,
+          INITIAL_ITEMS: () => INITIAL_ITEMS,
+        };
+        const data = {};
+        const missing = [];
+        for (const [name, read] of Object.entries(readers)) {
+          try {
+            data[name] = read();
+          } catch {
+            missing.push(name);
+          }
+        }
+        if (missing.length) {
+          app.append(
+            el("h1", "", `Could not read ${dataFile}`),
+            el("p", "intro", dataLoadError || "The file loaded, but required globals are missing."),
+            el("p", "muted intro", `Missing: ${missing.join(", ")}`),
+          );
+          return;
+        }
+
+        const { SCENARIO: scenario, BASE_ITEMS: baseItems, RECIPES: recipeMap } = data;
+        const { USELESS_JUNK: junk, ALL_ENDINGS: endings, INITIAL_ITEMS: initial } = data;
+
+        const recipes = Object.entries(recipeMap).map(([key, result]) => ({
+          key,
+          inputs: key.split("|"),
+          result,
+          // The engine sorts aliases at runtime, so any other key never matches.
+          matchable: key.split("|").length === 2 && key === key.split("|").sort().join("|"),
+        }));
+
+        const itemsByAlias = new Map();
+        for (const item of [...Object.values(baseItems), ...recipes.map((r) => r.result)]) {
+          if (!itemsByAlias.has(item.alias)) itemsByAlias.set(item.alias, item);
+        }
+        const nameOf = (alias) => itemsByAlias.get(alias)?.name ?? alias;
+
+        // ---------- Find every way to build every item ----------
+        // Combining consumes both inputs, so a build may use each starting item
+        // only as many times as the player has it. Builds are grown by number of
+        // starting items used, which also keeps circular recipes finite.
+        const MAX_BUILDS = 5000;
+        const stock = {};
+        for (const alias of initial) stock[alias] = (stock[alias] || 0) + 1;
+
+        const builds = new Map(); // alias -> [{ alias, item, size, used, parts }]
+        let buildCount = 0;
+        let truncated = false;
+        function addBuild(build) {
+          if (!builds.has(build.alias)) builds.set(build.alias, []);
+          builds.get(build.alias).push(build);
+          buildCount++;
+        }
+        for (const alias of Object.keys(stock)) {
+          if (Object.hasOwn(baseItems, alias)) {
+            addBuild({ alias, item: baseItems[alias], size: 1, used: { [alias]: 1 }, parts: null });
+          }
+        }
+        function mergeUsed(a, b) {
+          const used = { ...a };
+          for (const [alias, n] of Object.entries(b)) {
+            used[alias] = (used[alias] || 0) + n;
+            if (used[alias] > stock[alias]) return null;
+          }
+          return used;
+        }
+        search: for (let size = 2; size <= initial.length; size++) {
+          for (const { inputs, result, matchable } of recipes) {
+            if (!matchable) continue;
+            const [left, right] = inputs.map((alias) => [...(builds.get(alias) || [])]);
+            for (const [i, a] of left.entries()) {
+              for (const [j, b] of right.entries()) {
+                if (a.size + b.size !== size) continue;
+                if (inputs[0] === inputs[1] && j < i) continue; // mirror image
+                const used = mergeUsed(a.used, b.used);
+                if (!used) continue;
+                if (buildCount >= MAX_BUILDS) {
+                  truncated = true;
+                  break search;
+                }
+                addBuild({ alias: result.alias, item: result, size, used, parts: [a, b] });
+              }
+            }
+          }
+        }
+        const isReachable = (alias) => builds.has(alias);
+
+        // Ordered combine steps, with the just-built item first: (ab + C → abc).
+        function stepsOf(build) {
+          if (!build.parts) return [];
+          const parts = [...build.parts].sort((a, b) => b.size - a.size);
+          return [...parts.flatMap(stepsOf), { parts, item: build.item }];
+        }
+
+        // All items that appear somewhere in a winning build.
+        const allBuilds = [...builds.values()].flat();
+        const wins = allBuilds.filter((b) => b.item.solved).sort((a, b) => a.size - b.size);
+        const leadsToWin = new Set();
+        (function mark(list) {
+          for (const build of list) {
+            leadsToWin.add(build.alias);
+            if (build.parts) mark(build.parts);
+          }
+        })(wins);
+
+        // ---------- Check the README-DATA.md rules ----------
+        const issues = [];
+        const endingIds = new Set(endings.map((e) => e.id));
+        const aliasCounts = {};
+        const checkedItems = [
+          ...Object.entries(baseItems).map(([key, item]) => [`BASE_ITEMS.${key}`, item, true]),
+          ...recipes.map((r) => [`Recipe "${r.key}"`, r.result, false]),
+          ["USELESS_JUNK", junk, false],
+        ];
+        const fieldTypes = {
+          alias: "string", name: "string", traits: "string", verdict: "string",
+          tier: "number", chaos: "number", solved: "boolean",
+        };
+        for (const [where, item, isBase] of checkedItems) {
+          for (const [field, type] of Object.entries(fieldTypes)) {
+            if (typeof item[field] !== type) issues.push(`${where}: "${field}" must be a ${type}.`);
+          }
+          aliasCounts[item.alias] = (aliasCounts[item.alias] || 0) + 1;
+          if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(item.alias)) {
+            issues.push(`${where}: alias "${item.alias}" is not kebab-case.`);
+          }
+          if (isBase && item.tier !== 1) issues.push(`${where}: base items must be tier 1.`);
+          if (!isBase && !(item.tier >= 2)) issues.push(`${where}: tier must be 2 or higher.`);
+          if (item.chaos < 0 || item.chaos > 10) issues.push(`${where}: chaos must be 0–10.`);
+          if (item.endingId && !endingIds.has(item.endingId)) {
+            issues.push(`${where}: endingId "${item.endingId}" is not in ALL_ENDINGS.`);
+          }
+          if (item.endingId && !item.solved) {
+            issues.push(`${where}: has an endingId but solved is not true, so it never wins.`);
+          }
+        }
+        for (const [alias, n] of Object.entries(aliasCounts)) {
+          if (n > 1) issues.push(`Alias "${alias}" is used by ${n} items; aliases must be unique.`);
+        }
+        for (const [key, item] of Object.entries(baseItems)) {
+          if (key !== item.alias) issues.push(`BASE_ITEMS.${key}: key does not match alias "${item.alias}".`);
+        }
+        for (const alias of initial) {
+          if (!Object.hasOwn(baseItems, alias)) issues.push(`INITIAL_ITEMS: "${alias}" is not a base item.`);
+        }
+        for (const { key, inputs, result, matchable } of recipes) {
+          if (!matchable) {
+            issues.push(`Recipe "${key}" never matches: the key must be two aliases in sorted order.`);
+          }
+          const unknown = inputs.filter((a) => !itemsByAlias.has(a));
+          if (unknown.length) issues.push(`Recipe "${key}" uses unknown alias: ${unknown.join(", ")}.`);
+          if (matchable && !unknown.length && !isReachable(result.alias)) {
+            issues.push(`"${result.name}" can never be built from the starting items.`);
+          }
+        }
+        for (const ending of endings) {
+          if (!wins.some((b) => b.item.endingId === ending.id)) {
+            issues.push(`Ending "${ending.label}" cannot be reached.`);
+          }
+        }
+        if (truncated) {
+          issues.push(`Stopped after ${MAX_BUILDS} builds; some paths and items may be missing or wrongly marked unreachable.`);
+        }
+
+        // ---------- Render ----------
+        function chip(item) {
+          const kind = item.solved ? "win" : Object.hasOwn(baseItems, item.alias) ? "base" : "";
+          return el("span", `item ${kind}`, item.name);
+        }
+
+        function renderPath(build, label) {
+          const formula = el("p", "formula");
+          for (const step of stepsOf(build)) {
+            const [a, b] = step.parts;
+            formula.append(
+              el("span", "step", "(", chip(a.item), " + ", chip(b.item), " → ", chip(step.item), "), "),
+            );
+          }
+          formula.append(
+            el("span", "step", "Use ", chip(build.item), " to achieve ", el("strong", "", label), " Victory"),
+          );
+          return el(
+            "div",
+            "path",
+            formula,
+            el("details", "", el("summary", "", "Victory text"), el("p", "", build.item.verdict)),
+          );
+        }
+
+        function renderEnding(label, paths) {
+          return el(
+            "section",
+            "card",
+            el(
+              "div",
+              "card-head",
+              el("h3", "", label),
+              paths.length
+                ? el("span", "tag", plural(paths.length, "path"))
+                : el("span", "tag bad", "Unreachable"),
+            ),
+            paths.map((b) => renderPath(b, label)),
+          );
+        }
+
+        function renderItem(item) {
+          const isBase = Object.hasOwn(baseItems, item.alias);
+          const madeFrom = recipes.filter((r) => r.result.alias === item.alias);
+          const usedIn = recipes.filter((r) => r.inputs.includes(item.alias));
+          let tag;
+          if (!isReachable(item.alias)) tag = el("span", "tag bad", "Unreachable");
+          else if (item.solved) tag = el("span", "tag win", "Wins");
+          else if (!leadsToWin.has(item.alias)) tag = el("span", "tag bad", "Dead end");
+          else tag = el("span", "tag", "Leads to a win");
+
+          const facts = el("ul", "facts");
+          for (const r of madeFrom) {
+            facts.append(el("li", "", "Made from: ", r.inputs.map(nameOf).join(" + ")));
+          }
+          for (const r of usedIn) {
+            const other = r.inputs[0] === item.alias ? r.inputs[1] : r.inputs[0];
+            facts.append(el("li", "", `+ ${nameOf(other)} → ${r.result.name}`));
+          }
+          return el(
+            "section",
+            "card",
+            el("div", "card-head", el("h3", "", item.name), tag),
+            el("p", "muted", item.traits),
+            el("p", "muted", `${item.alias}, ${isBase ? "base item" : `tier ${item.tier}`}, chaos ${item.chaos}/10`),
+            facts,
+            el("details", "", el("summary", "", "Text when used"), el("p", "", item.verdict)),
+          );
+        }
+
+        document.title = `${scenario.title} (inspector)`;
+        const description = el("p", "intro");
+        description.innerHTML = scenario.description; // same as the game: inline HTML allowed
+        app.append(
+          el("h1", "", scenario.title),
+          description,
+          el(
+            "p",
+            "muted stats",
+            [
+              plural(initial.length, "starting item"),
+              plural(recipes.length, "recipe"),
+              plural(endings.length, "ending"),
+              plural(wins.length, "winning path"),
+            ].join(", "),
+          ),
+        );
+
+        if (issues.length) {
+          app.append(
+            el("h2", "", "Data problems"),
+            el("section", "card issues", el("ul", "", issues.map((text) => el("li", "", text)))),
+          );
+        }
+
+        // Secondary = made from two base items; further = needs a combined item.
+        const isSecondary = (r) => r.inputs.every((alias) => Object.hasOwn(baseItems, alias));
+        const byTier = [...recipes].sort((a, b) => a.result.tier - b.result.tier);
+        const chipFor = (alias) => chip(itemsByAlias.get(alias) ?? { alias, name: alias });
+        function renderOverview(title, rows) {
+          return el(
+            "section",
+            "card",
+            el("div", "card-head", el("h3", "", title), el("span", "tag", plural(rows.length, "item"))),
+            el("ul", "overview formula", rows.map((row) => el("li", "", row))),
+          );
+        }
+        // Inputs built from more items go first, matching the win paths.
+        const recipeRow = ({ inputs, result }) => {
+          const tierOf = (alias) => itemsByAlias.get(alias)?.tier ?? 0;
+          const [a, b] = [...inputs].sort((x, y) => tierOf(y) - tierOf(x));
+          return [chip(result), " = ", chipFor(a), " + ", chipFor(b)];
+        };
+
+        app.append(
+          el("h2", "", "All items at a glance"),
+          el(
+            "p",
+            "muted formula legend",
+            el("span", "item base", "Base item"), " ",
+            el("span", "item", "Combined item"), " ",
+            el("span", "item win", "Winning item"),
+          ),
+          renderOverview("Starting items", initial.map((alias) => [chipFor(alias)])),
+          renderOverview("Secondary items", byTier.filter(isSecondary).map(recipeRow)),
+          renderOverview("Further items", byTier.filter((r) => !isSecondary(r)).map(recipeRow)),
+          el("h2", "", "Win conditions"),
+          ...endings.map((e) => renderEnding(e.label, wins.filter((b) => b.item.endingId === e.id))),
+        );
+        const unlisted = wins.filter((b) => !endingIds.has(b.item.endingId));
+        if (unlisted.length) app.append(renderEnding("Unlisted", unlisted));
+
+        app.append(
+          el("h2", "", "Base item details"),
+          ...Object.values(baseItems).map(renderItem),
+          el("h2", "", "Combined item details"),
+          ...[...new Map(recipes.map((r) => [r.result.alias, r.result])).values()]
+            .sort((a, b) => a.tier - b.tier)
+            .map(renderItem),
+          el("h2", "", "Fallback for any other combination"),
+          el("section", "card", el("h3", "", junk.name), el("p", "muted", junk.traits), el("p", "", junk.verdict)),
+        );
+      })();
+    </script>
+  </body>
+</html>

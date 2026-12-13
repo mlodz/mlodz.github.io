@@ -1,7 +1,7 @@
 /**
  * Game data for Improvise! — Scenario #02 ("The Best Man's Nightmare").
  *
- * Authored for the daily-beach.html / Improvise! data engine following README-DATA.md.
+ * Authored for the game.html / Improvise! data engine following README-DATA.md.
  * Load this file BEFORE the main game script.
  */
 

@@ -4,7 +4,7 @@
  * This file holds everything that defines the puzzle itself: the scenario
  * narrative, the craftable items, the recipes, and the endings.
  * It must be loaded BEFORE the main page script, which reads these globals.
- * Styling and game logic live in daily-beach.html.
+ * Styling and game logic live in game.html.
  *
  * ---------------------------------------------------------------------------
  * ITEM shape — every base item AND every recipe result is an "item":

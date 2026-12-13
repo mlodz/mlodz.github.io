@@ -6,11 +6,27 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
     />
-    <title>Improvise! — Desert Island Escape</title>
-    <link rel="stylesheet" href="beach-theme.css" />
+    <title>Improvise!</title>
+    <script>
+      // ?id=<id> picks the scenario: assets/<id>-theme.css, <id>-hero.jpeg and
+      // <id>-data.js. Only simple ids are allowed, since it goes into paths.
+      const DEFAULT_SCENARIO_ID = "beach";
+      const requestedId = new URLSearchParams(location.search).get("id") || "";
+      const SCENARIO_ID = /^[a-z0-9-]+$/.test(requestedId)
+        ? requestedId
+        : DEFAULT_SCENARIO_ID;
+      const ASSET_PREFIX = `assets/${SCENARIO_ID}`;
+
+      document.documentElement.style.setProperty(
+        "--hero-image",
+        `url("${ASSET_PREFIX}-hero.jpeg")`,
+      );
+      // document.write keeps load order: theme before the styles below.
+      document.write(`<link rel="stylesheet" href="${ASSET_PREFIX}-theme.css" />`);
+    </script>
     <style>
       :root {
-        /* Semantic tokens mapped onto beach-theme.css (vintage comic palette) */
+        /* Semantic tokens mapped onto assets/<id>-theme.css (vintage comic palette) */
         --ink: var(--color-border); /* #22303c comic ink line */
         --paper: var(--color-bg-paper); /* #f8f4e6 newsprint */
         --card: var(--color-bg-card); /* #ffffff */
@@ -77,7 +93,7 @@
         position: fixed;
         inset: -40px;
         z-index: -2;
-        background: url("beach-island-image.jpeg") center / cover no-repeat;
+        background: var(--hero-image) center / cover no-repeat;
         filter: blur(55px) brightness(0.9) saturate(1.7);
         transform: scale(1.18);
         pointer-events: none;
@@ -206,20 +222,13 @@
         box-shadow: none;
       }
 
-      button.btn-reset {
-        color: var(--fail);
-      }
-      button.btn-reset:hover:not(:disabled) {
-        background: #f7dcdc;
-      }
-
       button.btn-info {
         background: var(--sand);
         color: var(--ink);
         padding: 6px 13px;
       }
 
-      /* 2. Full-Width Interactive Desert Island Scenario Banner with Transparent Overlay */
+      /* 2. Full-Width Interactive Scenario Banner with Transparent Overlay */
       /* Combined play area: scenario + inventory share one bordered box */
       .play-area {
         flex: 1 1 auto;
@@ -246,11 +255,6 @@
           box-shadow 0.18s ease;
       }
 
-      .scenario-banner.ready-target,
-      .scenario-banner.drop-hover {
-        box-shadow: inset 0 0 0 3px var(--ocean);
-      }
-
       .scene-illustration {
         position: absolute;
         inset: 0;
@@ -260,6 +264,9 @@
         object-position: center 46%;
         display: block;
         pointer-events: none;
+      }
+      .scene-illustration[hidden] {
+        display: none;
       }
 
       .scenario-overlay {
@@ -303,28 +310,74 @@
         border: 2px solid var(--ink);
       }
 
-      .scene-drop-badge {
+      /* Circular drag-and-drop zones overlaid on the hero. */
+      .drop-zone {
         position: absolute;
-        bottom: 11px;
-        right: 14px;
-        background: var(--ocean);
-        border: 2px solid var(--ink);
-        color: var(--card);
-        font-size: 0.7rem;
-        font-weight: 800;
-        padding: 4px 11px;
+        bottom: 10px;
+        width: 90px;
+        height: 90px;
         border-radius: 999px;
-        white-space: nowrap;
+        border: 2px solid var(--ink);
+        background: rgba(248, 244, 230, 0.92);
+        color: var(--ink);
+        font-size: 0.6rem;
+        font-weight: 800;
+        line-height: 1.2;
+        text-align: center;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px;
         box-shadow: var(--comic-shadow-sm);
+        pointer-events: auto;
+        cursor: pointer;
         transition:
           background 0.15s ease,
-          color 0.15s ease;
+          transform 0.12s ease,
+          box-shadow 0.12s ease;
       }
 
-      .scenario-banner.ready-target .scene-drop-badge,
-      .scenario-banner.drop-hover .scene-drop-badge {
+      .escape-zone {
+        right: 12px;
+      }
+
+      /* Shown only when a combination item is active/dragged (toggled in JS). */
+      .deconstruct-zone {
+        left: 12px;
+        display: none;
+      }
+      .deconstruct-zone.visible {
+        display: flex;
+      }
+
+      /* "Armed" glow invites a drop when an eligible item is active. */
+      .drop-zone.armed {
+        box-shadow:
+          0 0 0 3px var(--accent-glow),
+          var(--comic-shadow-sm);
+      }
+
+      .drop-zone.drop-hover {
         background: var(--sand);
-        color: var(--ink);
+        transform: scale(1.07);
+      }
+
+      /* Spent "take apart" zone: shown, but greyed and non-interactive. */
+      .drop-zone.disabled {
+        opacity: 0.5;
+        filter: grayscale(0.5);
+        cursor: not-allowed;
+        pointer-events: none;
+        box-shadow: var(--comic-shadow-sm);
+      }
+
+      .zone-count {
+        display: block;
+        margin-top: 3px;
+        font-size: 0.92em;
+        opacity: 0.85;
       }
 
       @media (max-width: 640px) {
@@ -429,13 +482,6 @@
         padding: 2px 9px;
         border-radius: 999px;
         pointer-events: none;
-      }
-
-      .controls {
-        display: flex;
-        gap: 6px;
-        flex-shrink: 0;
-        justify-content: flex-end;
       }
 
       .freeform-canvas {
@@ -645,63 +691,7 @@
         }
       }
 
-      /* Slim Bottom Contextual Selection Action Bar */
-      .action-dock {
-        flex-shrink: 0;
-        min-height: 48px;
-        background: var(--panel-bg);
-        backdrop-filter: blur(12px);
-        border: 2px solid var(--ink);
-        border-radius: var(--radius-lg);
-        padding: 7px 12px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        box-shadow: var(--comic-shadow);
-        z-index: 50;
-      }
-
-      .action-dock.has-selection {
-        border-color: var(--ocean);
-        box-shadow:
-          0 0 0 2px var(--accent-glow),
-          var(--comic-shadow);
-      }
-
-      .dock-status {
-        display: flex;
-        align-items: center;
-        gap: 7px;
-        min-width: 0;
-        flex: 1;
-        font-size: 0.78rem;
-        color: var(--text-muted);
-      }
-
-      .dock-selected-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        background: var(--sky-light);
-        border: 2px solid var(--ink);
-        padding: 4px 9px;
-        border-radius: 999px;
-        color: var(--ink);
-        font-weight: 700;
-        font-size: 0.78rem;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-
-      .dock-buttons {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        flex-shrink: 0;
-      }
-
+      /* Primary action button (used by the escape confirmation modal). */
       .btn-victory {
         background: var(--sand);
         color: var(--ink);
@@ -714,20 +704,6 @@
 
       .btn-victory:hover:not(:disabled) {
         background: #f0d8a0;
-      }
-
-      .btn-deconstruct {
-        background: var(--palm);
-        border: 2px solid var(--ink);
-        color: var(--card);
-        padding: 6px 10px;
-        font-size: 0.76rem;
-        font-weight: 700;
-      }
-
-      .btn-deconstruct:hover:not(:disabled) {
-        background: #2f5f37;
-        color: var(--card);
       }
 
       /* Slide-up Bottom-Sheet Verdict Drawer */
@@ -985,9 +961,9 @@
       <!-- 1. Full-Width Top Header -->
       <header>
         <div class="brand">
-          <div class="brand-icon">🏝️</div>
+          <div class="brand-icon">🎒</div>
           <h1>Improvise!</h1>
-          <span class="badge">Beach</span>
+          <span class="badge" id="scenarioBadge"></span>
         </div>
         <button class="btn-info" type="button" onclick="openInfoModal()">
           ℹ️ Info
@@ -996,18 +972,17 @@
 
       <!-- Combined play area: scenario banner + inventory share one box -->
       <div class="play-area">
-        <!-- 2. Full-Width Interactive Desert Island Scenario Banner -->
-        <div
-          class="scenario-banner"
-          id="sceneDropZone"
-          onclick="handleSceneTap()"
-          title="Drag an item here or tap after selecting an item to escape"
-        >
+        <!-- 2. Full-Width Interactive Scenario Banner -->
+        <div class="scenario-banner" id="sceneDropZone">
           <img
-            src="beach-island-image.jpeg"
-            alt="Stranded on a tiny desert island with SOS written in the sand, a shark fin in the water, and a ship on the horizon"
+            id="heroImage"
+            alt=""
             class="scene-illustration"
+            onerror="this.hidden = true"
           />
+          <script>
+            document.getElementById("heroImage").src = `${ASSET_PREFIX}-hero.jpeg`;
+          </script>
           <div class="scenario-overlay">
             <div class="scenario-info">
               <div class="scenario-title" id="scenarioTitle"></div>
@@ -1024,9 +999,31 @@
             >
               Minimize
             </button>
-            <span class="scene-drop-badge" id="sceneDropBadge"
-              >🎯 Drag item here to escape</span
+            <div
+              class="drop-zone deconstruct-zone"
+              id="deconstructZone"
+              onclick="
+                event.stopPropagation();
+                handleDeconstructZoneTap();
+              "
             >
+              <span
+                >Drag item here to take apart<span
+                  class="zone-count"
+                  id="deconstructCount"
+                ></span
+              ></span>
+            </div>
+            <div
+              class="drop-zone escape-zone"
+              id="escapeZone"
+              onclick="
+                event.stopPropagation();
+                handleEscapeZoneTap();
+              "
+            >
+              <span>Drag item here to escape</span>
+            </div>
           </div>
         </div>
 
@@ -1042,23 +1039,7 @@
               >Drag freely • Drop onto another item to combine</span
             >
           </div>
-          <div class="controls">
-            <button id="undoBtn" type="button" onclick="undoMerge()" disabled>
-              ↩ Undo
-            </button>
-            <button class="btn-reset" type="button" onclick="resetIsland()">
-              ↻ Reset
-            </button>
-          </div>
         </div>
-      </div>
-
-      <!-- Contextual Selection Action Bar -->
-      <div class="action-dock" id="actionDock">
-        <div class="dock-status" id="dockStatus">
-          Drag one item onto another to combine, or tap an item for options.
-        </div>
-        <div class="dock-buttons" id="dockButtons"></div>
       </div>
     </div>
 
@@ -1165,7 +1146,7 @@
         aria-labelledby="confirmTitle"
       >
         <div class="modal-header">
-          <h2 id="confirmTitle">🏝️ Final Answer?</h2>
+          <h2 id="confirmTitle">🎒 Final Answer?</h2>
         </div>
         <div class="confirm-text" id="confirmEscapeText"></div>
         <div class="confirm-actions">
@@ -1178,7 +1159,14 @@
     </div>
 
     <!-- Game data for this scenario (must load before the main script) -->
-    <script src="beach-data.js"></script>
+    <script>
+      function showMissingScenario() {
+        document.body.textContent = `No scenario found for "${SCENARIO_ID}".`;
+      }
+      document.write(
+        `<script src="${ASSET_PREFIX}-data.js" onerror="showMissingScenario()"><\/script>`,
+      );
+    </script>
     <script>
       let items = [];
       let selectedId = null;
@@ -1190,6 +1178,9 @@
       let unlockedEndings = new Set();
       let dragState = null;
 
+      const MAX_DECONSTRUCTS = 3;
+      let deconstructsRemaining = MAX_DECONSTRUCTS;
+
       function makeId() {
         return crypto.randomUUID
           ? crypto.randomUUID()
@@ -1197,6 +1188,12 @@
       }
 
       function initGame() {
+        document.title = `Improvise! — ${SCENARIO.title}`;
+        document.getElementById("heroImage").alt = SCENARIO.title;
+        // "beach2" → "Beach"
+        const badge = SCENARIO_ID.replace(/-?\d+$/, "").replaceAll("-", " ");
+        document.getElementById("scenarioBadge").textContent =
+          badge.charAt(0).toUpperCase() + badge.slice(1);
         document.getElementById("scenarioTitle").textContent = SCENARIO.title;
         document.getElementById("scenarioText").innerHTML =
           SCENARIO.description;
@@ -1273,22 +1270,13 @@
         selectedId = null;
         lastMergedId = null;
         historyStack = [];
+        deconstructsRemaining = MAX_DECONSTRUCTS;
         if (!silent) closeVerdict();
         updateUI();
       }
 
       function saveHistory() {
         historyStack.push(JSON.parse(JSON.stringify(items)));
-      }
-
-      function undoMerge() {
-        if (historyStack.length === 0) return;
-        clearPendingMerges();
-        items = historyStack.pop();
-        selectedId = null;
-        lastMergedId = null;
-        closeVerdict();
-        updateUI();
       }
 
       function openInfoModal() {
@@ -1535,9 +1523,13 @@
         }
       }
 
-      function deconstructSelectedItem() {
-        if (!selectedId) return;
-        const idx = items.findIndex((it) => it.id === selectedId);
+      function isDeconstructable(item) {
+        return Boolean(item && item.tier > 1 && item.parentSnapshots);
+      }
+
+      function deconstructItem(id) {
+        if (deconstructsRemaining <= 0) return; // limited to 3 per game
+        const idx = items.findIndex((it) => it.id === id);
         if (idx === -1) return;
         const combinedItem = items[idx];
         if (
@@ -1547,6 +1539,7 @@
           return;
 
         saveHistory();
+        deconstructsRemaining -= 1;
 
         const [parentA, parentB] = combinedItem.parentSnapshots;
         const posA = clampPosition(
@@ -1645,10 +1638,33 @@
         if (item) requestEscape(item);
       }
 
-      function handleSceneTap() {
-        if (selectedId) {
-          useSelectedForEscape();
-        }
+      function handleEscapeZoneTap() {
+        if (selectedId) useSelectedForEscape();
+      }
+
+      function handleDeconstructZoneTap() {
+        if (!selectedId) return;
+        const item = items.find((it) => it.id === selectedId);
+        if (isDeconstructable(item)) deconstructItem(selectedId);
+      }
+
+      // Show the "take apart" zone only when a combination item is active
+      // (selected) or currently being dragged (forceShow).
+      function updateDeconstructZone(forceShow) {
+        const zone = document.getElementById("deconstructZone");
+        if (!zone) return;
+        const sel = selectedId
+          ? items.find((it) => it.id === selectedId)
+          : null;
+        // Visible whenever a combination item is active/dragged...
+        zone.classList.toggle(
+          "visible",
+          Boolean(forceShow) || isDeconstructable(sel),
+        );
+        // ...but greyed out and non-interactive once the budget is spent.
+        zone.classList.toggle("disabled", deconstructsRemaining <= 0);
+        const count = document.getElementById("deconstructCount");
+        if (count) count.textContent = `(${deconstructsRemaining} left)`;
       }
 
       function handleCanvasBackgroundClick(e) {
@@ -1656,11 +1672,6 @@
           selectedId = null;
           updateUI();
         }
-      }
-
-      function clearSelection() {
-        selectedId = null;
-        updateUI();
       }
 
       // While dragging, lift the inventory above the scene and let pills spill
@@ -1721,7 +1732,8 @@
             originY: item.y,
             dragging: false,
             hoveredItemId: null,
-            hoveredScene: false,
+            hoveredEscape: false,
+            hoveredDeconstruct: false,
           };
 
           pillEl.setPointerCapture(e.pointerId);
@@ -1737,6 +1749,7 @@
             dragState.dragging = true;
             pillEl.classList.add("is-dragging");
             setDragLayer(true); // lift above the scene + allow leaving the canvas
+            updateDeconstructZone(isDeconstructable(item)); // show if a combo
           }
 
           if (!dragState.dragging) return;
@@ -1756,24 +1769,27 @@
             .forEach((el) => el.classList.remove("drop-hover"));
 
           const targetPill = underEl ? underEl.closest(".item-pill") : null;
-          const targetScene = underEl
-            ? underEl.closest("#sceneDropZone")
+          const targetEscape = underEl ? underEl.closest("#escapeZone") : null;
+          const targetDeconstruct = underEl
+            ? underEl.closest("#deconstructZone")
             : null;
           dragState.overCanvas = underEl
             ? Boolean(underEl.closest("#freeformCanvas"))
             : false;
 
+          dragState.hoveredItemId = null;
+          dragState.hoveredEscape = false;
+          dragState.hoveredDeconstruct = false;
+
           if (targetPill && targetPill.dataset.itemId !== item.id) {
             targetPill.classList.add("drop-hover");
             dragState.hoveredItemId = targetPill.dataset.itemId;
-            dragState.hoveredScene = false;
-          } else if (targetScene) {
-            targetScene.classList.add("drop-hover");
-            dragState.hoveredScene = true;
-            dragState.hoveredItemId = null;
-          } else {
-            dragState.hoveredItemId = null;
-            dragState.hoveredScene = false;
+          } else if (targetDeconstruct) {
+            targetDeconstruct.classList.add("drop-hover");
+            dragState.hoveredDeconstruct = true;
+          } else if (targetEscape) {
+            targetEscape.classList.add("drop-hover");
+            dragState.hoveredEscape = true;
           }
         });
 
@@ -1800,8 +1816,14 @@
           if (current.hoveredItemId) {
             setDragLayer(false);
             mergeItems(item.id, current.hoveredItemId);
-          } else if (current.hoveredScene) {
-            // Dropped on the escape zone → confirm first, then slide the pill home.
+          } else if (current.hoveredDeconstruct) {
+            // Dropped on the "take apart" zone → deconstruct it in place.
+            setDragLayer(false);
+            item.x = current.originX;
+            item.y = current.originY;
+            deconstructItem(item.id);
+          } else if (current.hoveredEscape) {
+            // Dropped on the escape zone → confirm first, then slide home.
             selectedId = item.id;
             requestEscape(item);
             slidePillBack(pillEl, item, current.originX, current.originY);
@@ -1875,43 +1897,14 @@
 
         lastMergedId = null;
 
-        const sceneDropZone = document.getElementById("sceneDropZone");
-        const sceneDropBadge = document.getElementById("sceneDropBadge");
-        const actionDock = document.getElementById("actionDock");
-        const dockStatus = document.getElementById("dockStatus");
-        const dockButtons = document.getElementById("dockButtons");
-
+        const escapeZone = document.getElementById("escapeZone");
         const selectedItem = selectedId
           ? items.find((it) => it.id === selectedId)
           : null;
 
-        if (selectedItem) {
-          sceneDropZone.classList.add("ready-target");
-          sceneDropBadge.textContent = `🚀 Tap to use ${selectedItem.name}`;
+        escapeZone.classList.toggle("armed", Boolean(selectedItem));
+        updateDeconstructZone(); // visible when a combination is selected
 
-          actionDock.className = "action-dock has-selection";
-          dockStatus.innerHTML = `
-          <span class="dock-selected-badge">${selectedItem.name}</span>
-        `;
-
-          const canDeconstruct =
-            selectedItem.tier > 1 && Boolean(selectedItem.parentSnapshots);
-          dockButtons.innerHTML = `
-          <button class="btn-victory" type="button" onclick="useSelectedForEscape()">🏝️ Use for Victory</button>
-          ${canDeconstruct ? `<button class="btn-deconstruct" type="button" onclick="deconstructSelectedItem()">🧩 Deconstruct</button>` : ""}
-          <button type="button" title="Deselect" onclick="clearSelection()">✕</button>
-        `;
-        } else {
-          sceneDropZone.classList.remove("ready-target");
-          sceneDropBadge.textContent = "🎯 Drag item here to escape";
-
-          actionDock.className = "action-dock";
-          dockStatus.textContent =
-            "Drag one item onto another to combine, or tap an item for options.";
-          dockButtons.innerHTML = "";
-        }
-
-        document.getElementById("undoBtn").disabled = historyStack.length === 0;
         updateModalStats();
         requestAnimationFrame(clampAllItemsIntoCanvas);
       }
