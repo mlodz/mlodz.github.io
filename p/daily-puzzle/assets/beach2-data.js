@@ -37,6 +37,28 @@ const SCENARIO = {
     "bottle|flash-baited-shark-lure": "tethered-helio-decoy-rig",
     "flare|tethered-helio-decoy-rig": "shore-battery-flare-decoy-kit",
     "plank|shore-battery-flare-decoy-kit": "castaway-rube-goldberg-armada",
+    // Three starting items in another order that makes the same thing
+    "bottle|shiny-flare-gun": "sun-dried-flare-gun",
+    "glass-cased-flare-gun|mirror": "sun-dried-flare-gun",
+    "coconut|shiny-flare-gun": "solar-kiln-flare-dryer",
+    "flare-in-a-bowl|mirror": "solar-kiln-flare-dryer",
+    "bottle|signaling-paddle": "plank-mounted-heliograph",
+    "bottle-boat|mirror": "plank-mounted-heliograph",
+    "coconut|spinning-mirror": "flash-baited-shark-lure",
+    // More items made from three starting items
+    "coconut|rigged-driftboard": "shark-taxi",
+    "bottle-boat|line": "message-boat",
+    "bottle-on-a-string|plank": "message-boat",
+    "bottle|coconut-drum": "one-person-band",
+    "plank|spinning-mirror": "disco-board",
+    "bottle|spinning-mirror": "wind-chime",
+    "coconut|solar-concentrator": "hot-lunch",
+    "plank|tripwire-flare-rig": "soggy-crossbow",
+    "flare-gun-stand|line": "soggy-crossbow",
+    "coconut|tripwire-flare-rig": "flare-on-a-leash",
+    "flare-in-a-bowl|line": "flare-on-a-leash",
+    "bottle|flare-in-a-bowl": "island-cocktail",
+    "glass-cased-flare-gun|plank": "toy-warship",
   },
 
   items: [
@@ -44,11 +66,11 @@ const SCENARIO = {
     {
       alias: "flare",
       name: "Wet Flare Gun",
-      traits: "Single shot • Damp cartridge",
+      traits: "Single shot • Soaking wet",
       verdict: {
         solved: false,
         message:
-          "You aim skyward and pull the trigger. *Click.* The waterlogged primer gives a pathetic hiss and dribbles a drop of grey seawater onto your thumb.",
+          "You aim skyward and pull the trigger. *Click.* The wet flare gives a sad little hiss and dribbles a drop of grey seawater onto your thumb.",
         sharable: "A promising start, followed immediately by a terrible ending.",
       },
     },
@@ -77,7 +99,7 @@ const SCENARIO = {
     {
       alias: "line",
       name: "Fishing Line",
-      traits: "Long monofilament • Thin",
+      traits: "Long • Thin • Hard to see",
       verdict: {
         solved: false,
         message:
@@ -88,7 +110,7 @@ const SCENARIO = {
     {
       alias: "coconut",
       name: "Coconut Shell",
-      traits: "Buoyant bowl • Hard shell",
+      traits: "Floating bowl • Hard shell",
       verdict: {
         solved: false,
         message:
@@ -99,7 +121,7 @@ const SCENARIO = {
     {
       alias: "plank",
       name: "Wooden Board",
-      traits: "Buoyant timber • Heavy",
+      traits: "Floats • Heavy",
       verdict: {
         solved: false,
         message:
@@ -134,29 +156,29 @@ const SCENARIO = {
     {
       alias: "tethered-coconut-decoy",
       name: "Tethered Coconut Decoy",
-      traits: "Floating bait • Long tow-line",
+      traits: "Floating bait • Long line",
       verdict: {
         solved: false,
         message:
-          "You tie the hollow coconut to the fishing line and cast it past the waves, jerking the line so it splashes like struggling prey. The shark takes the bait and circles the bobbing shell. Now you just need a way off the island!",
+          "You tie the hollow coconut to the fishing line and cast it past the waves, jerking the line so it splashes like struggling prey. The shark takes the bait and circles the bobbing shell. The shark is having a great day. You are still on the island.",
         sharable: "Half a great plan is still a whole failure.",
       },
     },
     {
       alias: "signaling-paddle",
       name: "Signaling Paddle",
-      traits: "Buoyant paddle • Mirror face",
+      traits: "Floating paddle • Mirror face",
       verdict: {
         solved: false,
         message:
-          "You wedge the mirror onto the wooden board and paddle out while flashing sunlight toward the fishing boat. The crew spots your glint, but the shark blocks your way before you can get any closer.",
+          "You wedge the mirror onto the wooden board and paddle out, flashing sunlight as you go. Every stroke points the mirror at the sky, so the only one who notices is the shark. You paddle back much faster than you paddled out.",
         sharable: "You almost made it, which is what people say when you didn't.",
       },
     },
     {
       alias: "parabolic-sun-scoop",
       name: "Coconut Sun Oven",
-      traits: "Reflective bowl • Solar heater",
+      traits: "Shiny bowl • Toasty warm",
       verdict: {
         solved: false,
         message:
@@ -167,7 +189,7 @@ const SCENARIO = {
     {
       alias: "rigged-driftboard",
       name: "Rigged Driftboard",
-      traits: "Lashed handholds • Tow-line",
+      traits: "Good grip • Long line",
       verdict: {
         solved: false,
         message:
@@ -182,18 +204,18 @@ const SCENARIO = {
       verdict: {
         solved: false,
         message:
-          "You jam the wet flare gun into the wide bottle neck to keep sea spray off it. It is safe from waves, completely damp inside, and impossible to pull the trigger.",
+          "You jam the wet flare gun into the wide bottle neck to keep sea spray off it. It is now safe from the waves, still soaking wet, and impossible to fire.",
         sharable: "You managed to make a bad situation slightly worse.",
       },
     },
     {
       alias: "tripwire-flare-rig",
       name: "Tripwire Flare Rig",
-      traits: "Remote pull-cord • Damp primer",
+      traits: "Long pull-cord • Damp flare",
       verdict: {
         solved: false,
         message:
-          "You tie the fishing line to the flare trigger and yank it from behind a big rock. The hammer snaps cleanly, but the damp cartridge still refuses to light.",
+          "You tie the fishing line to the flare trigger and yank it from behind a big rock. The trigger snaps cleanly, but the damp flare still refuses to light.",
         sharable: "All that suspense for absolutely nothing.",
       },
     },
@@ -222,7 +244,7 @@ const SCENARIO = {
     {
       alias: "flare-gun-stand",
       name: "Flare Gun Stand",
-      traits: "Steady aim • Damp cartridge",
+      traits: "Steady aim • Damp flare",
       verdict: {
         solved: false,
         message:
@@ -277,51 +299,51 @@ const SCENARIO = {
     {
       alias: "sun-dried-flare-gun",
       name: "Sun-Dried Flare Gun",
-      traits: "Baked cartridge • Ready to fire",
+      traits: "Dry flare • Ready to fire",
       verdict: {
         solved: true,
         message:
-          "LUCKY ESCAPE! Using your bottle-and-mirror sunbeam maker, you bake every drop of seawater out of the flare cartridge. You aim into the clear sky and fire. The single red star bursts brilliantly above the island just as the fishing boat's lookout turns your way!",
+          "LUCKY ESCAPE! With the bottle and mirror focusing the sun, you bake every drop of seawater out of the flare. You aim into the clear sky and fire. The single red star bursts brilliantly above the island just as the fishing boat's lookout turns your way!",
         sharable: "You got so lucky that you should buy a lottery ticket.",
       },
     },
     {
       alias: "solar-kiln-flare-dryer",
-      name: "Solar-Kiln Flare Dryer",
-      traits: "Sun-cured shell • Live flare",
+      name: "Oven-Dried Flare Gun",
+      traits: "Toasty warm • Ready to fire",
       verdict: {
         solved: true,
         message:
-          "LUCKY ESCAPE! You nestle the damp flare gun inside your mirror-lined coconut sun oven until the powder is bone-dry. One pull of the trigger sends a blazing red flare soaring high enough to flag down the passing fishing boat!",
+          "LUCKY ESCAPE! You leave the damp flare gun in your mirror-lined coconut sun oven until it is bone-dry. One pull of the trigger sends a blazing red flare soaring high enough to flag down the passing fishing boat!",
         sharable: "It was pure luck, but you can tell everyone it was skill.",
       },
     },
     {
       alias: "flash-baited-shark-lure",
       name: "Flash-Baited Shark Lure",
-      traits: "Glinting decoy • Long tether",
+      traits: "Flashing bait • Long line",
       verdict: {
         solved: false,
         message:
-          "You attach a spinning piece of mirror to your tethered coconut decoy and cast it far down the beach. The underwater flashes drive the shark into a frenzy chasing the shiny coconut, leaving the way to the boat wide open.",
+          "You add a spinning piece of mirror to your coconut bait and cast it far down the beach. The shark goes wild chasing the flashes and leaves the water wide open. But you have nothing to paddle on and the boat hasn't seen you, so you stand there and watch the shark have fun.",
         sharable: "So much excitement, so little rescue.",
       },
     },
     {
       alias: "plank-mounted-heliograph",
       name: "Sun Signal Board",
-      traits: "Water-lens beacon • Steady aim",
+      traits: "Bright beam • Steady aim",
       verdict: {
-        solved: false,
+        solved: true,
         message:
-          "You mount the water-filled bottle and mirror pieces onto the steady wooden board, beaming crisp SOS flashes straight at the fishing boat. They spot you. Now you just need to get past the shark!",
-        sharable: "You solved half the problem and celebrated too early.",
+          "CLEVER ESCAPE! You mount the bottle and mirror pieces on the steady wooden board and beam SOS flashes straight at the fishing boat. The captain flashes a light back, steers around the shark, and picks you up right off the beach!",
+        sharable: "Rescued before lunch, like an absolute professional.",
       },
     },
     {
       alias: "decoy-towing-driftboard",
       name: "Decoy-Towing Driftboard",
-      traits: "Buoyant board • Trailing shark bait",
+      traits: "Floating board • Trailing shark bait",
       verdict: {
         solved: false,
         message:
@@ -336,7 +358,7 @@ const SCENARIO = {
       verdict: {
         solved: true,
         message:
-          "FUNNY ESCAPE! With your bottle horn lashed to the wooden board, you paddle out past the waves blowing deep foghorn blasts until the fishing boat crew spots a lone castaway honking like a tugboat!",
+          "FUNNY ESCAPE! With your bottle horn tied to the wooden board, you paddle straight out, honking like a tugboat. The shark hates the noise and flees. The fishing boat crew laughs so hard that they almost forget to pull you aboard!",
         sharable: "You were rescued, and the crew has not stopped laughing.",
       },
     },
@@ -353,19 +375,19 @@ const SCENARIO = {
     },
     {
       alias: "decoy-and-signal-paddle-combo",
-      name: "Decoy & Signal Paddle Combo",
-      traits: "Diverted shark • Flashing rescue board",
+      name: "Shark Lure and Paddle",
+      traits: "Busy shark • Flashing board",
       verdict: {
         solved: true,
         message:
-          "SHAMEFUL ESCAPE! You toss your tethered coconut decoy out to keep the shark occupied, then paddle out on your mirrored wooden board flashing SOS signals until the fishing boat crew hauls you aboard!",
+          "SHAMEFUL ESCAPE! You toss out your coconut bait to keep the shark busy, then paddle out on your mirrored board, flashing sunlight and screaming the whole way, until the fishing boat crew hauls you aboard!",
         sharable: "You escaped in a way your family must never find out about.",
       },
     },
     {
       alias: "tethered-helio-decoy-rig",
       name: "Sunbeam and Shark Lure",
-      traits: "Water-lens SOS • Flash-baited decoy",
+      traits: "Bright SOS beam • Flashing bait",
       verdict: {
         solved: true,
         message:
@@ -375,8 +397,8 @@ const SCENARIO = {
     },
     {
       alias: "shore-battery-flare-decoy-kit",
-      name: "Shore-Battery Flare & Decoy Kit",
-      traits: "Sun-dried flare • Tethered shark decoy",
+      name: "Flare and Shark Lure",
+      traits: "Dry flare • Busy shark",
       verdict: {
         solved: true,
         message:
@@ -393,6 +415,116 @@ const SCENARIO = {
         message:
           "LEGENDARY ESCAPE! You lash all six items into one floating contraption: a wooden board towing a mirror-baited coconut decoy, topped with a bottle foghorn, a sunbeam signal, and a sun-dried flare gun. You honk, flash, launch a flare, and distract the shark all at once, earning a standing ovation from the fishing boat crew!",
         sharable: "You just pulled off the most ridiculous rescue in history.",
+      },
+    },
+    {
+      alias: "shark-taxi",
+      name: "Shark Taxi",
+      traits: "Very fast • No brakes",
+      verdict: {
+        solved: true,
+        message:
+          "SHOCKING ESCAPE! You loop the line around the shark and dangle the coconut just out of its reach. It tows you across the water at top speed and drops you right beside the fishing boat. The crew has no questions, only screams!",
+        sharable: "Nobody on that boat will ever believe what they saw.",
+      },
+    },
+    {
+      alias: "message-boat",
+      name: "Message Boat",
+      traits: "Tiny ship • Very long line",
+      verdict: {
+        solved: true,
+        message:
+          "LUCKY ESCAPE! Your little bottle boat sails out on its line and gets tangled in the fishing boat's net. The crew follows the line all the way back to the beach, hoping for a giant fish. They get you instead!",
+        sharable: "The crew was hoping for something better, but they got you.",
+      },
+    },
+    {
+      alias: "one-person-band",
+      name: "One-Person Band",
+      traits: "Loud • No talent needed",
+      verdict: {
+        solved: true,
+        message:
+          "UNSERIOUS ESCAPE! You drum on the board and toot the bottle at the same time, with great feeling. The fishing boat turns around and comes all the way to the beach to ask you to please stop!",
+        sharable: "You were rescued as a favor to everyone nearby.",
+      },
+    },
+    {
+      alias: "disco-board",
+      name: "Disco Board",
+      traits: "Sparkly • Party lights",
+      verdict: {
+        solved: true,
+        message:
+          "WEIRD ESCAPE! You stand the board in the sand with the mirror spinning from the top, and the whole beach fills with dancing lights. The crew thinks there's a party and comes ashore with snacks!",
+        sharable: "You got rescued, and somehow there were snacks.",
+      },
+    },
+    {
+      alias: "wind-chime",
+      name: "Wind Chime",
+      traits: "Gentle tinkle • Very relaxing",
+      verdict: {
+        solved: false,
+        message:
+          "The mirror taps softly against the bottle in the sea breeze. It is so relaxing that you fall asleep. When you wake up, the fishing boat is a tiny dot.",
+        sharable: "You found inner peace instead of a way home.",
+      },
+    },
+    {
+      alias: "hot-lunch",
+      name: "Hot Lunch",
+      traits: "Warm • Smells great",
+      verdict: {
+        solved: false,
+        message:
+          "You use the sunbeam to toast the last bits of coconut inside the shell. Lunch is delicious. The fishing boat passes by while you lick the bowl.",
+        sharable: "Five stars for the food, zero stars for the escape.",
+      },
+    },
+    {
+      alias: "soggy-crossbow",
+      name: "Soggy Crossbow",
+      traits: "Looks dangerous • Still damp",
+      verdict: {
+        solved: false,
+        message:
+          "You aim your mighty crossbow at the sky and pull the line. It goes *click*, then *drip*. The shark was worried for a second, but it feels fine now.",
+        sharable: "For one second, you looked like you had a plan.",
+      },
+    },
+    {
+      alias: "flare-on-a-leash",
+      name: "Flare on a Leash",
+      traits: "Floating • Looks tasty",
+      verdict: {
+        solved: false,
+        message:
+          "You float the flare gun out in its coconut on the end of the line. The shark swallows the whole thing, burps, and waits for another one.",
+        sharable: "The shark gives your escape plan a ten out of ten.",
+      },
+    },
+    {
+      alias: "island-cocktail",
+      name: "Island Cocktail",
+      traits: "Salty • Served in a coconut",
+      verdict: {
+        solved: false,
+        message:
+          "You pour seawater from the bottle into the coconut and stir it with the flare gun. It looks like a fancy vacation drink and tastes like a wet boot. The boat sails on.",
+        sharable: "You treated a disaster like a vacation, and it shows.",
+      },
+    },
+    {
+      alias: "toy-warship",
+      name: "Toy Warship",
+      traits: "One cannon • Sinks easily",
+      verdict: {
+        solved: false,
+        message:
+          "You launch your warship, with the flare gun as its cannon. It sails three feet, tips over, and sinks with honor. You salute from the beach.",
+        sharable: "You gave the order, and everything went down from there.",
       },
     },
   ],
