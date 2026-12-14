@@ -1,4 +1,4 @@
-# Authoring a Data File for "Improvise!"
+# Authoring a Data File for "Escapable"
 
 This document explains how to write a **scenario data file** for `game.html`. Follow
 it closely: the game does almost no checking, so mistakes usually fail silently (a
