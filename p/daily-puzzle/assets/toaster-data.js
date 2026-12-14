@@ -1,5 +1,5 @@
 const SCENARIO = {
-  title: "Toaster Time Warp",
+  title: "Toaster Time Machine",
   description:
     "Your toaster time machine worked! You're back in the age of the <strong>dinosaurs</strong>, but a weird bug has jammed the controls. Now hungry dinosaurs are closing in fast. Combine your items to fix the machine or fight them off!",
 

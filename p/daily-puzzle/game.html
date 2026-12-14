@@ -8,8 +8,8 @@
     />
     <title>Escapable</title>
     <script>
-      // ?id=<id> picks the scenario: assets/<id>-theme.css, <id>-hero.jpeg and
-      // <id>-data.js. Only simple ids are allowed, since it goes into paths.
+      // ?id=<id> picks the scenario: assets/<id>-theme.css, <id>-data.js and
+      // <id>-hero.jpeg (or the data file's heroFormat). Only simple ids are allowed, since it goes into paths.
       const DEFAULT_SCENARIO_ID = "beach";
       const requestedId = new URLSearchParams(location.search).get("id") || "";
       const SCENARIO_ID = /^[a-z0-9-]+$/.test(requestedId)
@@ -1096,9 +1096,6 @@
               class="scene-illustration"
               onerror="this.hidden = true"
             />
-            <script>
-              document.getElementById("heroImage").src = `${ASSET_PREFIX}-hero.jpeg`;
-            </script>
             <div class="scenario-overlay">
               <div class="scenario-info">
                 <div class="scenario-text" id="scenarioText"></div>
@@ -1319,7 +1316,9 @@
 
       function initGame() {
         document.title = `Escapable — ${SCENARIO.title}`;
-        document.getElementById("heroImage").alt = SCENARIO.title;
+        const heroImage = document.getElementById("heroImage");
+        heroImage.src = `${ASSET_PREFIX}-hero.${SCENARIO.heroFormat || "jpeg"}`;
+        heroImage.alt = SCENARIO.title;
         document.getElementById("scenarioTitle").textContent = SCENARIO.title;
         document.getElementById("scenarioText").innerHTML =
           SCENARIO.description;

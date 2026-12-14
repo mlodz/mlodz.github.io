@@ -6,5 +6,7 @@ const SCENARIOS = [
   { id: "ring", title: "The Best Man's Nightmare" },
   { id: "skydiving", title: "Blown Off Course While Skydiving" },
   { id: "ski-lift", title: "Stuck on a ski lift" },
-  { id: "toaster", title: "Toaster Time Warp" },
+  { id: "toaster", title: "Toaster Time Machine" },
+  { id: "bear", title: "Bear Surprise" },
+  { id: "dog-cake", title: "The Dog Ate the Cake" },
 ];
