@@ -1,5 +1,5 @@
 /**
- * Improvise! scenario "beach2". Format and writing rules: see README-DATA.md.
+ * Escapable scenario "beach2". Format and writing rules: see README-DATA.md.
  * Check it with inspect.html?id=beach2
  */
 const SCENARIO = {

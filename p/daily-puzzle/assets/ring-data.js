@@ -1,5 +1,5 @@
 /**
- * Improvise! scenario "ring". Format and writing rules: see README-DATA.md.
+ * Escapable scenario "ring". Format and writing rules: see README-DATA.md.
  * Check it with inspect.html?id=ring
  */
 const SCENARIO = {

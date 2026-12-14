@@ -1,5 +1,5 @@
-// Every playable scenario, in display order. Used by index.html and by the
-// "More games" list in game.html. Each id has matching files in assets/.
+// Every playable scenario, in display order. Used by index.html and game.html
+// (the "More games" list and the Previous and Next links). Each id has matching files in assets/.
 const SCENARIOS = [
   { id: "beach", title: "Stranded on a Tiny Island" },
   { id: "beach2", title: "Stranded on a Desert Island" },
