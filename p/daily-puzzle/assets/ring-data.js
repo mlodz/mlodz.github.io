@@ -234,7 +234,7 @@ const SCENARIO = {
       verdict: {
         solved: false,
         message:
-          "You extend the magnet wand down to the ring. Platinum still ignores the magnet, though you do pull up a rusty bottle cap.",
+          "You lower the magnet wand right onto the ring, and nothing happens. Magnets don't work on platinum, genius. Most people learn that in school. You do pull up a rusty bottle cap, so congratulations on your new ring.",
         sharable: "This wedding may need a new plan and a new best man.",
       },
     },
