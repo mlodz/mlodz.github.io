@@ -7,4 +7,5 @@ const SCENARIOS = [
   { id: "toaster", title: "Toaster Time Machine" },
   { id: "bear", title: "Bear Surprise" },
   { id: "dog-cake", title: "The Dog Ate the Cake" },
+  { id: "corn-maze", title: "Lost in the Corn Maze" },
 ];
