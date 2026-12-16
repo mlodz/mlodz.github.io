@@ -1,0 +1,2159 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Escapable</title>
+    <script>
+      // ?id=<id> picks the scenario: assets/<id>-theme.css, <id>-data.js and
+      // <id>-hero.jpeg (or the data file's heroFormat). Only simple ids are allowed, since it goes into paths.
+      const DEFAULT_SCENARIO_ID = "island";
+      const requestedId = new URLSearchParams(location.search).get("id") || "";
+      const SCENARIO_ID = /^[a-z0-9-]+$/.test(requestedId)
+        ? requestedId
+        : DEFAULT_SCENARIO_ID;
+      const ASSET_PREFIX = `assets/${SCENARIO_ID}`;
+
+      // document.write keeps load order: theme before the styles below.
+      document.write(`<link rel="stylesheet" href="${ASSET_PREFIX}-theme.css" />`);
+    </script>
+    <style>
+      :root {
+        /* Semantic tokens mapped onto assets/<id>-theme.css (vintage comic palette) */
+        --ink: var(--color-border); /* #22303c comic ink line */
+        --paper: var(--color-bg-paper); /* #f8f4e6 newsprint */
+        --card: var(--color-bg-card); /* #ffffff */
+        --cream: var(--color-accent-sand-light); /* #f4e2b8 */
+        --ocean: var(--color-primary-ocean); /* #2882a8 */
+        --sea: var(--color-secondary-sea); /* #4da3c4 */
+        --sky-light: var(--color-sky-light); /* #b4d9e7 */
+        --palm: var(--color-palm-green); /* #3c7746 */
+        --comic-shadow: 4px 4px 0 0 var(--ink);
+        --comic-shadow-sm: 2px 2px 0 0 var(--ink);
+
+        --bg-sky: var(--sea);
+        --bg-ocean: var(--ocean);
+        --sand: var(--color-accent-sand); /* #e6c587 warm sand */
+        --driftwood-hover: var(--sky-light);
+        --accent: var(--ocean);
+        --accent-glow: rgba(40, 130, 168, 0.4);
+        --win: var(--palm);
+        --win-glow: rgba(60, 119, 70, 0.32);
+        --fail: #cf4b4b;
+        --text-main: var(--color-text-primary); /* ink navy-black */
+        --text-muted: var(--color-text-secondary); /* muted navy */
+        --radius-lg: 14px;
+        --radius-md: 10px;
+
+        /* Layout. The scene is a 3:2 picture with the description below it,
+           sized to leave room for the inventory, so the whole page fits the
+           screen without scrolling. --scene-size is the picture's width. */
+        --title-h: 56px;
+        --nav-h: 48px;
+        --bottom-ad-h: 0px;
+        --side-ad-min-w: 0px; /* each side, landscape only */
+        --pad: 12px;
+        --gap: 10px;
+        --screen-h: 100vh;
+        --safe-bottom: env(safe-area-inset-bottom, 0px);
+        --safe-left: env(safe-area-inset-left, 0px);
+        --safe-right: env(safe-area-inset-right, 0px);
+        --stack-h: calc(
+          var(--screen-h) - var(--title-h) - var(--nav-h) -
+            var(--bottom-ad-h) - var(--safe-bottom) - var(--pad) * 2
+        );
+        --center-max-w: calc(
+          100vw - var(--side-ad-min-w) * 2 - var(--safe-left) -
+            var(--safe-right) - var(--pad) * 2
+        );
+        --inventory-min-h: min(260px, max(170px, calc(var(--stack-h) * 0.34)));
+        /* Room kept for the description: about 5 lines on a phone. The
+           inventory takes whatever it doesn't use. */
+        --desc-h: 100px;
+        --scene-size: min(
+          520px,
+          var(--center-max-w),
+          max(
+            96px,
+            calc(
+              (var(--stack-h) - var(--gap) * 2 - var(--desc-h) -
+                  var(--inventory-min-h)) * 3 / 2
+            )
+          )
+        );
+        --scene-h: calc(var(--scene-size) * 2 / 3);
+      }
+
+      @supports (height: 100dvh) {
+        :root {
+          --screen-h: 100dvh;
+        }
+      }
+
+      @media (orientation: portrait) {
+        :root {
+          --bottom-ad-h: 58px; /* 50px ad + 4px above and below */
+        }
+      }
+
+      /* Side ads are a fixed 160x600, so they only show where they fit whole.
+         Keep this query the same as the one that shows .side-ad below. */
+      @media (orientation: landscape) and (min-width: 740px) and (min-height: 720px) {
+        :root {
+          --side-ad-min-w: 176px; /* 160px ad + 8px each side */
+        }
+      }
+
+      /* Short phones: keep less room for the description (its text shrinks to
+         fit) and the inventory, so the picture isn't tiny. */
+      @media (orientation: portrait) and (max-height: 600px) {
+        :root {
+          --desc-h: 84px;
+          --inventory-min-h: 150px;
+        }
+      }
+
+      /* Phones held sideways are too short to stack the scene and inventory, so
+         they sit side by side (see .play-area below). */
+      @media (orientation: landscape) and (max-height: 500px) {
+        :root {
+          --title-h: 48px;
+          --nav-h: 44px;
+          --pad: 8px;
+          /* 272px is enough for two columns of items */
+          --scene-size: min(
+            calc((var(--stack-h) - var(--gap) - var(--desc-h)) * 3 / 2),
+            calc(var(--center-max-w) - var(--gap) - 272px)
+          );
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html {
+        background: var(--paper) url("tile-maybe.png") repeat;
+      }
+
+      html,
+      body {
+        height: var(--screen-h);
+        overflow: hidden;
+        font-family:
+          "Inter",
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        color: var(--text-main);
+      }
+
+      body {
+        /* transparent so the tiled background on html shows through */
+        background: transparent;
+      }
+
+      .app-shell {
+        height: var(--screen-h);
+        width: 100%;
+        padding-bottom: var(--safe-bottom);
+        display: flex;
+        flex-direction: column;
+        position: relative;
+      }
+
+      /* 1. Full-Width Top Header */
+      header {
+        width: 100%;
+        height: var(--title-h);
+        display: grid;
+        /* Equal outer columns keep the title centered on the page. */
+        grid-template-columns: 1fr minmax(0, auto) 1fr;
+        align-items: center;
+        gap: 10px;
+        flex-shrink: 0;
+        padding: 0 calc(14px + var(--safe-right)) 0 calc(14px + var(--safe-left));
+        background: var(--ocean);
+        border-bottom: 2px solid var(--ink);
+      }
+
+      .brand {
+        grid-column: 2;
+        text-align: center;
+      }
+
+      .brand h1 {
+        font-size: 1.05rem;
+        line-height: 1.2;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        color: var(--card);
+      }
+
+      button {
+        background: var(--card);
+        color: var(--ink);
+        border: 2px solid var(--ink);
+        padding: 6px 11px;
+        border-radius: var(--radius-md);
+        font-size: 0.78rem;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: var(--comic-shadow-sm);
+        transition:
+          background 0.12s ease,
+          transform 0.1s ease,
+          box-shadow 0.12s ease,
+          opacity 0.15s ease;
+      }
+
+      button:hover:not(:disabled) {
+        background: var(--sky-light);
+        transform: translate(-1px, -1px);
+        box-shadow: 3px 3px 0 0 var(--ink);
+      }
+
+      button:active:not(:disabled) {
+        transform: translate(1px, 1px);
+        box-shadow: 1px 1px 0 0 var(--ink);
+      }
+
+      button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+        box-shadow: none;
+      }
+
+      /* The help link on the left of the title bar, styled like the menu button. */
+      .btn-help {
+        grid-column: 1;
+        justify-self: start;
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        color: var(--ink);
+        background: var(--sand);
+        border: 2px solid var(--ink);
+        border-radius: var(--radius-md);
+        box-shadow: var(--comic-shadow-sm);
+      }
+      .btn-help:active {
+        transform: translate(1px, 1px);
+        box-shadow: 1px 1px 0 0 var(--ink);
+      }
+
+      .btn-menu {
+        grid-column: 3;
+        justify-self: end;
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        background: var(--sand);
+      }
+
+      /* Scenario bar: previous game, scenario name, next game */
+      .scenario-nav {
+        flex-shrink: 0;
+        width: 100%;
+        height: var(--nav-h);
+        display: grid;
+        grid-template-columns: 1fr minmax(0, auto) 1fr;
+        align-items: center;
+        gap: 8px;
+        /* Lines up with the widest scene on large screens. */
+        padding: 0 max(var(--pad), calc((100% - 520px) / 2));
+      }
+
+      .scenario-nav a {
+        display: grid;
+        place-items: center;
+        justify-self: start;
+        width: 44px;
+        height: 44px;
+        color: var(--ink);
+      }
+      .scenario-nav #nextGame {
+        justify-self: end;
+      }
+      /* No previous game on the first, no next game on the last. The arrow keeps
+         its space so the title stays centered. */
+      .scenario-nav a[hidden] {
+        visibility: hidden;
+      }
+
+      .scenario-title {
+        font-size: 0.9rem;
+        line-height: 1.2;
+        font-weight: 800;
+        text-align: center;
+        text-wrap: balance;
+        color: var(--ink);
+      }
+
+      /* 2. Workspace: side ads (landscape) around the play area */
+      .workspace {
+        flex: 1 1 0;
+        min-height: 0;
+        width: 100%;
+        display: flex;
+        align-items: stretch;
+      }
+
+      /* The scene above the inventory, both the same width. Don't clip overflow
+         here: pills are dragged out of the inventory onto the scene. */
+      .play-area {
+        flex: 0 0 auto;
+        min-height: 0;
+        margin: 0 auto;
+        padding: var(--pad);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--gap);
+      }
+
+      /* Reserved ad space, in standard ad sizes. */
+      .ad-space {
+        display: none;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.72rem;
+        color: var(--ink);
+        background: #d0d0d0;
+      }
+
+      .side-ad {
+        width: 160px;
+        height: 600px;
+        margin: auto; /* centered in the space beside the play area */
+      }
+
+      .bottom-ad {
+        width: 320px;
+        height: 50px;
+        margin: 4px auto;
+      }
+
+      @media (orientation: landscape) and (min-width: 740px) and (min-height: 720px) {
+        .side-ad {
+          display: flex;
+        }
+        .play-area {
+          margin: 0; /* the ads' own margins center everything */
+        }
+      }
+
+      @media (orientation: portrait) {
+        .bottom-ad {
+          display: flex;
+        }
+      }
+
+      /* The picture with the description under it. */
+      /* As wide as the inventory, so a small picture doesn't squeeze the
+         description into a narrow column. The picture is centered in it. */
+      .scene-column {
+        flex: 0 0 auto;
+        width: max(var(--scene-size), min(260px, var(--center-max-w)));
+        display: flex;
+        flex-direction: column;
+        gap: var(--gap);
+      }
+
+      .scenario-banner {
+        flex: 0 0 auto;
+        align-self: center; /* when shrunk to fit an escape result */
+        width: var(--scene-size);
+        height: var(--scene-h);
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+      }
+
+      .scene-illustration {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: fill; /* PROTOTYPE: square pictures are stretched to 3:2 */
+        display: block;
+        pointer-events: none;
+        /* Fade the outer 5% of every edge into the page background. */
+        --fade: transparent, #000 5%, #000 95%, transparent;
+        -webkit-mask-image:
+          linear-gradient(to right, var(--fade)),
+          linear-gradient(to bottom, var(--fade));
+        -webkit-mask-composite: source-in;
+        mask-image:
+          linear-gradient(to right, var(--fade)),
+          linear-gradient(to bottom, var(--fade));
+        mask-composite: intersect;
+      }
+      .scene-illustration[hidden] {
+        display: none;
+      }
+
+      .scenario-overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+      }
+
+      .scenario-text {
+        width: 100%;
+        /* JS makes it smaller if it's too long to fit (see fitDescription). */
+        font-size: clamp(0.8rem, calc(var(--scene-size) * 0.036), 0.9rem);
+        line-height: 1.35;
+        text-align: left;
+        color: var(--ink);
+        background: rgba(248, 244, 230, 0.85);
+        padding: 6px 10px;
+        border-radius: var(--radius-md);
+      }
+      /* Circular drag-and-drop zones overlaid on the hero. */
+      .drop-zone {
+        position: absolute;
+        bottom: 8px;
+        /* 76px on a phone, up to 90px on a big screen */
+        width: clamp(72px, calc(var(--scene-size) * 0.21), 90px);
+        height: clamp(72px, calc(var(--scene-size) * 0.21), 90px);
+        border-radius: 999px;
+        border: 2px solid var(--ink);
+        background: rgba(248, 244, 230, 0.92);
+        color: var(--ink);
+        font-size: 0.6rem;
+        font-weight: 800;
+        line-height: 1.2;
+        text-align: center;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: clamp(4px, calc(var(--scene-size) * 0.04 - 10px), 10px);
+        box-shadow: var(--comic-shadow-sm);
+        pointer-events: auto;
+        cursor: pointer;
+        transition:
+          background 0.15s ease,
+          transform 0.12s ease,
+          box-shadow 0.12s ease;
+      }
+
+      .escape-zone {
+        right: 12px;
+      }
+
+      /* Shown only when a combination item is active/dragged (toggled in JS). */
+      .deconstruct-zone {
+        left: 12px;
+        display: none;
+      }
+      .deconstruct-zone.visible {
+        display: flex;
+      }
+
+      /* "Armed" glow invites a drop when an eligible item is active. */
+      .drop-zone.armed {
+        box-shadow:
+          0 0 0 3px var(--accent-glow),
+          var(--comic-shadow-sm);
+      }
+
+      .drop-zone.drop-hover {
+        background: var(--sand);
+        transform: scale(1.07);
+      }
+
+      /* Spent "take apart" zone: shown, but greyed and non-interactive. */
+      .drop-zone.disabled {
+        opacity: 0.5;
+        filter: grayscale(0.5);
+        cursor: not-allowed;
+        pointer-events: none;
+        box-shadow: var(--comic-shadow-sm);
+      }
+
+      .zone-count {
+        display: block;
+        margin-top: 3px;
+        font-size: 0.92em;
+        opacity: 0.85;
+      }
+
+      /* Narrow inventory (body.compact is set in JS, see updateCompact): the
+         inventory pills are tightened so they're less cramped. */
+      .compact .item-pill {
+        min-width: 112px;
+        padding: 4px 7px 4px 9px;
+        gap: 2px;
+      }
+      .compact .pill-top-row {
+        gap: 5px;
+      }
+      .compact .pill-name {
+        font-size: 0.74rem;
+      }
+      .compact .pill-info-btn {
+        width: 19px;
+        height: 19px;
+        font-size: 0.66rem;
+      }
+
+      /* 3. Free-Form Drag-and-Drop Inventory Area: as wide as the scene, and fills
+         the height that is left */
+      .inventory-panel {
+        flex: 1 1 0;
+        min-height: 0;
+        /* 260px is the least that holds two columns of items. The scene is only
+           narrower than that on very short screens. */
+        width: max(var(--scene-size), min(260px, var(--center-max-w)));
+        /* Keeps the items' growing z-indexes below the verdict and modals. */
+        isolation: isolate;
+        display: flex;
+        flex-direction: column;
+      }
+
+      @media (orientation: landscape) and (max-height: 500px) {
+        .play-area {
+          flex-direction: row;
+          align-items: stretch;
+        }
+        .scene-column {
+          width: var(--scene-size);
+        }
+        .inventory-panel {
+          flex: 0 0 auto;
+          width: min(360px, calc(var(--center-max-w) - var(--scene-size) - var(--gap)));
+        }
+      }
+
+      /* Very short phones: the scene is tiny, so give the items the full width. */
+      @media (orientation: portrait) and (max-width: 430px) and (max-height: 600px) {
+        .scene-column,
+        .inventory-panel {
+          width: var(--center-max-w);
+        }
+      }
+
+      .canvas-title {
+        position: absolute;
+        top: 8px;
+        left: 10px;
+        z-index: 0;
+        font-size: 0.82rem;
+        font-weight: 800;
+        color: var(--ink);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        background: rgba(248, 244, 230, 0.82);
+        padding: 2px 9px;
+        border-radius: 999px;
+        pointer-events: none;
+      }
+
+      .freeform-canvas {
+        flex: 1;
+        min-height: 0;
+        width: 100%;
+        position: relative;
+        overflow: hidden;
+        border-radius: var(--radius-md);
+        background:
+          radial-gradient(rgba(34, 48, 60, 0.16) 1px, transparent 1px),
+          rgba(34, 48, 60, 0.06);
+        background-size: 20px 20px;
+      }
+
+      .canvas-watermark {
+        position: absolute;
+        bottom: 8px;
+        right: 10px;
+        font-size: 0.68rem;
+        color: var(--color-text-light);
+        pointer-events: none;
+      }
+
+      /* Compact Horizontal Item Pill/Chip */
+      .item-pill {
+        position: absolute;
+        left: 0;
+        top: 0;
+        display: inline-flex;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: center;
+        gap: 3px;
+        padding: 3px 9px 3px 11px;
+        min-width: 148px;
+        max-width: 225px;
+        border-radius: 999px;
+        background: var(--cream);
+        border: 2px solid var(--ink);
+        box-shadow: var(--comic-shadow-sm);
+        cursor: grab;
+        touch-action: none;
+        transition:
+          border-color 0.14s ease,
+          box-shadow 0.14s ease,
+          background 0.14s ease;
+      }
+
+      .item-pill.is-combined {
+        border-radius: 16px;
+        padding: 3px 9px 3px 11px;
+      }
+
+      .item-pill:hover {
+        background: var(--sky-light);
+      }
+
+      .item-pill.selected {
+        border-color: var(--ocean);
+        box-shadow:
+          0 0 0 2px var(--accent-glow),
+          var(--comic-shadow-sm);
+        background: var(--sky-light);
+      }
+
+      .item-pill.drop-hover {
+        border-color: var(--palm);
+        box-shadow:
+          0 0 0 3px var(--win-glow),
+          var(--comic-shadow-sm);
+        background: #d7ead1;
+      }
+
+      .item-pill.is-dragging {
+        cursor: grabbing;
+        opacity: 0.95;
+        box-shadow: var(--comic-shadow);
+        border-color: var(--ocean);
+      }
+
+      .pill-top-row {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        min-width: 0;
+      }
+
+      .pill-name {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--ink);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        flex: 1;
+      }
+
+      .pill-info-btn {
+        width: 22px;
+        height: 22px;
+        border-radius: 999px;
+        padding: 0;
+        display: inline-grid;
+        place-items: center;
+        font-size: 0.72rem;
+        font-weight: 800;
+        font-style: italic;
+        font-family: Georgia, serif;
+        background: var(--ocean);
+        border: 1.5px solid var(--ink);
+        color: var(--card);
+        box-shadow: none;
+        flex-shrink: 0;
+      }
+
+      .pill-info-btn:hover {
+        background: var(--palm);
+        color: var(--card);
+      }
+
+      @keyframes mergePop {
+        0% {
+          transform: scale(0.65);
+        }
+        70% {
+          transform: scale(1.08);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      .item-pill.just-merged {
+        animation: mergePop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      /* Combining puff/cloud loading indicator */
+      .merge-puff {
+        position: absolute;
+        z-index: 40;
+        pointer-events: none;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+        animation: puffDrift 1.1s ease-in-out infinite;
+      }
+
+      .puff-icon {
+        font-size: 2.1rem;
+        line-height: 1;
+        filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3));
+        animation: puffPulse 0.75s ease-in-out infinite;
+      }
+
+      .puff-dots {
+        display: flex;
+        gap: 4px;
+      }
+
+      .puff-dots i {
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        background: var(--ocean);
+        border: 1.5px solid var(--ink);
+        animation: puffBounce 0.7s ease-in-out infinite;
+      }
+      .puff-dots i:nth-child(2) {
+        animation-delay: 0.12s;
+      }
+      .puff-dots i:nth-child(3) {
+        animation-delay: 0.24s;
+      }
+
+      @keyframes puffDrift {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-5px);
+        }
+      }
+
+      @keyframes puffPulse {
+        0%,
+        100% {
+          transform: scale(0.9) rotate(-5deg);
+        }
+        50% {
+          transform: scale(1.15) rotate(5deg);
+        }
+      }
+
+      @keyframes puffBounce {
+        0%,
+        100% {
+          transform: translateY(0);
+          opacity: 0.5;
+        }
+        50% {
+          transform: translateY(-4px);
+          opacity: 1;
+        }
+      }
+
+      /* Primary action button (used by the escape confirmation modal). */
+      .btn-victory {
+        background: var(--sand);
+        color: var(--ink);
+        border: 2px solid var(--ink);
+        padding: 7px 12px;
+        font-size: 0.78rem;
+        font-weight: 800;
+        box-shadow: var(--comic-shadow-sm);
+      }
+
+      .btn-victory:hover:not(:disabled) {
+        background: #f0d8a0;
+      }
+
+      /* The escape modal's result step */
+      .verdict-story {
+        font-size: 0.92rem;
+        line-height: 1.48;
+        color: var(--text-main);
+      }
+
+      .verdict-share {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 12px;
+        padding-top: 10px;
+        border-top: 1.5px solid var(--ink);
+      }
+
+      .verdict-share p {
+        flex: 1 1 220px;
+        margin: 0;
+        font-size: 0.95rem;
+        font-weight: 700;
+        line-height: 1.4;
+      }
+
+      .verdict-share button {
+        min-height: 44px;
+      }
+
+      /* Modals (Progress Info Modal & Item Detail Modal) */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(26, 36, 45, 0.55);
+        backdrop-filter: blur(6px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 300;
+      }
+
+      .modal-backdrop.open {
+        display: flex;
+      }
+
+      .modal-card {
+        width: 100%;
+        max-width: 460px;
+        background: var(--paper);
+        color: var(--ink);
+        border: 2px solid var(--ink);
+        border-radius: var(--radius-lg);
+        padding: 20px;
+        box-shadow: var(--comic-shadow);
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 2px solid var(--ink);
+        padding-bottom: 10px;
+        gap: 10px;
+      }
+
+      .modal-header h2 {
+        font-size: 1.05rem;
+        font-weight: 800;
+        color: var(--ink);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .more-games h3 {
+        margin: 0 0 8px;
+        font-size: 0.95rem;
+      }
+
+      .more-games ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        max-height: min(260px, 40vh);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        background: var(--card);
+        border: 2px solid var(--ink);
+        border-radius: var(--radius-md);
+      }
+
+      .more-games li + li {
+        border-top: 1px solid var(--ink);
+      }
+
+      .more-games a {
+        display: flex;
+        align-items: center;
+        min-height: 48px;
+        padding: 8px 14px;
+        color: var(--ink);
+        font-weight: 700;
+        text-decoration: none;
+      }
+
+      .more-games a:hover,
+      .more-games a:focus-visible {
+        background: var(--sky-light);
+      }
+
+      /* Item Detail Modal Specifics */
+      .item-detail-hero {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        background: var(--card);
+        border: 2px solid var(--ink);
+        border-radius: var(--radius-md);
+        padding: 14px;
+      }
+
+      .item-detail-emoji {
+        font-size: 2.6rem;
+        line-height: 1;
+      }
+
+      .item-detail-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .item-detail-traits {
+        font-size: 0.9rem;
+        color: var(--text-main);
+        line-height: 1.4;
+      }
+
+      .item-detail-recipe {
+        background: var(--sky-light);
+        border: 1.5px solid var(--ink);
+        border-radius: var(--radius-md);
+        padding: 10px 12px;
+        font-size: 0.84rem;
+        color: var(--ink);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      /* Escape confirmation modal */
+      .confirm-text {
+        font-size: 1rem;
+        line-height: 1.5;
+        color: var(--ink);
+      }
+
+      .confirm-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+      }
+
+      /* The escape card has three steps (data-step): ask to confirm, wait
+         with a puff like combining does, then show the result. */
+      .escape-card .escape-ask,
+      .escape-card .escape-wait,
+      .escape-card .escape-result,
+      .escape-card .escape-close {
+        display: none;
+      }
+      .escape-card[data-step="ask"] .escape-ask,
+      .escape-card[data-step="result"] .escape-result {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .escape-card[data-step="result"] .escape-close {
+        display: inline-flex;
+        flex-shrink: 0;
+        white-space: nowrap;
+      }
+      /* While escaping, the escape card takes the inventory's place, and the
+         description steps aside to give it room. */
+      .escape-card {
+        display: none;
+      }
+      .escaping .freeform-canvas,
+      .escaping .scenario-desc {
+        display: none;
+      }
+      .escaping .drop-zone {
+        visibility: hidden;
+      }
+      /* In portrait, the win/loss result uses the full width for its text. */
+      @media (orientation: portrait) {
+        .escape-result .inventory-panel {
+          width: var(--center-max-w);
+        }
+      }
+      .escape-card .modal-header {
+        padding-bottom: 8px;
+      }
+      .escape-card .modal-header h2 {
+        font-size: 1rem;
+      }
+      .escape-card .verdict-story {
+        font-size: 0.88rem;
+        line-height: 1.42;
+      }
+      .escape-card .verdict-share {
+        padding-top: 8px;
+      }
+      .escape-card .verdict-share p {
+        font-size: 0.9rem;
+      }
+      .escaping .escape-card {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        overflow-y: auto; /* long endings scroll */
+        overscroll-behavior: contain;
+        padding: 14px 16px;
+        background: var(--paper);
+        color: var(--ink);
+        border: 2px solid var(--ink);
+        border-radius: var(--radius-md);
+        box-shadow: var(--comic-shadow-sm);
+      }
+      .escape-card[data-step="wait"] .escape-wait {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        padding: 18px 0 10px;
+        font-size: 0.95rem;
+        color: var(--ink);
+      }
+      .escape-wait .puff-icon {
+        font-size: 2.6rem;
+      }
+      .escaping .escape-card.win {
+        border-color: var(--palm);
+        background: #eaf3e6;
+      }
+      .escape-card.win h2 {
+        color: var(--palm);
+      }
+      .escaping .escape-card.fail {
+        border-color: var(--fail);
+        background: #f8e7e7;
+      }
+      .escape-card.fail h2 {
+        color: var(--fail);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- 1. Full-Width Top Header -->
+      <header>
+        <a class="btn-help" href="how-to-play.html" aria-label="How to play">
+          <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+            <path
+              d="M8 8.2a3.1 3.1 0 1 1 4.4 2.8c-.9.4-1.4 1.1-1.4 2v.8"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+            />
+            <circle cx="11" cy="17.3" r="1.5" fill="currentColor" />
+          </svg>
+        </a>
+        <div class="brand">
+          <h1>Escapable</h1>
+        </div>
+        <button
+          class="btn-menu"
+          type="button"
+          aria-label="Menu"
+          onclick="openInfoModal()"
+        >
+          <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+            <path
+              d="M3 5h16M3 11h16M3 17h16"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+            />
+          </svg>
+        </button>
+      </header>
+
+      <!-- Scenario name, with links to the games before and after it -->
+      <nav class="scenario-nav" aria-label="Games">
+        <a id="previousGame" aria-label="Previous game">
+          <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+            <path
+              d="M14 4l-7 7 7 7"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </a>
+        <h2 class="scenario-title" id="scenarioTitle"></h2>
+        <a id="nextGame" aria-label="Next game">
+          <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+            <path
+              d="M8 4l7 7-7 7"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </a>
+      </nav>
+
+      <div class="workspace">
+        <aside class="ad-space side-ad" aria-label="Advertisement">Ad</aside>
+
+        <div class="play-area">
+          <!-- 2. 3:2 Interactive Scenario Banner, description below -->
+          <div class="scene-column">
+            <div class="scenario-banner" id="sceneDropZone">
+              <img
+                id="heroImage"
+                alt=""
+                class="scene-illustration"
+                onerror="this.hidden = true"
+              />
+              <div class="scenario-overlay">
+                <div
+                  class="drop-zone deconstruct-zone"
+                  id="deconstructZone"
+                  onclick="
+                    event.stopPropagation();
+                    handleDeconstructZoneTap();
+                  "
+                >
+                  <span
+                    >Drag item here to take apart<span
+                      class="zone-count"
+                      id="deconstructCount"
+                    ></span
+                  ></span>
+                </div>
+                <div
+                  class="drop-zone escape-zone"
+                  id="escapeZone"
+                  onclick="
+                    event.stopPropagation();
+                    handleEscapeZoneTap();
+                  "
+                >
+                  <span>Drag item here to escape</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="scenario-desc" id="scenarioDesc">
+              <p class="scenario-text" id="scenarioText"></p>
+            </div>
+          </div>
+
+          <!-- 3. Free-Form Drag-and-Drop Inventory Area -->
+          <div class="inventory-panel">
+            <div
+              class="freeform-canvas"
+              id="freeformCanvas"
+              onclick="handleCanvasBackgroundClick(event)"
+            >
+              <h2 class="canvas-title">Inventory</h2>
+              <span class="canvas-watermark"
+                >Drag freely • Drop onto another item to combine</span
+              >
+            </div>
+
+            <!-- Escape attempt: replaces the inventory (body.escaping) -->
+            <section
+              class="escape-card"
+              id="escapeCard"
+              data-step="ask"
+              aria-labelledby="confirmTitle"
+            >
+              <div class="modal-header">
+                <h2 id="confirmTitle">🎒 Final Answer?</h2>
+                <button type="button" class="escape-close" onclick="cancelEscape()">
+                  ✕ Close
+                </button>
+              </div>
+
+              <!-- Step 1: ask -->
+              <div class="escape-ask">
+                <div class="confirm-text" id="confirmEscapeText"></div>
+                <div class="confirm-actions">
+                  <button type="button" onclick="cancelEscape()">No, go back</button>
+                  <button class="btn-victory" type="button" onclick="confirmEscape()">
+                    🚀 Yes, escape!
+                  </button>
+                </div>
+              </div>
+
+              <!-- Step 2: wait -->
+              <div class="escape-wait" role="status">
+                <span class="puff-icon" aria-hidden="true">💨</span>
+                <span class="puff-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span>Trying the <strong id="escapeWaitName"></strong>…</span>
+              </div>
+
+              <!-- Step 3: result -->
+              <div class="escape-result">
+                <div class="verdict-story" id="verdictStory"></div>
+                <div class="verdict-share">
+                  <p id="verdictSharable"></p>
+                  <button type="button" id="copySharableBtn" onclick="copySharable()">
+                    Copy to clipboard
+                  </button>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <aside class="ad-space side-ad" aria-label="Advertisement">Ad</aside>
+      </div>
+
+      <aside class="ad-space bottom-ad" aria-label="Advertisement">Ad</aside>
+    </div>
+
+    <!-- Game Progress Info Modal -->
+    <div
+      class="modal-backdrop"
+      id="infoModal"
+      onclick="handleModalBackdropClick(event, 'infoModal')"
+    >
+      <div
+        class="modal-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="infoModalTitle"
+      >
+        <div class="modal-header">
+          <h2 id="infoModalTitle">ℹ️ Escape Progress & Info</h2>
+          <button type="button" onclick="closeInfoModal()">✕ Close</button>
+        </div>
+
+        <div class="more-games">
+          <h3 id="moreGamesTitle">More scenarios</h3>
+          <ul
+            id="moreGamesList"
+            tabindex="0"
+            aria-labelledby="moreGamesTitle"
+          ></ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Item Detail Modal (opened via item's 'i' button) -->
+    <div
+      class="modal-backdrop"
+      id="itemDetailModal"
+      onclick="handleModalBackdropClick(event, 'itemDetailModal')"
+    >
+      <div
+        class="modal-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="itemDetailTitle"
+      >
+        <div class="modal-header">
+          <h2 id="itemDetailTitle">Item Details</h2>
+          <button type="button" onclick="closeItemDetailModal()">
+            ✕ Close
+          </button>
+        </div>
+        <div class="item-detail-hero">
+          <div class="item-detail-emoji" id="itemDetailEmoji">🥥</div>
+          <div class="item-detail-meta">
+            <div class="item-detail-traits" id="itemDetailTraits">
+              Hard shell • Fibrous husk
+            </div>
+          </div>
+        </div>
+        <div
+          class="item-detail-recipe"
+          id="itemDetailRecipe"
+          style="display: none"
+        ></div>
+      </div>
+    </div>
+
+    <script src="scenarios.js"></script>
+    <!-- Game data for this scenario (must load before the main script) -->
+    <script>
+      function showMissingScenario() {
+        document.body.textContent = `No scenario found for "${SCENARIO_ID}".`;
+      }
+      document.write(
+        `<script src="${ASSET_PREFIX}-data.js" onerror="showMissingScenario()"><\/script>`,
+      );
+    </script>
+    <script>
+      let items = [];
+      let selectedId = null;
+      let lastMergedId = null;
+      let historyStack = [];
+      let topZIndex = 10;
+
+      // Lookups built from the scenario data. Recipe keys are re-sorted here, so
+      // a pair works whichever way round it was written.
+      const recipeKey = (aliasA, aliasB) => [aliasA, aliasB].sort().join("|");
+      const itemsByAlias = new Map(
+        SCENARIO.items.map((item) => [item.alias, item]),
+      );
+      const recipes = new Map(
+        Object.entries(SCENARIO.recipes).map(([pair, result]) => [
+          recipeKey(...pair.split("|")),
+          result,
+        ]),
+      );
+
+      let dragState = null;
+
+      const MAX_DECONSTRUCTS = 3;
+      let deconstructsRemaining = MAX_DECONSTRUCTS;
+
+      function makeId() {
+        return crypto.randomUUID
+          ? crypto.randomUUID()
+          : Math.random().toString(36).slice(2);
+      }
+
+      function initGame() {
+        document.title = `Escapable — ${SCENARIO.title}`;
+        const heroImage = document.getElementById("heroImage");
+        heroImage.src = `${ASSET_PREFIX}-hero.${SCENARIO.heroFormat || "jpeg"}`;
+        heroImage.alt = SCENARIO.title;
+        document.getElementById("scenarioTitle").textContent = SCENARIO.title;
+        document.getElementById("scenarioText").innerHTML =
+          SCENARIO.description;
+        fitDescription();
+        updateCompact();
+        resetIsland(true);
+        renderMoreGames();
+        renderScenarioNav();
+      }
+
+      // If the description would leave the inventory shorter than this, its
+      // text gets smaller, half a pixel at a time, down to MIN_DESC_FONT_PX.
+      const MIN_INVENTORY_H = 190;
+      const MIN_INVENTORY_H_SHORT = 150; // keep in step with the CSS for short phones
+      const SHORT_PHONE = matchMedia("(orientation: portrait) and (max-height: 600px)");
+      const MIN_DESC_FONT_PX = 11;
+      function fitDescription() {
+        if (isEscaping()) return; // the description is hidden
+        const text = document.getElementById("scenarioText");
+        const panel = document.querySelector(".inventory-panel");
+        text.style.fontSize = "";
+        const minInventory = SHORT_PHONE.matches ? MIN_INVENTORY_H_SHORT : MIN_INVENTORY_H;
+        let size = parseFloat(getComputedStyle(text).fontSize);
+        while (panel.offsetHeight < minInventory && size > MIN_DESC_FONT_PX) {
+          size = Math.max(MIN_DESC_FONT_PX, size - 0.5);
+          text.style.fontSize = `${size}px`;
+        }
+      }
+
+      // Narrow or short inventories get smaller pills.
+      const isCompact = () => document.body.classList.contains("compact");
+      function updateCompact() {
+        const canvas = document.getElementById("freeformCanvas");
+        document.body.classList.toggle(
+          "compact",
+          canvas.offsetWidth < 400 || canvas.offsetHeight < 200,
+        );
+      }
+
+      // Lay out any number of starting items in a grid that fits the canvas.
+      function getInitialPositions(count) {
+        const canvas = document.getElementById("freeformCanvas");
+        const rect = canvas.getBoundingClientRect();
+        const w = rect.width || 360;
+        const h = rect.height || 220;
+
+        // Compact pills are smaller (see .compact in the styles), so pack them
+        // tighter to fit two columns.
+        const compact = isCompact();
+        const pillW = compact ? 112 : 170;
+        const pillH = compact ? 34 : 56;
+        const padX = compact ? 6 : Math.max(10, Math.min(36, w * 0.05));
+        const padTop = compact
+          ? Math.max(28, Math.min(40, h * 0.12))
+          : Math.max(38, Math.min(48, h * 0.14)); // clear the label
+        const padBottom = compact ? 6 : 12;
+        const gapX = compact ? 2 : 14;
+
+        // As many columns as fit (1–2 keeps pills readable on phones).
+        const cols = Math.max(
+          1,
+          Math.min(2, Math.floor((w - padX * 2 + gapX) / (pillW + gapX))),
+        );
+        const rows = Math.max(1, Math.ceil(count / cols));
+
+        const colStep = cols > 1 ? (w - padX * 2 - pillW) / (cols - 1) : 0;
+        const usableH = Math.max(pillH, h - padTop - padBottom - pillH);
+        // In a narrow canvas two long names don't fit side by side, so the right
+        // column sits half a row lower.
+        const offset = cols > 1 && w < 300 ? 0.5 : 0;
+        const rowStep = rows > 1 ? usableH / (rows - 1 + offset) : 0;
+
+        const positions = [];
+        for (let i = 0; i < count; i++) {
+          const c = i % cols;
+          const r = Math.floor(i / cols);
+          const jitter = offset ? 0 : (r % 2) * 8; // slight stagger between rows
+          positions.push({
+            x: padX + c * colStep + jitter,
+            y: padTop + (r + c * offset) * rowStep,
+          });
+        }
+        return positions;
+      }
+
+      function resetIsland(silent = false) {
+        clearPendingMerges();
+        const positions = getInitialPositions(SCENARIO.initialItems.length);
+        items = SCENARIO.initialItems.map((alias, idx) => ({
+          id: makeId(),
+          x: positions[idx].x,
+          y: positions[idx].y,
+          zIndex: idx + 1,
+          parents: null,
+          parentSnapshots: null,
+          ...itemsByAlias.get(alias),
+        }));
+        topZIndex = items.length + 2;
+        selectedId = null;
+        lastMergedId = null;
+        historyStack = [];
+        deconstructsRemaining = MAX_DECONSTRUCTS;
+        updateUI();
+      }
+
+      function saveHistory() {
+        historyStack.push(JSON.parse(JSON.stringify(items)));
+      }
+
+      // Previous and next follow the order in scenarios.js and wrap around.
+      function renderScenarioNav() {
+        const index = Math.max(
+          0,
+          SCENARIOS.findIndex(({ id }) => id === SCENARIO_ID),
+        );
+        // The list doesn't loop: hide the arrow when there's no game that way.
+        const linkTo = (elementId, position) => {
+          const link = document.getElementById(elementId);
+          const scenario = SCENARIOS[position];
+          link.hidden = !scenario;
+          if (!scenario) return link.removeAttribute("href");
+          link.href = `game.html?id=${scenario.id}`;
+          link.title = scenario.title;
+        };
+        linkTo("previousGame", index - 1);
+        linkTo("nextGame", index + 1);
+      }
+
+      function renderMoreGames() {
+        const links = SCENARIOS.filter(({ id }) => id !== SCENARIO_ID).map(
+          ({ id, title }) => {
+            const link = document.createElement("a");
+            link.href = `game.html?id=${id}`;
+            link.textContent = title;
+            const row = document.createElement("li");
+            row.append(link);
+            return row;
+          },
+        );
+        document.getElementById("moreGamesList").replaceChildren(...links);
+      }
+
+      function openInfoModal() {
+        document.getElementById("infoModal").classList.add("open");
+      }
+
+      function closeInfoModal() {
+        document.getElementById("infoModal").classList.remove("open");
+      }
+
+      function openItemDetailModal(item) {
+        if (!item) return;
+        document.getElementById("itemDetailTitle").textContent = item.name;
+        document.getElementById("itemDetailEmoji").style.display = "none";
+        document.getElementById("itemDetailTraits").textContent = item.traits;
+
+        const recipeBox = document.getElementById("itemDetailRecipe");
+        if (item.parents && item.parents.length === 2) {
+          recipeBox.style.display = "flex";
+          recipeBox.innerHTML = `<strong>Combined from:</strong> ${item.parents[0].name} + ${item.parents[1].name}`;
+        } else {
+          recipeBox.style.display = "none";
+        }
+
+        document.getElementById("itemDetailModal").classList.add("open");
+      }
+
+      function closeItemDetailModal() {
+        document.getElementById("itemDetailModal").classList.remove("open");
+      }
+
+      function handleModalBackdropClick(e, modalId) {
+        if (e.target.id === modalId) {
+          document.getElementById(modalId).classList.remove("open");
+        }
+      }
+
+      function clampPosition(x, y, pillWidth = 175, pillHeight = 52) {
+        const canvas = document.getElementById("freeformCanvas");
+        const rect = canvas.getBoundingClientRect();
+        const maxX = Math.max(8, rect.width - pillWidth - 8);
+        const maxY = Math.max(8, rect.height - pillHeight - 8);
+        return {
+          x: Math.min(Math.max(8, x), maxX),
+          y: Math.min(Math.max(8, y), maxY),
+        };
+      }
+
+      function clampAllItemsIntoCanvas() {
+        // The inventory is hidden while escaping: keep positions as they are.
+        if (!document.getElementById("freeformCanvas").offsetWidth) return;
+        items.forEach((item) => {
+          const el = document.querySelector(`[data-item-id="${item.id}"]`);
+          const w = el ? el.offsetWidth : 175;
+          const h = el ? el.offsetHeight : 54;
+          const clamped = clampPosition(item.x, item.y, w, h);
+          item.x = clamped.x;
+          item.y = clamped.y;
+          if (el) {
+            el.style.transform = `translate3d(${item.x}px, ${item.y}px, 0)`;
+          }
+        });
+      }
+
+      function mergeItems(sourceId, targetId) {
+        if (sourceId === targetId) return;
+        const sourceIdx = items.findIndex((it) => it.id === sourceId);
+        const targetIdx = items.findIndex((it) => it.id === targetId);
+        if (sourceIdx === -1 || targetIdx === -1) return;
+
+        const itemA = items[sourceIdx];
+        const itemB = items[targetIdx];
+
+        // Path matters: the order things are built in changes later pairs.
+        // Pairs with no recipe become Useless Junk.
+        const recipeResult = itemsByAlias.get(
+          recipes.get(recipeKey(itemA.alias, itemB.alias)),
+        );
+        const resultData = recipeResult || SCENARIO.uselessJunk;
+
+        saveHistory();
+
+        const clamped = clampPosition(itemB.x, itemB.y, 185, 62);
+        topZIndex += 1;
+
+        const newItem = {
+          id: makeId(),
+          x: clamped.x,
+          y: clamped.y,
+          zIndex: topZIndex,
+          parents: [
+            { name: itemA.name, alias: itemA.alias },
+            { name: itemB.name, alias: itemB.alias },
+          ],
+          parentSnapshots: [
+            JSON.parse(JSON.stringify(itemA)),
+            JSON.parse(JSON.stringify(itemB)),
+          ],
+          ...resultData,
+        };
+
+        // Remove the two inputs now and show a "combining" puff while the
+        // result brews for a short, randomized delay.
+        items = items.filter((it) => it.id !== sourceId && it.id !== targetId);
+        selectedId = null;
+        updateUI();
+
+        ensureAudio(); // unlock audio within this user gesture (for iOS)
+        const delay = Math.random() * 1400; // 0–1400ms
+        const rising = startRisingTone(delay); // anticipation sweep
+        activeTones.push(rising);
+        showMergePuff(clamped.x, clamped.y, delay, () => {
+          activeTones = activeTones.filter((t) => t !== rising);
+          stopRisingTone(rising);
+          items.push(newItem);
+          selectedId = newItem.id;
+          lastMergedId = newItem.id;
+          updateUI();
+          playChirp();
+        });
+      }
+
+      // --- Combining puff indicator + chirp -----------------------------
+      let pendingMergeTimers = [];
+      let activeTones = [];
+
+      function showMergePuff(x, y, delay, onDone) {
+        const canvas = document.getElementById("freeformCanvas");
+        const puff = document.createElement("div");
+        puff.className = "merge-puff";
+        puff.style.left = `${x + 52}px`;
+        puff.style.top = `${y - 4}px`;
+        puff.innerHTML =
+          '<span class="puff-icon">💨</span>' +
+          '<span class="puff-dots"><i></i><i></i><i></i></span>';
+        canvas.appendChild(puff);
+
+        const timer = setTimeout(() => {
+          pendingMergeTimers = pendingMergeTimers.filter((t) => t !== timer);
+          puff.remove();
+          onDone();
+        }, delay);
+        pendingMergeTimers.push(timer);
+      }
+
+      function clearPendingMerges() {
+        pendingMergeTimers.forEach(clearTimeout);
+        pendingMergeTimers = [];
+        activeTones.forEach(stopRisingTone);
+        activeTones = [];
+        document
+          .querySelectorAll(".merge-puff")
+          .forEach((el) => el.remove());
+      }
+
+      let audioCtx = null;
+      function ensureAudio() {
+        try {
+          if (!audioCtx)
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+        } catch (e) {
+          /* audio unavailable */
+        }
+      }
+
+      // Continuously rising tone played while the result "brews". It sweeps
+      // upward across the whole wait so the pitch peaks just as the result
+      // lands and the chirp resolves it.
+      function startRisingTone(durationMs) {
+        if (!audioCtx) return null;
+        try {
+          const now = audioCtx.currentTime;
+          const dur = durationMs / 1000;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(280, now);
+          osc.frequency.exponentialRampToValueAtTime(900, now + dur);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.04, now + 0.05); // gentle fade-in
+          osc.connect(gain).connect(audioCtx.destination);
+          osc.start(now);
+          return { osc, gain };
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function stopRisingTone(handle) {
+        if (!handle || !audioCtx) return;
+        try {
+          const now = audioCtx.currentTime;
+          handle.gain.gain.cancelScheduledValues(now);
+          handle.gain.gain.setValueAtTime(handle.gain.gain.value, now);
+          handle.gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
+          handle.osc.stop(now + 0.07);
+        } catch (e) {
+          /* ignore */
+        }
+      }
+
+      // Cheerful ascending three-note chirp, synthesized (no audio file).
+      function playChirp() {
+        if (!audioCtx) return;
+        try {
+          const now = audioCtx.currentTime;
+          [660, 880, 1180].forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.value = freq;
+            const t = now + i * 0.075;
+            gain.gain.setValueAtTime(0, t);
+            gain.gain.linearRampToValueAtTime(0.18, t + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+            osc.connect(gain).connect(audioCtx.destination);
+            osc.start(t);
+            osc.stop(t + 0.2);
+          });
+        } catch (e) {
+          /* ignore */
+        }
+      }
+
+      function isDeconstructable(item) {
+        return Boolean(item && item.parentSnapshots);
+      }
+
+      function deconstructItem(id) {
+        if (deconstructsRemaining <= 0) return; // limited to 3 per game
+        const idx = items.findIndex((it) => it.id === id);
+        if (idx === -1) return;
+        const combinedItem = items[idx];
+        if (
+          !combinedItem.parentSnapshots ||
+          combinedItem.parentSnapshots.length !== 2
+        )
+          return;
+
+        saveHistory();
+        deconstructsRemaining -= 1;
+
+        const [parentA, parentB] = combinedItem.parentSnapshots;
+        const posA = clampPosition(
+          combinedItem.x - 26,
+          combinedItem.y - 18,
+          175,
+          56,
+        );
+        const posB = clampPosition(
+          combinedItem.x + 28,
+          combinedItem.y + 34,
+          175,
+          56,
+        );
+
+        topZIndex += 2;
+        const restoredA = {
+          ...parentA,
+          id: makeId(),
+          x: posA.x,
+          y: posA.y,
+          zIndex: topZIndex - 1,
+        };
+        const restoredB = {
+          ...parentB,
+          id: makeId(),
+          x: posB.x,
+          y: posB.y,
+          zIndex: topZIndex,
+        };
+
+        items.splice(idx, 1, restoredA, restoredB);
+        selectedId = null;
+        lastMergedId = null;
+        updateUI();
+      }
+
+      // Step 3 of the escape card: show what happened.
+      function showEscapeResult(item) {
+        const won = item.verdict.solved;
+        setEscapeStep("result", won ? "win" : "fail");
+        document.getElementById("confirmTitle").textContent = won
+          ? `✅ Escape Successful! (${item.name})`
+          : `❌ Failed (${item.name})`;
+        document.getElementById("verdictStory").textContent =
+          item.verdict.message;
+        document.getElementById("verdictSharable").textContent =
+          item.verdict.sharable;
+        document.getElementById("copySharableBtn").textContent =
+          "Copy to clipboard";
+        fitEscapeResult();
+      }
+
+      // Shrink the picture just enough for the whole result to fit under it,
+      // down to MIN_RESULT_SCENE_H. The card keeps its width.
+      const MIN_RESULT_SCENE_H = 80;
+      function fitEscapeResult() {
+        const banner = document.getElementById("sceneDropZone");
+        const card = document.getElementById("escapeCard");
+        banner.style.width = banner.style.height = "";
+        if (card.dataset.step !== "result" || !isEscaping()) return;
+        const overflow = card.scrollHeight - card.clientHeight;
+        if (overflow <= 0) return;
+        const height = Math.max(
+          MIN_RESULT_SCENE_H,
+          banner.offsetHeight - overflow - 2,
+        );
+        banner.style.height = `${height}px`;
+        banner.style.width = `${(height * 3) / 2}px`; // keep it 3:2
+      }
+
+      async function copySharable() {
+        const text = document.getElementById("verdictSharable").textContent;
+        let copied = true;
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          // The clipboard API is missing on insecure pages; use the old way.
+          const field = document.createElement("textarea");
+          field.value = text;
+          document.body.appendChild(field);
+          field.select();
+          copied = document.execCommand("copy");
+          field.remove();
+        }
+        document.getElementById("copySharableBtn").textContent = copied
+          ? "Copied!"
+          : "Couldn't copy";
+      }
+
+      let pendingEscapeItem = null;
+      let escapeTimer = null;
+      let escapeTone = null;
+
+      // The escape card's step: "ask", "wait" or "result" (see .escape-card).
+      function setEscapeStep(step, outcome = "") {
+        const card = document.getElementById("escapeCard");
+        card.dataset.step = step;
+        document.body.classList.toggle("escape-result", step === "result");
+        card.classList.toggle("win", outcome === "win");
+        card.classList.toggle("fail", outcome === "fail");
+      }
+
+      const isEscaping = () => document.body.classList.contains("escaping");
+
+      // Step 1: the escape card replaces the inventory and asks the player to
+      // confirm before the attempt is scored.
+      function requestEscape(item) {
+        if (!item || isEscaping()) return;
+        pendingEscapeItem = item;
+        setEscapeStep("ask");
+        document.getElementById("confirmTitle").textContent =
+          "🎒 Final Answer?";
+        document.getElementById("confirmEscapeText").innerHTML =
+          `Attempt to escape using the <strong>${item.name}</strong>? Is that your final answer?`;
+        document.body.classList.add("escaping");
+        document.getElementById("escapeCard").scrollTop = 0;
+      }
+
+      // Step 2: a short, randomized wait with the combining puff and rising
+      // tone, then the result in the same card.
+      function confirmEscape() {
+        const item = pendingEscapeItem;
+        if (!item) return;
+        pendingEscapeItem = null;
+        setEscapeStep("wait");
+        document.getElementById("confirmTitle").textContent = "🎒 Escaping…";
+        document.getElementById("escapeWaitName").textContent = item.name;
+
+        ensureAudio(); // unlock audio within this user gesture (for iOS)
+        const delay = 900 + Math.random() * 900; // 0.9–1.8s
+        escapeTone = startRisingTone(delay);
+        escapeTimer = setTimeout(() => {
+          escapeTimer = null;
+          stopRisingTone(escapeTone);
+          escapeTone = null;
+          showEscapeResult(item);
+          if (item.verdict.solved) playChirp();
+        }, delay);
+      }
+
+      function cancelEscape() {
+        clearTimeout(escapeTimer);
+        escapeTimer = null;
+        stopRisingTone(escapeTone);
+        escapeTone = null;
+        pendingEscapeItem = null;
+        // Back to the inventory: lay it out again now that it's visible.
+        document.body.classList.remove("escaping", "escape-result");
+        fitEscapeResult(); // full-size picture again
+        fitDescription();
+        updateCompact();
+        clampAllItemsIntoCanvas();
+      }
+
+      function useSelectedForEscape() {
+        if (!selectedId) return;
+        const item = items.find((it) => it.id === selectedId);
+        if (item) requestEscape(item);
+      }
+
+      function handleEscapeZoneTap() {
+        if (selectedId) useSelectedForEscape();
+      }
+
+      function handleDeconstructZoneTap() {
+        if (!selectedId) return;
+        const item = items.find((it) => it.id === selectedId);
+        if (isDeconstructable(item)) deconstructItem(selectedId);
+      }
+
+      // Show the "take apart" zone only when a combination item is active
+      // (selected) or currently being dragged (forceShow).
+      function updateDeconstructZone(forceShow) {
+        const zone = document.getElementById("deconstructZone");
+        if (!zone) return;
+        const sel = selectedId
+          ? items.find((it) => it.id === selectedId)
+          : null;
+        // Visible whenever a combination item is active/dragged...
+        zone.classList.toggle(
+          "visible",
+          Boolean(forceShow) || isDeconstructable(sel),
+        );
+        // ...but greyed out and non-interactive once the budget is spent.
+        zone.classList.toggle("disabled", deconstructsRemaining <= 0);
+        const count = document.getElementById("deconstructCount");
+        if (count) count.textContent = `(${deconstructsRemaining} left)`;
+      }
+
+      function handleCanvasBackgroundClick(e) {
+        if (e.target.id === "freeformCanvas" && selectedId) {
+          selectedId = null;
+          updateUI();
+        }
+      }
+
+      // While dragging, lift the inventory above the scene and let pills spill
+      // out of the canvas so they can reach the escape zone.
+      function setDragLayer(on) {
+        const panel = document.querySelector(".inventory-panel");
+        const canvas = document.getElementById("freeformCanvas");
+        if (!panel || !canvas) return;
+        if (on) {
+          panel.style.position = "relative";
+          panel.style.zIndex = "60";
+          canvas.style.overflow = "visible";
+        } else {
+          panel.style.position = "";
+          panel.style.zIndex = "";
+          canvas.style.overflow = "";
+        }
+      }
+
+      // Animate a pill back to its pre-drag spot inside the canvas.
+      function slidePillBack(pillEl, item, originX, originY) {
+        item.x = originX;
+        item.y = originY;
+        let finished = false;
+        const done = () => {
+          if (finished) return;
+          finished = true;
+          pillEl.removeEventListener("transitionend", done);
+          pillEl.style.transition = "";
+          setDragLayer(false);
+          updateUI();
+        };
+        pillEl.style.transition =
+          "transform 0.25s cubic-bezier(0.22, 1, 0.36, 1)";
+        requestAnimationFrame(() => {
+          pillEl.style.transform = `translate3d(${originX}px, ${originY}px, 0)`;
+        });
+        pillEl.addEventListener("transitionend", done);
+        setTimeout(done, 350); // fallback if the transform doesn't change
+      }
+
+      function attachPillPointerHandlers(pillEl, item) {
+        pillEl.addEventListener("pointerdown", (e) => {
+          if (e.target.closest(".pill-info-btn")) return;
+          if (e.button !== 0 && e.pointerType === "mouse") return;
+
+          topZIndex += 1;
+          item.zIndex = topZIndex;
+          pillEl.style.zIndex = item.zIndex;
+
+          dragState = {
+            itemId: item.id,
+            item,
+            pillEl,
+            startClientX: e.clientX,
+            startClientY: e.clientY,
+            originX: item.x,
+            originY: item.y,
+            dragging: false,
+            hoveredItemId: null,
+            hoveredEscape: false,
+            hoveredDeconstruct: false,
+          };
+
+          pillEl.setPointerCapture(e.pointerId);
+        });
+
+        pillEl.addEventListener("pointermove", (e) => {
+          if (!dragState || dragState.itemId !== item.id) return;
+
+          const dx = e.clientX - dragState.startClientX;
+          const dy = e.clientY - dragState.startClientY;
+
+          if (!dragState.dragging && Math.hypot(dx, dy) > 6) {
+            dragState.dragging = true;
+            pillEl.classList.add("is-dragging");
+            setDragLayer(true); // lift above the scene + allow leaving the canvas
+            updateDeconstructZone(isDeconstructable(item)); // show if a combo
+          }
+
+          if (!dragState.dragging) return;
+
+          // Free movement so the pill can be dragged up out of the canvas
+          // (e.g. onto the escape zone). Position is reconciled on drop.
+          item.x = dragState.originX + dx;
+          item.y = dragState.originY + dy;
+          pillEl.style.transform = `translate3d(${item.x}px, ${item.y}px, 0)`;
+
+          pillEl.style.pointerEvents = "none";
+          const underEl = document.elementFromPoint(e.clientX, e.clientY);
+          pillEl.style.pointerEvents = "";
+
+          document
+            .querySelectorAll(".drop-hover")
+            .forEach((el) => el.classList.remove("drop-hover"));
+
+          const targetPill = underEl ? underEl.closest(".item-pill") : null;
+          const targetEscape = underEl ? underEl.closest("#escapeZone") : null;
+          const targetDeconstruct = underEl
+            ? underEl.closest("#deconstructZone")
+            : null;
+          dragState.overCanvas = underEl
+            ? Boolean(underEl.closest("#freeformCanvas"))
+            : false;
+
+          dragState.hoveredItemId = null;
+          dragState.hoveredEscape = false;
+          dragState.hoveredDeconstruct = false;
+
+          if (targetPill && targetPill.dataset.itemId !== item.id) {
+            targetPill.classList.add("drop-hover");
+            dragState.hoveredItemId = targetPill.dataset.itemId;
+          } else if (targetDeconstruct) {
+            targetDeconstruct.classList.add("drop-hover");
+            dragState.hoveredDeconstruct = true;
+          } else if (targetEscape) {
+            targetEscape.classList.add("drop-hover");
+            dragState.hoveredEscape = true;
+          }
+        });
+
+        const finishPointer = (e) => {
+          if (!dragState || dragState.itemId !== item.id) return;
+          const current = dragState;
+          dragState = null;
+
+          if (pillEl.hasPointerCapture(e.pointerId)) {
+            pillEl.releasePointerCapture(e.pointerId);
+          }
+
+          pillEl.classList.remove("is-dragging");
+          document
+            .querySelectorAll(".drop-hover")
+            .forEach((el) => el.classList.remove("drop-hover"));
+
+          if (!current.dragging) {
+            selectedId = selectedId === item.id ? null : item.id;
+            updateUI();
+            return;
+          }
+
+          if (current.hoveredItemId) {
+            setDragLayer(false);
+            mergeItems(item.id, current.hoveredItemId);
+          } else if (current.hoveredDeconstruct) {
+            // Dropped on the "take apart" zone → deconstruct it in place.
+            setDragLayer(false);
+            item.x = current.originX;
+            item.y = current.originY;
+            deconstructItem(item.id);
+          } else if (current.hoveredEscape) {
+            // Dropped on the escape zone → confirm first, then slide home.
+            selectedId = item.id;
+            requestEscape(item);
+            slidePillBack(pillEl, item, current.originX, current.originY);
+          } else if (current.overCanvas) {
+            // Dropped inside the canvas → leave it where it landed (clamped).
+            const clamped = clampPosition(
+              item.x,
+              item.y,
+              pillEl.offsetWidth,
+              pillEl.offsetHeight,
+            );
+            item.x = clamped.x;
+            item.y = clamped.y;
+            setDragLayer(false);
+            updateUI();
+          } else {
+            // Dropped outside the canvas but not on the escape zone → slide home.
+            slidePillBack(pillEl, item, current.originX, current.originY);
+          }
+        };
+
+        pillEl.addEventListener("pointerup", finishPointer);
+        pillEl.addEventListener("pointercancel", finishPointer);
+      }
+
+      function updateUI() {
+        const canvas = document.getElementById("freeformCanvas");
+        canvas.querySelectorAll(".item-pill").forEach((el) => el.remove());
+
+        items.forEach((item) => {
+          const pill = document.createElement("div");
+          const isCombined = Boolean(item.parents);
+          const isSelected = selectedId === item.id;
+          const isJustMerged = lastMergedId === item.id;
+
+          pill.className =
+            "item-pill" +
+            (isCombined ? " is-combined" : "") +
+            (isSelected ? " selected" : "") +
+            (isJustMerged ? " just-merged" : "");
+          pill.dataset.itemId = item.id;
+          pill.style.transform = `translate3d(${item.x}px, ${item.y}px, 0)`;
+          pill.style.zIndex = item.zIndex || 1;
+
+          const topRow = document.createElement("div");
+          topRow.className = "pill-top-row";
+
+          const nameSpan = document.createElement("span");
+          nameSpan.className = "pill-name";
+          nameSpan.textContent = item.name;
+
+          const infoBtn = document.createElement("button");
+          infoBtn.type = "button";
+          infoBtn.className = "pill-info-btn";
+          infoBtn.title = "Item info";
+          infoBtn.textContent = "i";
+          infoBtn.addEventListener("pointerdown", (e) => e.stopPropagation());
+          infoBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            openItemDetailModal(item);
+          });
+
+          topRow.appendChild(nameSpan);
+          topRow.appendChild(infoBtn);
+          pill.appendChild(topRow);
+
+          attachPillPointerHandlers(pill, item);
+          canvas.appendChild(pill);
+        });
+
+        lastMergedId = null;
+
+        const escapeZone = document.getElementById("escapeZone");
+        const selectedItem = selectedId
+          ? items.find((it) => it.id === selectedId)
+          : null;
+
+        escapeZone.classList.toggle("armed", Boolean(selectedItem));
+        updateDeconstructZone(); // visible when a combination is selected
+
+        requestAnimationFrame(clampAllItemsIntoCanvas);
+      }
+
+      window.addEventListener("resize", () => {
+        fitEscapeResult();
+        fitDescription();
+        updateCompact();
+        clampAllItemsIntoCanvas();
+      });
+
+      initGame();
+    </script>
+  </body>
+</html>

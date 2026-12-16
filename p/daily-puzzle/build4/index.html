@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Escapable scenarios</title>
+    <link rel="stylesheet" href="assets/island-theme.css" />
+    <style>
+      * { box-sizing: border-box; }
+      main {
+        max-width: 560px;
+        margin: 0 auto;
+        padding: 28px max(16px, env(safe-area-inset-right))
+          calc(32px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+      }
+      h1 { margin: 0 0 20px; font-size: 1.75rem; }
+      ul { list-style: none; margin: 0; padding: 0; }
+      li {
+        display: flex;
+        margin-bottom: 14px;
+        background: var(--color-bg-card);
+        border: var(--border-comic);
+        border-radius: var(--border-radius);
+      }
+      a { color: var(--color-text-primary); }
+      a:focus-visible { outline: 3px solid var(--color-primary-ocean); outline-offset: 2px; }
+      .play { flex: 1; min-width: 0; padding: 12px 14px; text-decoration: none; }
+      .play strong { display: block; font-size: 1.1rem; line-height: 1.3; }
+      .play span { color: var(--color-text-secondary); font-size: 0.9rem; }
+      .inspect {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 16px;
+        border-left: 1px solid var(--color-text-light);
+        font-size: 0.95rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Escapable</h1>
+      <ul id="scenarios"></ul>
+    </main>
+    <script src="scenarios.js"></script>
+    <script>
+      document.getElementById("scenarios").innerHTML = SCENARIOS.map(
+        ({ id, title }) => `
+          <li>
+            <a class="play" href="game.html?id=${id}"><strong>${title}</strong><span>${id}</span></a>
+            <a class="inspect" href="inspect.html?id=${id}" aria-label="Inspect ${title}">Inspect</a>
+          </li>`,
+      ).join("");
+    </script>
+  </body>
+</html>
