@@ -138,8 +138,12 @@ const TICK_FIRST_GAP = 0.2; // seconds between the first two ticks
 const TICK_SPEEDUP = 0.95; // each gap is this much of the one before
 const TICK_SHORTEST_GAP = 0.09; // it never gets faster than this
 
+// The ticking is switched off for now: the wait is silent and only the end
+// clicks play. Set to true to bring it back.
+const TICKING_ON = false;
+
 function startTicking(durationMs) {
-  if (!audioCtx || durationMs < 120) return null;
+  if (!TICKING_ON || !audioCtx || durationMs < 120) return null;
   const voices = [];
   try {
     const start = audioCtx.currentTime;
@@ -176,6 +180,21 @@ function startTicking(durationMs) {
       });
     },
   };
+}
+
+// While dragging: a crisp tick when the dragged item touches another (letting
+// go now would combine them), and a softer, lower click when it moves off.
+function playTouch() {
+  if (!audioCtx) return;
+  try {
+    clockClick(audioCtx.currentTime, 3600, 900, 0.6);
+  } catch (e) {}
+}
+function playUntouch() {
+  if (!audioCtx) return;
+  try {
+    clockClick(audioCtx.currentTime, 1500, 380, 0.35);
+  } catch (e) {}
 }
 
 // A combine's result: two quick clicks, like the ticking stopping with a

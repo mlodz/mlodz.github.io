@@ -392,7 +392,10 @@
         /* JS makes it smaller if it's too long to fit (see fitDescription). */
         font-size: clamp(0.8rem, calc(var(--scene-size) * 0.036), 0.9rem);
         line-height: 1.35;
-        text-align: left;
+        /* Justified, with hyphenation so narrow lines don't get wide gaps. */
+        text-align: justify;
+        -webkit-hyphens: auto;
+        hyphens: auto;
         color: var(--ink);
         background: rgba(248, 244, 230, 0.85);
         padding: 6px 10px;
@@ -965,6 +968,65 @@
         flex-shrink: 0;
         white-space: nowrap;
       }
+      /* Before the game starts (body.intro): the description, in larger text,
+         and a Begin button take the inventory's place. The items, the usual
+         description and the drop zones stay hidden until Begin is tapped. That
+         tap also starts the sound, which iOS only allows from a tap. */
+      .intro-card {
+        display: none;
+      }
+      .intro .intro-card {
+        flex: 1 1 0;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        padding: 18px 20px;
+        overflow-y: auto;
+        background: rgba(248, 244, 230, 0.85);
+        border-radius: var(--radius-md);
+      }
+      .intro-text {
+        font-size: 1.2rem;
+        text-align: justify;
+        -webkit-hyphens: auto;
+        hyphens: auto;
+        line-height: 1.45;
+        color: var(--ink);
+      }
+      .btn-begin {
+        flex-shrink: 0;
+        min-width: 160px;
+        min-height: 52px;
+        padding: 0 28px;
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: var(--ink);
+        background: var(--sand);
+        border: 2px solid var(--ink);
+        border-radius: var(--radius-md);
+        box-shadow: var(--comic-shadow-sm);
+      }
+      .intro .scenario-desc,
+      .intro .freeform-canvas {
+        display: none;
+      }
+      .intro .drop-zone {
+        visibility: hidden;
+      }
+      /* Short screens: smaller text so it all fits. */
+      @media (max-height: 600px) {
+        .intro .intro-card {
+          gap: 12px;
+          padding: 12px 14px;
+        }
+        .intro-text {
+          font-size: 1rem;
+        }
+      }
+
       /* While escaping, the escape card takes the inventory's place, and the
          description steps aside to give it room. */
       .escape-card {
@@ -1217,6 +1279,12 @@
 
           <!-- 3. Free-Form Drag-and-Drop Inventory Area -->
           <div class="inventory-panel">
+            <!-- Before the game starts (body.intro) -->
+            <div class="intro-card">
+              <p class="intro-text" id="introText"></p>
+              <button class="btn-begin" type="button" onclick="beginGame()">Begin</button>
+            </div>
+
             <div
               class="freeform-canvas"
               id="freeformCanvas"
@@ -1418,11 +1486,22 @@
         document.getElementById("scenarioTitle").textContent = SCENARIO.title;
         document.getElementById("scenarioText").innerHTML =
           SCENARIO.description;
+        document.getElementById("introText").innerHTML = SCENARIO.description;
+        document.body.classList.add("intro");
         fitDescription();
         updateCompact();
         resetIsland(true);
         renderMoreGames();
         renderScenarioNav();
+      }
+
+      // Begin: show the game. Called from a tap, so the sound can start too.
+      function beginGame() {
+        unlockAudio();
+        document.body.classList.remove("intro");
+        fitDescription();
+        updateCompact();
+        resetIsland(true); // lay the items out now that the inventory has a size
       }
 
       // If the description would leave the inventory shorter than this, its
@@ -1432,7 +1511,7 @@
       const SHORT_PHONE = matchMedia("(orientation: portrait) and (max-height: 600px)");
       const MIN_DESC_FONT_PX = 11;
       function fitDescription() {
-        if (isEscaping()) return; // the description is hidden
+        if (isEscaping() || document.body.classList.contains("intro")) return; // it's hidden
         const text = document.getElementById("scenarioText");
         const panel = document.querySelector(".inventory-panel");
         text.style.fontSize = "";
@@ -2160,6 +2239,7 @@
             dragState.dragging = true;
             pillEl.classList.add("is-dragging");
             buzz(); // you've picked it up
+            ensureAudio(); // ready for the touch sounds below
             setDragLayer(true); // lift above the scene + allow leaving the canvas
             updateDeconstructZone(isDeconstructable(item)); // show if a combo
           }
@@ -2189,7 +2269,13 @@
             ? Boolean(underEl.closest("#freeformCanvas"))
             : false;
 
-          const previousTargetId = dragState.hoveredItemId;
+          // What it was over before this move: an item's id, "escape",
+          // "deconstruct" or null.
+          const previousTarget =
+            dragState.hoveredItemId ||
+            (dragState.hoveredEscape && "escape") ||
+            (dragState.hoveredDeconstruct && "deconstruct") ||
+            null;
           dragState.hoveredItemId = null;
           dragState.hoveredEscape = false;
           dragState.hoveredDeconstruct = false;
@@ -2197,14 +2283,27 @@
           if (targetPill && targetPill.dataset.itemId !== item.id) {
             targetPill.classList.add("drop-hover");
             dragState.hoveredItemId = targetPill.dataset.itemId;
-            // A short buzz each time it moves onto an item: letting go now combines.
-            if (dragState.hoveredItemId !== previousTargetId) buzz();
           } else if (targetDeconstruct) {
             targetDeconstruct.classList.add("drop-hover");
             dragState.hoveredDeconstruct = true;
           } else if (targetEscape) {
             targetEscape.classList.add("drop-hover");
             dragState.hoveredEscape = true;
+          }
+
+          // Moving onto an item, the escape zone or the take-apart zone (where
+          // letting go would do something): a buzz and the touch tick. Moving
+          // off into empty space: the untouch click.
+          const target =
+            dragState.hoveredItemId ||
+            (dragState.hoveredEscape && "escape") ||
+            (dragState.hoveredDeconstruct && "deconstruct") ||
+            null;
+          if (target && target !== previousTarget) {
+            buzz();
+            playTouch();
+          } else if (!target && previousTarget) {
+            playUntouch();
           }
         });
 
