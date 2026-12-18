@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>Sound test — Escapable</title>
+    <link rel="stylesheet" href="assets/island-theme.css" />
+    <style>
+      :root {
+        --ink: var(--color-border);
+        --paper: var(--color-bg-paper);
+        --card: var(--color-bg-card);
+        --ocean: var(--color-primary-ocean);
+        --sand: var(--color-accent-sand);
+        --comic-shadow-sm: 2px 2px 0 0 var(--ink);
+        --radius-md: 10px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        background: var(--paper) url("tile-maybe.png") repeat;
+      }
+      body {
+        margin: 0;
+        background: transparent; /* the theme's body colour would hide the tiles */
+        color: var(--color-text-primary);
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+      main {
+        max-width: 480px;
+        margin: 0 auto;
+        padding: 24px calc(16px + env(safe-area-inset-right, 0px))
+          calc(28px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
+      }
+      h1 {
+        margin: 0 0 4px;
+        font-size: 1.5rem;
+      }
+      .intro {
+        margin: 0 0 18px;
+        color: var(--color-text-secondary);
+        line-height: 1.45;
+      }
+      .card {
+        padding: 16px;
+        margin-bottom: 14px;
+        background: var(--card);
+        border: 2px solid var(--ink);
+        border-radius: var(--radius-md);
+        box-shadow: var(--comic-shadow-sm);
+      }
+      label {
+        font-weight: 700;
+      }
+      .duration-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 8px;
+      }
+      input[type="range"] {
+        flex: 1;
+        min-height: 44px;
+      }
+      input[type="number"] {
+        width: 90px;
+        min-height: 44px;
+        padding: 0 8px;
+        font-size: 1rem;
+        border: 2px solid var(--ink);
+        border-radius: 8px;
+      }
+      .hint {
+        margin: 6px 0 0;
+        font-size: 0.85rem;
+        color: var(--color-text-secondary);
+      }
+      .junk-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 44px;
+        cursor: pointer;
+      }
+      .junk-row input {
+        width: 22px;
+        height: 22px;
+      }
+      button {
+        display: block;
+        width: 100%;
+        min-height: 52px;
+        font-size: 1.1rem;
+        font-weight: 800;
+        color: var(--ink);
+        background: var(--sand);
+        border: 2px solid var(--ink);
+        border-radius: var(--radius-md);
+        box-shadow: var(--comic-shadow-sm);
+        cursor: pointer;
+      }
+      button:active {
+        transform: translate(1px, 1px);
+        box-shadow: 1px 1px 0 0 var(--ink);
+      }
+      .muted-note {
+        margin: 0 0 14px;
+        padding: 10px 12px;
+        background: #fae3e1;
+        border: 2px solid var(--ink);
+        border-radius: var(--radius-md);
+      }
+      .muted-note[hidden] {
+        display: none;
+      }
+      .muted-note button {
+        display: inline;
+        width: auto;
+        min-height: 44px;
+        margin-left: 6px;
+        padding: 0 12px;
+        font-size: 0.95rem;
+      }
+
+      /* Where the combine happens: the spinner while waiting, then the result. */
+      .stage {
+        position: relative;
+        display: grid;
+        place-items: center;
+        height: 140px;
+        margin-top: 14px;
+        background: var(--sand-light, #f4e2b8);
+        border: 2px dashed var(--ink);
+        border-radius: var(--radius-md);
+      }
+      .stage-text {
+        font-weight: 800;
+        color: var(--color-text-secondary);
+      }
+      .elapsed {
+        position: absolute;
+        right: 10px;
+        bottom: 6px;
+        font-size: 0.8rem;
+        color: var(--color-text-secondary);
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* The game's combining indicator, copied from game.html (.merge-spinner).
+         Keep the two in step. */
+      .merge-spinner {
+        width: 36px;
+        height: 36px;
+        border: 4px solid rgba(0, 0, 0, 0.15);
+        border-top-color: var(--ocean);
+        border-radius: 50%;
+        animation: spin 0.7s linear infinite;
+      }
+      .merge-spinner[hidden] {
+        display: none;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Sound test</h1>
+      <p class="intro">
+        Plays the sound of combining two items, using the game's own sounds
+        (audio.js). In the game the wait is random, from 0 to 1400 ms.
+      </p>
+
+      <!-- Shown if sound was turned off in the game's menu -->
+      <p class="muted-note" id="mutedNote" hidden>
+        Sound is turned off in the game's menu.
+        <button type="button" onclick="setMuted(false); updateMutedNote();">Turn on</button>
+      </p>
+
+      <section class="card">
+        <label for="durationRange">How long the combine takes</label>
+        <div class="duration-row">
+          <input type="range" id="durationRange" min="0" max="5000" step="50" value="1400" />
+          <input
+            type="number"
+            id="durationNumber"
+            min="0"
+            max="5000"
+            step="50"
+            value="1400"
+            aria-label="Milliseconds"
+          />
+        </div>
+        <p class="hint">In milliseconds. Under 120 ms there are no ticks, only the end clicks.</p>
+
+        <label class="junk-row">
+          <input type="checkbox" id="junkBox" />
+          The result is Useless Junk (sad clicks)
+        </label>
+      </section>
+
+      <button type="button" id="playButton" onclick="play()">▶ Play</button>
+
+      <div class="stage" aria-live="polite">
+        <div class="merge-spinner" id="spinner" hidden></div>
+        <span class="stage-text" id="stageText">Press Play</span>
+        <span class="elapsed" id="elapsed"></span>
+      </div>
+    </main>
+
+    <script src="audio.js"></script>
+    <script>
+      const range = document.getElementById("durationRange");
+      const number = document.getElementById("durationNumber");
+      const spinner = document.getElementById("spinner");
+      const stageText = document.getElementById("stageText");
+      const elapsed = document.getElementById("elapsed");
+
+      // The slider and the number box always show the same value.
+      range.addEventListener("input", () => (number.value = range.value));
+      number.addEventListener("input", () => {
+        const ms = Math.min(5000, Math.max(0, Number(number.value) || 0));
+        range.value = ms;
+      });
+
+      function updateMutedNote() {
+        document.getElementById("mutedNote").hidden = !isMuted();
+      }
+      updateMutedNote();
+
+      // Plays it the same way the game's combine does (mergeItems in
+      // game.html): ticks during the wait, the spinner on screen, then the ding.
+      let timer = null;
+      let ticking = null;
+      let clock = null;
+      function play() {
+        // Pressing Play again starts over.
+        clearTimeout(timer);
+        stopTicking(ticking);
+        cancelAnimationFrame(clock);
+
+        const ms = Math.min(5000, Math.max(0, Number(number.value) || 0));
+        const junk = document.getElementById("junkBox").checked;
+        ensureAudio(); // inside the tap, for iOS
+        ticking = startTicking(ms);
+        spinner.hidden = false;
+        stageText.hidden = true;
+
+        const started = performance.now();
+        const showTime = () => {
+          elapsed.textContent = `${Math.round(performance.now() - started)} ms`;
+          clock = requestAnimationFrame(showTime);
+        };
+        showTime();
+
+        timer = setTimeout(() => {
+          cancelAnimationFrame(clock);
+          elapsed.textContent = `${ms} ms`;
+          stopTicking(ticking);
+          ticking = null;
+          spinner.hidden = true;
+          stageText.hidden = false;
+          stageText.textContent = junk ? "🗑️ Useless Junk" : "✨ New item!";
+          playDing(junk);
+        }, ms);
+      }
+    </script>
+  </body>
+</html>
