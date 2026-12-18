@@ -133,7 +133,12 @@
         box-sizing: border-box;
         margin: 0;
         padding: 0;
+        /* Nothing on the page is selectable text. iOS Safari needs the -webkit-
+           version: without it, holding an item selects its name, and the next
+           tap anywhere only clears that selection (so buttons need two taps). */
+        -webkit-user-select: none;
         user-select: none;
+        -webkit-touch-callout: none; /* no "Copy / Look Up" menu on long press */
         -webkit-tap-highlight-color: transparent;
       }
 
@@ -1742,11 +1747,33 @@
       }
 
       // ---------- Vibration ----------
-      // Only on touch devices with the Vibration API (Android browsers; iPhone
-      // Safari doesn't have it). The setting is remembered, on by default.
-      const CAN_VIBRATE =
-        typeof navigator.vibrate === "function" &&
-        window.matchMedia("(pointer: coarse)").matches;
+      // Android browsers have the Vibration API. iPhones don't, but since iOS 18
+      // Safari gives a haptic tap when an on/off switch (<input switch>) is
+      // flipped, so on iPhone we flip a hidden one. That is an unofficial trick:
+      // it may only work soon after a tap, and Apple could stop it. Only on
+      // touch devices. The setting is remembered, on by default.
+      const IS_TOUCH = window.matchMedia("(pointer: coarse)").matches;
+      const HAS_VIBRATE_API = typeof navigator.vibrate === "function";
+      const HAS_SWITCH_HAPTIC = "switch" in HTMLInputElement.prototype; // Safari 17.4+
+      const CAN_VIBRATE = IS_TOUCH && (HAS_VIBRATE_API || HAS_SWITCH_HAPTIC);
+
+      let hapticSwitch = null;
+      function switchHaptic() {
+        if (!hapticSwitch) {
+          hapticSwitch = document.createElement("label");
+          hapticSwitch.setAttribute("aria-hidden", "true");
+          hapticSwitch.style.display = "none";
+          const input = document.createElement("input");
+          input.type = "checkbox";
+          input.setAttribute("switch", "");
+          input.tabIndex = -1;
+          hapticSwitch.appendChild(input);
+          // Keep its clicks away from the page's own click handlers.
+          hapticSwitch.addEventListener("click", (e) => e.stopPropagation());
+          document.body.appendChild(hapticSwitch);
+        }
+        hapticSwitch.click(); // flips the switch: iOS taps
+      }
       const VIBRATE_KEY = "escapable-vibrate";
       let vibrateOn = true;
       try {
@@ -1755,7 +1782,8 @@
       function buzz() {
         if (!CAN_VIBRATE || !vibrateOn) return;
         try {
-          navigator.vibrate(15);
+          if (HAS_VIBRATE_API) navigator.vibrate(15);
+          else switchHaptic();
         } catch (e) {}
       }
       function toggleVibrate() {
@@ -1936,6 +1964,8 @@
           // The clipboard API is missing on insecure pages; use the old way.
           const field = document.createElement("textarea");
           field.value = text;
+          field.style.webkitUserSelect = "text"; // the page turns selection off
+          field.style.userSelect = "text";
           document.body.appendChild(field);
           field.select();
           copied = document.execCommand("copy");
@@ -2129,6 +2159,7 @@
           if (!dragState.dragging && Math.hypot(dx, dy) > 6) {
             dragState.dragging = true;
             pillEl.classList.add("is-dragging");
+            buzz(); // you've picked it up
             setDragLayer(true); // lift above the scene + allow leaving the canvas
             updateDeconstructZone(isDeconstructable(item)); // show if a combo
           }
@@ -2187,6 +2218,12 @@
           }
 
           pillEl.classList.remove("is-dragging");
+          // If a long press selected text anyway, clear it, or iOS spends the
+          // next tap on clearing it.
+          try {
+            const selection = window.getSelection();
+            if (selection && !selection.isCollapsed) selection.removeAllRanges();
+          } catch (e) {}
           // Release the touch shortly after it ends (see removePill).
           setTimeout(() => {
             if (touchedPill === pillEl) touchedPill = null;

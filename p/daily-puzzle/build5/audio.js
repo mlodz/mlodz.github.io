@@ -35,17 +35,27 @@ function ensureAudio() {
   }
 }
 
-// Coming back to the game: wake the audio on the next touch, before any
-// sound is needed.
-function wakeAudioOnNextTouch() {
-  if (!audioCtx || audioCtx.state === "running") return;
-  document.addEventListener("pointerdown", ensureAudio, { once: true, capture: true });
+// Unlock the audio on any tap. iOS only lets a page start sound during
+// certain events: touchend and click count, but touchstart and pointerdown
+// don't, and the game's first sound comes at the end of a drag, which iOS
+// may not count either. So on every touchend, click and keydown, if the audio
+// isn't running, start it and play a moment of silence (the reliable way to
+// unlock it on iOS). This also wakes it after switching back to Safari.
+function unlockAudio() {
+  if (audioCtx && audioCtx.state === "running") return;
+  ensureAudio();
+  try {
+    const silence = audioCtx.createBufferSource();
+    silence.buffer = audioCtx.createBuffer(1, 1, audioCtx.sampleRate);
+    silence.connect(audioCtx.destination);
+    silence.start(0);
+  } catch (e) {
+    /* audio unavailable */
+  }
 }
-document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible") wakeAudioOnNextTouch();
-});
-window.addEventListener("pageshow", wakeAudioOnNextTouch);
-
+["touchend", "click", "keydown"].forEach((type) =>
+  document.addEventListener(type, unlockAudio, { capture: true, passive: true }),
+);
 
 // ---------- Mute ----------
 // Remembered on this device. localStorage can be blocked (private mode,
