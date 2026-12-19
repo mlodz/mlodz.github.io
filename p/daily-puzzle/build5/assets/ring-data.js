@@ -3,7 +3,6 @@
  * Check it with inspect.html?id=ring
  */
 const SCENARIO = {
-  title: "The Best Man's Nightmare",
   emoji: "💍",
   description:
     "The outdoor wedding starts in 10 minutes, and you just dropped the <strong>platinum diamond ring</strong> straight through the iron bars of a street storm drain! It rests on damp leaves three feet down while the bride's mother walks toward you. Combine your items and save the wedding!",

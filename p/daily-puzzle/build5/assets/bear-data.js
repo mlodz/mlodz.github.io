@@ -1,5 +1,4 @@
 const SCENARIO = {
-  title: "Bear Surprise",
   emoji: "🐻",
   description:
     "You are camping alone, and a <strong>huge bear</strong> is sniffing around outside your tent. Your car is just across the clearing, but the bear is standing in the way. Now it has found your zipper. Combine your items and get to your car!",

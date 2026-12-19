@@ -149,6 +149,7 @@
     <main id="app"></main>
 
     <script src="scenarios.js"></script>
+    <script src="hero.js"></script>
     <script>
       // ?id=<id> inspects assets/<id>-data.js. With no id, it lists every game.
       var inspectId = new URLSearchParams(location.search).get("id") || "";
@@ -196,24 +197,40 @@
           document.title = "Puzzle inspector";
           app.append(
             el("h1", "", "Puzzle inspector"),
-            el("p", "muted intro", "Every game in scenarios.js, in order."),
+            el(
+              "p",
+              "muted intro",
+              "Every game in scenarios.js, in order, including ones players can't see yet. Play opens those in preview.",
+            ),
             el(
               "ul",
               "game-list",
-              SCENARIOS.map(({ number, id, title, favorite }) =>
-                el(
+              SCENARIOS.map((game) => {
+                const { number, id, title, favorite, releaseDate } = game;
+                const published = isPublished(game);
+                const when = !releaseDate
+                  ? "unpublished (no releaseDate)"
+                  : published
+                    ? `released ${releaseDate}`
+                    : `unpublished until ${releaseDate}`;
+                const about = [id, when, favorite && "community favorite"];
+                return el(
                   "li",
                   "card game-row",
                   el(
                     "div",
                     "game-name",
                     el("strong", "", `#${number} ${title}`),
-                    el("span", "muted", favorite ? `${id} · community favorite` : id),
+                    el("span", "muted", about.filter(Boolean).join(" · ")),
                   ),
-                  link(`game.html?${id}`, "Play", "button secondary"),
+                  link(
+                    published ? `game.html?${id}` : `game.html?${id}&preview`,
+                    "Play",
+                    "button secondary",
+                  ),
                   link(`inspect.html?id=${id}`, "Inspect", "button"),
-                ),
-              ),
+                );
+              }),
             ),
           );
           return;
@@ -228,7 +245,7 @@
         } catch {
           // Reported below.
         }
-        const required = ["title", "emoji", "description", "initialItems", "items", "recipes", "uselessJunk"];
+        const required = ["emoji", "description", "initialItems", "items", "recipes", "uselessJunk"];
         const missing = scenario ? required.filter((key) => scenario[key] === undefined) : ["SCENARIO"];
         if (missing.length) {
           app.append(
@@ -488,17 +505,27 @@
         const isSecondary = (r) => r.inputs.every(isInitial);
         const orderedRecipes = [...recipes].sort((a, b) => bySize(a.result, b.result));
 
-        document.title = `${scenario.title} (inspector)`;
+        // The title is in scenarios.js, not the data file (see GAME-LIST-DEFINITION.md).
+        const listed = SCENARIOS.find(({ id }) => id === inspectId);
+        const title = listed ? listed.title : `${inspectId} (not in scenarios.js)`;
+        document.title = `${title} (inspector)`;
         const description = el("p", "intro");
         description.innerHTML = scenario.description; // same as the game: inline HTML allowed
         const hero = el("img", "hero");
         hero.alt = "";
-        hero.onerror = () => (hero.hidden = true);
-        hero.src = `assets/${inspectId}-hero.${scenario.heroFormat || "jpeg"}`;
+        // Shows the fallback picture if the game has none, and says so (hero.js).
+        const missingHero = el(
+          "p",
+          "muted",
+          `No picture yet: showing the fallback. Add assets/${inspectId}-hero.${scenario.heroFormat || "jpeg"}.`,
+        );
+        missingHero.hidden = true;
+        setHeroImage(hero, inspectId, scenario.heroFormat, () => (missingHero.hidden = false));
         app.append(
           link("inspect.html", "← All games", "back-link"),
-          el("h1", "", `${scenario.emoji} ${scenario.title}`),
+          el("h1", "", `${scenario.emoji} ${title}`),
           hero,
+          missingHero,
           description,
           el(
             "p",

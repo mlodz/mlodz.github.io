@@ -1,5 +1,4 @@
 const SCENARIO = {
-  title: "The Dog Ate the Cake",
   emoji: "🎂",
   description:
     "Your niece's birthday party starts in five minutes, and your <strong>dog</strong> just ate the whole cake. All that's left is an empty plate and some crumbs. Twelve hungry kids are coming up the driveway, already singing. Combine your items and save the party!",

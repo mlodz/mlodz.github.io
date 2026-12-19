@@ -1,5 +1,4 @@
 const SCENARIO = {
-  title: "Lost in the Corn Maze",
   emoji: "🌽",
   description:
     "The sun is setting, and you are hopelessly lost in a giant <strong>corn maze</strong>. The farm closes in 10 minutes, and a very angry <strong>goose</strong> is guarding the exit. Combine your items and get out before the lights go off!",

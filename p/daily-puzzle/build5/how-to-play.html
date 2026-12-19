@@ -204,8 +204,17 @@
         outline-offset: 3px;
       }
     </style>
+    <!-- Themes: see themes.css. The game's Debug panel picks one; theme.js applies it. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&family=Lilita+One&family=Nunito:wght@400;600;700;800;900&display=swap"
+    />
+    <link rel="stylesheet" href="themes.css" />
   </head>
-  <body>
+  <body class="theme-mono">
+    <script src="theme.js"></script>
     <header>
       <!-- Goes back to the game you came from, or to the first game. -->
       <a
@@ -226,11 +235,11 @@
           />
         </svg>
       </a>
-      <h1><a id="titleLink" href="game.html?island">Escapable</a></h1>
+      <h1 class="page-title"><a id="titleLink" href="game.html?island">Escapable</a></h1>
     </header>
 
     <main>
-      <h2>How to Play</h2>
+      <h2 class="page-title">How to Play</h2>
       <p class="intro">
         Uh oh, you're stuck in a silly situation! Luckily, you have a few
         everyday things with you. Mix them up, get creative, and find your way
@@ -290,10 +299,10 @@
 
     <script src="scenarios.js"></script>
     <script>
-      // "Play now" and the title start the first game in the list.
-      const firstGame = `game.html?${SCENARIOS[0].id}`;
-      document.getElementById("playNow").href = firstGame;
-      document.getElementById("titleLink").href = firstGame;
+      // "Play now" and the title start the newest published game.
+      const newestGame = `game.html?${latestPublishedScenario().id}`;
+      document.getElementById("playNow").href = newestGame;
+      document.getElementById("titleLink").href = newestGame;
     </script>
   </body>
 </html>

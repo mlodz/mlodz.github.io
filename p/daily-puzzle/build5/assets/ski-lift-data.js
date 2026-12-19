@@ -1,5 +1,4 @@
 const SCENARIO = {
-  title: "Stuck on the Ski Lift",
   emoji: "🚡",
   description:
     "Maybe you shouldn't have snuck past that <strong>do-not-enter sign</strong> after last call. Your chairlift just stopped high above a snowy slope as freezing wind picks up, and nobody knows you're here. Combine your items to get down safely!",

@@ -7,13 +7,17 @@
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
     />
     <title>Escapable</title>
+    <!-- Loaded here, not with the other scripts, because the default game below
+         comes from the list. -->
+    <script src="scenarios.js"></script>
     <script>
       // game.html?<id> picks the scenario: assets/<id>-theme.css, <id>-data.js and
       // <id>-hero.jpeg (or the data file's heroFormat). The id is everything after
       // the "?" up to the first "&", so tracking that apps add to shared links
       // (game.html?ring&fbclid=...) is ignored. The old game.html?id=<id> form still
-      // works. Only simple ids are allowed, since it goes into paths.
-      const DEFAULT_SCENARIO_ID = "island";
+      // works. Only simple ids are allowed, since it goes into paths. With no id,
+      // it opens the newest published game (see scenarios.js).
+      const DEFAULT_SCENARIO_ID = latestPublishedScenario().id;
       const requestedId = (() => {
         const query = location.search.slice(1);
         const old = new URLSearchParams(query).get("id");
@@ -25,6 +29,9 @@
         ? requestedId
         : DEFAULT_SCENARIO_ID;
       const ASSET_PREFIX = `assets/${SCENARIO_ID}`;
+      // &preview opens a game that isn't published yet (see scenarios.js), for
+      // the author and the test tools: game.html?corn-maze&preview
+      const PREVIEW = new URLSearchParams(location.search).has("preview");
 
       // document.write keeps load order: theme before the styles below.
       document.write(`<link rel="stylesheet" href="${ASSET_PREFIX}-theme.css" />`);
@@ -196,10 +203,20 @@
 
       .brand h1 {
         font-size: 1.05rem;
-        line-height: 1.2;
+        line-height: 1.1;
         font-weight: 800;
         letter-spacing: -0.03em;
         color: var(--card);
+      }
+
+      /* "Next game release in 1d 4h", small, under the title */
+      .next-release {
+        font-size: 0.66rem;
+        line-height: 1.2;
+        font-weight: 700;
+        color: var(--card);
+        opacity: 0.8;
+        white-space: nowrap;
       }
 
       button {
@@ -866,6 +883,31 @@
         border-radius: var(--radius-md);
         box-shadow: var(--comic-shadow-sm);
       }
+      /* Small "Debug" link at the bottom of the menu, and the Debug panel */
+      .debug-link,
+      .debug-link:hover:not(:disabled),
+      .debug-link:active:not(:disabled) {
+        display: block;
+        min-height: 44px;
+        margin: 8px auto 0;
+        padding: 0 12px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--ink);
+        text-decoration: underline;
+        background: none;
+        border: none;
+        box-shadow: none;
+        transform: none;
+      }
+      .debug-section h3 {
+        margin-top: 12px;
+        font-size: 0.95rem;
+      }
+      .theme-option[aria-pressed="true"] {
+        outline: 3px solid var(--ink);
+        outline-offset: 2px;
+      }
       .catalog-link:active {
         transform: translate(1px, 1px);
         box-shadow: 1px 1px 0 0 var(--ink);
@@ -1166,8 +1208,19 @@
         color: var(--fail);
       }
     </style>
+    <!-- Fonts used by themes.css -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&family=Lilita+One&family=Nunito:wght@400;600;700;800;900&display=swap"
+    />
+    <!-- Themes: switch by changing the class on <body> (see themes.css) -->
+    <link rel="stylesheet" href="themes.css" />
   </head>
-  <body>
+  <body class="theme-mono">
+    <!-- The theme picked in the Debug panel, if any, replaces the one above -->
+    <script src="theme.js"></script>
     <div class="app-shell">
       <!-- 1. Full-Width Top Header -->
       <header>
@@ -1185,6 +1238,7 @@
         </a>
         <div class="brand">
           <h1>Escapable</h1>
+          <p class="next-release" id="nextRelease" hidden></p>
         </div>
         <button
           class="btn-menu"
@@ -1241,7 +1295,6 @@
                 id="heroImage"
                 alt=""
                 class="scene-illustration"
-                onerror="this.hidden = true"
               />
               <div class="scenario-overlay">
                 <div
@@ -1394,6 +1447,31 @@
           hidden
         >📳 Vibration: on</button>
         <a class="catalog-link feedback-button" href="https://docs.google.com/forms/d/e/1FAIpQLScA4Az-39boVjBHEs2ivyQ5pRUijBBLv-m77dWHTqBUToJ_3w/viewform" target="_blank" rel="noopener">💬 Leave feedback</a>
+        <button type="button" class="debug-link" onclick="openDebugModal()">🛠 Debug</button>
+      </div>
+    </div>
+
+    <!-- Debug panel: settings for trying things out. Opened from the menu. -->
+    <div
+      class="modal-backdrop"
+      id="debugModal"
+      onclick="handleModalBackdropClick(event, 'debugModal')"
+    >
+      <div
+        class="modal-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="debugModalTitle"
+      >
+        <div class="modal-header">
+          <h2 id="debugModalTitle">🛠 Debug</h2>
+          <button type="button" onclick="closeDebugModal()">✕ Close</button>
+        </div>
+        <section class="debug-section">
+          <h3>Theme</h3>
+          <!-- One button per theme, filled in by renderThemeOptions() -->
+          <div id="themeOptions"></div>
+        </section>
       </div>
     </div>
 
@@ -1431,16 +1509,51 @@
       </div>
     </div>
 
-    <script src="scenarios.js"></script>
+    <script src="hero.js"></script>
     <script src="audio.js"></script>
+    <script>
+      // "Next game release in 1d 4h" under the title. Games come out at local
+      // midnight on their releaseDate (see scenarios.js). Hidden when none is
+      // scheduled. Updated every minute.
+      function showNextRelease() {
+        const el = document.getElementById("nextRelease");
+        const next = nextReleaseTime();
+        if (!next) {
+          el.hidden = true;
+          return;
+        }
+        const minutes = Math.max(1, Math.ceil((next - Date.now()) / 60000));
+        const d = Math.floor(minutes / 1440);
+        const h = Math.floor((minutes % 1440) / 60);
+        const m = minutes % 60;
+        const left = d > 0 ? `${d}d ${h}h` : h > 0 ? `${h}h ${m}m` : `${m}m`;
+        el.textContent = `Next game release in ${left}`;
+        el.hidden = false;
+      }
+      showNextRelease();
+      setInterval(showNextRelease, 60000);
+    </script>
     <!-- Game data for this scenario (must load before the main script) -->
     <script>
       function showMissingScenario() {
         document.body.textContent = `No game found for "${SCENARIO_ID}".`;
       }
-      document.write(
-        `<script src="${ASSET_PREFIX}-data.js" onerror="showMissingScenario()"><\/script>`,
-      );
+      // This game's entry in scenarios.js, which holds what the list pages need
+      // too: its number, title and release date. Everything else about the
+      // game is in its data file. (A game that isn't listed can only be
+      // previewed; its id stands in for the title.)
+      const LISTED_SCENARIO = SCENARIOS.find(({ id }) => id === SCENARIO_ID) || null;
+      const SCENARIO_TITLE = LISTED_SCENARIO ? LISTED_SCENARIO.title : SCENARIO_ID;
+      // Only published games can be played (see scenarios.js). Any other id
+      // gets the same message as one with no files, so it gives nothing away.
+      if (PREVIEW || PUBLISHED_SCENARIOS.some(({ id }) => id === SCENARIO_ID)) {
+        document.write(
+          `<script src="${ASSET_PREFIX}-data.js" onerror="showMissingScenario()"><\/script>`,
+        );
+      } else {
+        showMissingScenario();
+        throw new Error(`"${SCENARIO_ID}" isn't published`); // stops this script only
+      }
     </script>
     <script>
       let items = [];
@@ -1479,11 +1592,12 @@
       }
 
       function initGame() {
-        document.title = `Escapable — ${SCENARIO.title}`;
+        document.title = `Escapable — ${SCENARIO_TITLE}`;
         const heroImage = document.getElementById("heroImage");
-        heroImage.src = `${ASSET_PREFIX}-hero.${SCENARIO.heroFormat || "jpeg"}`;
-        heroImage.alt = SCENARIO.title;
-        document.getElementById("scenarioTitle").textContent = SCENARIO.title;
+        // The game's picture, or the fallback one if it hasn't got one yet (hero.js).
+        setHeroImage(heroImage, SCENARIO_ID, SCENARIO.heroFormat);
+        heroImage.alt = SCENARIO_TITLE;
+        document.getElementById("scenarioTitle").textContent = SCENARIO_TITLE;
         document.getElementById("scenarioText").innerHTML =
           SCENARIO.description;
         document.getElementById("introText").innerHTML = SCENARIO.description;
@@ -1603,16 +1717,19 @@
         historyStack.push(JSON.parse(JSON.stringify(items)));
       }
 
-      // Previous and next follow the order in scenarios.js and wrap around.
+      // Previous and next follow the order of the published games in
+      // scenarios.js (all of them in preview, so an unreleased game has its
+      // neighbours).
       function renderScenarioNav() {
+        const games = PREVIEW ? SCENARIOS : PUBLISHED_SCENARIOS;
         const index = Math.max(
           0,
-          SCENARIOS.findIndex(({ id }) => id === SCENARIO_ID),
+          games.findIndex(({ id }) => id === SCENARIO_ID),
         );
         // The list doesn't loop: hide the arrow when there's no game that way.
         const linkTo = (elementId, position) => {
           const link = document.getElementById(elementId);
-          const scenario = SCENARIOS[position];
+          const scenario = games[position];
           link.hidden = !scenario;
           if (!scenario) return link.removeAttribute("href");
           link.href = `game.html?${scenario.id}`;
@@ -1624,10 +1741,10 @@
 
       // Cards for two favorite games (favorite: true in scenarios.js), in list
       // order, leaving out the one being played. Hidden if there are none.
-      // Pictures are JPEG unless that game's data file says otherwise, which
-      // isn't loaded here, so a missing JPEG falls back to PNG.
+      // Pictures come from setHeroImage (hero.js): JPEG, then PNG (that game's
+      // data file isn't loaded here), then the fallback picture.
       function renderMoreGames() {
-        const favorites = SCENARIOS.filter(
+        const favorites = PUBLISHED_SCENARIOS.filter(
           ({ id, favorite }) => favorite === true && id !== SCENARIO_ID,
         ).slice(0, 2);
         const cards = favorites.map(({ id, title }) => {
@@ -1637,11 +1754,7 @@
           const img = document.createElement("img");
           img.alt = "";
           img.loading = "lazy"; // only loads when the menu opens
-          img.src = `assets/${id}-hero.jpeg`;
-          img.onerror = () => {
-            if (img.src.endsWith(".jpeg")) img.src = `assets/${id}-hero.png`;
-            else img.onerror = null;
-          };
+          setHeroImage(img, id);
           const name = document.createElement("span");
           name.textContent = title;
           link.append(img, name);
@@ -1680,6 +1793,55 @@
 
       function closeItemDetailModal() {
         document.getElementById("itemDetailModal").classList.remove("open");
+      }
+
+      // ---------- Debug panel ----------
+      // Themes are look-only (see themes.css). The pick is remembered on this
+      // device under escapable-theme ("" means the original colours).
+      const THEMES = [
+        { cls: "", label: "🎨 Original colours" },
+        { cls: "theme-mono", label: "⬜ Black on white" },
+        { cls: "theme-mono-dark", label: "⬛ White on black" },
+        { cls: "theme-terminal", label: "🟩 Terminal" },
+      ];
+      const THEME_KEY = "escapable-theme";
+      function currentTheme() {
+        const found = [...document.body.classList].find((c) => c.startsWith("theme-"));
+        return found || "";
+      }
+      function setTheme(cls) {
+        THEMES.forEach((t) => t.cls && document.body.classList.remove(t.cls));
+        if (cls) document.body.classList.add(cls);
+        try {
+          localStorage.setItem(THEME_KEY, cls);
+        } catch (e) {}
+        renderThemeOptions();
+        // Fonts can change the size of text, so fit things again.
+        fitDescription();
+        updateCompact();
+        clampAllItemsIntoCanvas();
+      }
+      function renderThemeOptions() {
+        const box = document.getElementById("themeOptions");
+        box.innerHTML = "";
+        const now = currentTheme();
+        THEMES.forEach((t) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "catalog-link theme-option";
+          button.textContent = t.label;
+          button.setAttribute("aria-pressed", String(t.cls === now));
+          button.addEventListener("click", () => setTheme(t.cls));
+          box.appendChild(button);
+        });
+      }
+      function openDebugModal() {
+        closeInfoModal();
+        renderThemeOptions();
+        document.getElementById("debugModal").classList.add("open");
+      }
+      function closeDebugModal() {
+        document.getElementById("debugModal").classList.remove("open");
       }
 
       function handleModalBackdropClick(e, modalId) {
@@ -1944,7 +2106,7 @@
         document.getElementById("verdictStory").textContent =
           item.verdict.message;
         document.getElementById("verdictQuote").textContent = item.verdict.sharable;
-        showStars(won ? shareScore() : 0);
+        showStars(won ? shareScore(item) : 0);
         showShareSnippet(item);
         document.getElementById("copySharableBtn").textContent =
           "Copy to clipboard";
@@ -1978,23 +2140,30 @@
       // The number comes from scenarios.js, the emoji from the data file, and the
       // adjective and quote from the item's verdict, all spoiler-free.
       const SHARE_URL = "https://escapable.win/game.html?";
-      // Scoring isn't decided yet, so every ending scores 1 of 3 for now.
-      const SHARE_SCORE = 1;
-
-      const shareScore = () => Math.min(3, Math.max(1, SHARE_SCORE));
+      // Score, 1 to 3 (for now; this may change): how many combinations went
+      // into the item the player escaped with. 1 (or a starting item) scores 1,
+      // 2 scores 2, 3 or more scores 3. The same for wins (stars) and losses
+      // (red squares). See "Score" in GAME-DATA-DEFINITION.md §9.
+      // Counts the player's own combinations: each combined item keeps copies
+      // of the two it was made from (parentSnapshots), so a+b is 1 and
+      // (a+b)+c is 2. Taking an item apart and remaking it doesn't add any.
+      function comboCount(item) {
+        const parts = item.parentSnapshots || [];
+        return parts.length ? 1 + parts.reduce((sum, part) => sum + comboCount(part), 0) : 0;
+      }
+      const shareScore = (item) => Math.min(3, Math.max(1, comboCount(item)));
 
       // Win: ⭐ per point, then ☆. Loss: 🟥 per point, then ⬛.
       function shareLines(item) {
         const won = item.verdict.solved;
-        const listed = SCENARIOS.find(({ id }) => id === SCENARIO_ID);
-        const number = listed ? listed.number : null;
-        const score = shareScore();
+        const number = LISTED_SCENARIO ? LISTED_SCENARIO.number : null;
+        const score = shareScore(item);
         const squares = won
           ? "⭐".repeat(score) + "☆".repeat(3 - score)
           : "🟥".repeat(score) + "⬛".repeat(3 - score);
         const join = (...parts) => parts.filter(Boolean).join(" ");
         return [
-          join("Escapable", number && `#${number}`, SCENARIO.emoji, SCENARIO.title),
+          join("Escapable", number && `#${number}`, SCENARIO.emoji, SCENARIO_TITLE),
           join(item.verdict.adjective, won ? "Escape" : "Failure", squares),
           `"${item.verdict.sharable}"`,
           SHARE_URL + SCENARIO_ID,

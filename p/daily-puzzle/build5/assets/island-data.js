@@ -3,7 +3,6 @@
  * Check it with inspect.html?id=island
  */
 const SCENARIO = {
-  title: "Stranded on a Tiny Island",
   emoji: "🏝️",
   description:
     "You are stranded on a tiny, empty island. A <strong>fishing boat</strong> is passing by, and a huge <strong>great white shark</strong> is circling in the shallow water. Combine your items to signal the boat or scare off the shark!",

@@ -1,0 +1,347 @@
+/* Escapable themes.
+
+   A theme changes only the look: colours, outlines, backgrounds, fonts. It
+   never changes the layout or how anything works. To switch theme, change the
+   class on <body> in game.html, e.g. <body class="theme-mono">. With no theme
+   class, the game uses its original colours. The Debug panel (Menu → Debug)
+   can also switch theme on this device; it remembers the choice.
+
+   Most of the game's colours come from the tokens defined in game.html's
+   :root (--ink, --paper, --card, --sand, ...), so a theme mostly resets those
+   on body. A few things have their own colours and are overridden one by one
+   below. Load this file after the page's own <style>.
+
+   The catalog and How to play pages use this file too, with theme.js to
+   apply the saved pick. Their own bits are near the end ("Other pages"). */
+
+/* ---------- theme-mono and theme-mono-dark: black and white ----------
+   theme-mono: white backgrounds and buttons, black text and outlines.
+   theme-mono-dark: the same, swapped: black backgrounds, white text and lines.
+   theme-terminal: like theme-mono-dark, but green text and lines, a monospace
+     font, and a few terminal colours on top (see its own section below).
+   The pictures keep their colours. Both share every rule below; they differ
+   only in these few settings:
+     --fg / --fg-rgb   text and lines (the rgb form is for see-through shades)
+     --bg / --bg-rgb   backgrounds
+     --pressed         the grey under an item or circle you drag onto
+     --dim             the shade behind the menu */
+body.theme-mono {
+  --fg: #000;
+  --fg-rgb: 0, 0, 0;
+  --bg: #fff;
+  --bg-rgb: 255, 255, 255;
+  --pressed: #e6e6e6;
+  --dim: rgba(0, 0, 0, 0.5);
+}
+body.theme-mono-dark {
+  --fg: #fff;
+  --fg-rgb: 255, 255, 255;
+  --bg: #000;
+  --bg-rgb: 0, 0, 0;
+  --pressed: #333;
+  --dim: rgba(0, 0, 0, 0.7);
+}
+
+body.theme-terminal {
+  --fg: #5af25a;
+  --fg-rgb: 90, 242, 90;
+  --bg: #0c0c0c;
+  --bg-rgb: 12, 12, 12;
+  --pressed: #14401a;
+  --dim: rgba(0, 0, 0, 0.75);
+}
+
+body:is(.theme-mono, .theme-mono-dark, .theme-terminal) {
+  --ink: var(--fg);
+  --paper: var(--bg);
+  --card: var(--bg);
+  --cream: var(--bg);
+  --sand: var(--bg);
+  --sand-light: var(--bg);
+  --ocean: var(--fg);
+  --sea: var(--fg);
+  --sky-light: var(--bg);
+  --palm: var(--fg);
+  --fail: var(--fg);
+  --win: var(--fg);
+  --accent: var(--fg);
+  --accent-glow: rgba(var(--fg-rgb), 0.25);
+  --win-glow: rgba(var(--fg-rgb), 0.2);
+  --driftwood-hover: var(--bg);
+  --bg-sky: var(--fg);
+  --bg-ocean: var(--fg);
+  /* Rebuilt here: game.html builds these from --ink once, at the top */
+  --comic-shadow: 4px 4px 0 0 var(--fg);
+  --comic-shadow-sm: 2px 2px 0 0 var(--fg);
+  --text-main: var(--fg);
+  --text-muted: var(--fg);
+  /* The scenario theme files' own names, for anything that uses them directly */
+  --color-border: var(--fg);
+  --color-bg-paper: var(--bg);
+  --color-bg-card: var(--bg);
+  --color-text-primary: var(--fg);
+  --color-text-secondary: var(--fg);
+  --color-text-light: var(--fg);
+  --color-primary-ocean: var(--fg);
+  --color-secondary-sea: var(--fg);
+  --color-accent-sand: var(--bg);
+  --color-accent-sand-light: var(--bg);
+  --color-ocean-tint: var(--bg);
+  --color-sky-light: var(--bg);
+  --color-palm-green: var(--fg);
+  color: var(--fg);
+  background: var(--bg);
+}
+html:has(> body.theme-mono) {
+  color: #000;
+  background: #fff;
+}
+html:has(> body.theme-mono-dark) {
+  color: #fff;
+  background: #000;
+  color-scheme: dark; /* dark scroll bars and form controls */
+}
+html:has(> body.theme-terminal) {
+  color: #5af25a;
+  background: #0c0c0c;
+  color-scheme: dark;
+}
+
+/* Translucent panels over the picture and the page: the background colour
+   instead of cream */
+:is(.theme-mono, .theme-mono-dark, .theme-terminal) .scenario-nav {
+  background: rgba(var(--bg-rgb), 0.7);
+}
+:is(.theme-mono, .theme-mono-dark, .theme-terminal) .scenario-text,
+:is(.theme-mono, .theme-mono-dark, .theme-terminal) .intro-card {
+  background: rgba(var(--bg-rgb), 0.85);
+}
+:is(.theme-mono, .theme-mono-dark, .theme-terminal) .drop-zone {
+  background: rgba(var(--bg-rgb), 0.92);
+}
+:is(.theme-mono, .theme-mono-dark, .theme-terminal) .canvas-title {
+  background: rgba(var(--bg-rgb), 0.82);
+}
+
+/* The inventory: plain background with faint dots, and a line drawn inside
+   its edge (so nothing moves) */
+:is(.theme-mono, .theme-mono-dark, .theme-terminal) .freeform-canvas {
+  background:
+    radial-gradient(rgba(var(--fg-rgb), 0.16) 1px, transparent 1px),
+    var(--bg);
+  background-size: 20px 20px;
+  box-shadow: inset 0 0 0 2px var(--fg);
+}
+
+/* Dragging onto something: grey instead of green or sand */
+:is(.theme-mono, .theme-mono-dark, .theme-terminal) .item-pill.drop-hover,
+:is(.theme-mono, .theme-mono-dark, .theme-terminal) .drop-zone.drop-hover {
+  background: var(--pressed);
+}
+
+/* The item ⓘ button: background colour with the "i" in the text colour */
+:is(.theme-mono, .theme-mono-dark, .theme-terminal) .pill-info-btn,
+:is(.theme-mono, .theme-mono-dark, .theme-terminal) .pill-info-btn:hover {
+  background: var(--bg);
+  color: var(--fg);
+}
+
+:is(.theme-mono, .theme-mono-dark, .theme-terminal) .btn-victory:hover:not(:disabled) {
+  background: var(--bg);
+}
+
+/* Behind the menu */
+:is(.theme-mono, .theme-mono-dark, .theme-terminal) .modal-backdrop {
+  background: var(--dim);
+}
+
+/* Escape result: the same plain card whether it's a win or a loss */
+body:is(.theme-mono, .theme-mono-dark, .theme-terminal).escaping .escape-card.win,
+body:is(.theme-mono, .theme-mono-dark, .theme-terminal).escaping .escape-card.fail {
+  background: var(--bg);
+}
+
+/* Score stars: filled in the text colour when earned, outlined when not */
+:is(.theme-mono, .theme-mono-dark, .theme-terminal) .star-full {
+  fill: var(--fg);
+  stroke: var(--fg);
+}
+:is(.theme-mono, .theme-mono-dark, .theme-terminal) .star-empty {
+  fill: var(--bg);
+  stroke: var(--fg);
+}
+
+/* Title bar: background colour with the title in the text colour (it used
+   the blue as its background) */
+:is(.theme-mono, .theme-mono-dark, .theme-terminal) header {
+  color: var(--fg);
+  background: var(--bg);
+}
+:is(.theme-mono, .theme-mono-dark, .theme-terminal) .brand h1 {
+  color: var(--fg);
+  text-shadow: none;
+}
+:is(.theme-mono, .theme-mono-dark, .theme-terminal) .next-release {
+  color: var(--fg);
+  opacity: 0.6;
+}
+
+/* Title bar buttons (? and menu): no outline, no shadow. The border is made
+   see-through rather than removed, so the buttons keep their size. */
+:is(.theme-mono, .theme-mono-dark, .theme-terminal) .btn-help,
+:is(.theme-mono, .theme-mono-dark, .theme-terminal) .btn-menu,
+:is(.theme-mono, .theme-mono-dark, .theme-terminal) .btn-help:active,
+:is(.theme-mono, .theme-mono-dark, .theme-terminal) .btn-menu:active,
+:is(.theme-mono, .theme-mono-dark, .theme-terminal) .btn-menu:hover:not(:disabled) {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+/* Items: keep the outline, drop the shadow (also while selected, dragged or
+   dropped onto; their highlight rings stay). */
+:is(.theme-mono, .theme-mono-dark, .theme-terminal) .item-pill {
+  --comic-shadow: 0 0 0 0 transparent;
+  --comic-shadow-sm: 0 0 0 0 transparent;
+}
+
+/* Fonts: Lilita One (fun, one weight) for the big titles, and Nunito (rounded
+   like it, but lighter, with real bold) for everything else. Both are loaded
+   in game.html. Buttons and inputs don't inherit fonts by default, so they're
+   named too. */
+:is(.theme-mono, .theme-mono-dark, .theme-terminal),
+:is(.theme-mono, .theme-mono-dark, .theme-terminal) :is(button, input, select, textarea) {
+  font-family: "Nunito", system-ui, sans-serif;
+}
+:is(.theme-mono, .theme-mono-dark, .theme-terminal) :is(.brand h1, .scenario-title, .modal-header h2) {
+  font-family: "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  font-weight: 400; /* its only weight; anything bolder would be faked */
+  letter-spacing: 0.01em;
+}
+:is(.theme-mono, .theme-mono-dark, .theme-terminal) .brand h1 {
+  font-size: 1.5rem;
+}
+:is(.theme-mono, .theme-mono-dark, .theme-terminal) .scenario-title {
+  font-size: 1.05rem;
+}
+:is(.theme-mono, .theme-mono-dark, .theme-terminal) .modal-header h2 {
+  font-size: 1.15rem;
+}
+
+/* Dark only: the pictures are painted on white paper, and their pale edges
+   glow against black. Fade a wider band of the edge (9% instead of 5%). */
+:is(.theme-mono-dark, .theme-terminal) .scene-illustration {
+  --fade: transparent, #000 9%, #000 91%, transparent;
+}
+
+/* ---------- theme-terminal: extras on top of the shared rules ----------
+   Green on black like a terminal, with a few related colours:
+     grey      secondary text (the share text's quieter lines)
+     lavender  the selected or dragged item's outline, and the spinner
+     amber     a failed escape
+     magenta   the blinking cursor after the game's name
+   Everything is in JetBrains Mono (loaded in game.html). */
+body.theme-terminal {
+  --text-muted: #9a9a9a;
+  --ocean: #b4a5ff; /* only outlines and the spinner use it here */
+  --accent-glow: rgba(180, 165, 255, 0.35);
+  --fail: #ffb000;
+}
+.theme-terminal,
+.theme-terminal :is(button, input, select, textarea),
+.theme-terminal :is(.brand h1, .scenario-title, .modal-header h2, .page-title) {
+  font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  letter-spacing: 0;
+}
+.theme-terminal :is(.brand h1, .scenario-title, .modal-header h2, .page-title) {
+  font-weight: 800;
+}
+.theme-terminal :is(.brand h1, header .page-title) {
+  font-size: 1.3rem;
+}
+.theme-terminal .scenario-title {
+  font-size: 1rem;
+}
+.theme-terminal .modal-header h2 {
+  font-size: 1.05rem;
+}
+/* Justified monospace leaves wide gaps between words, so ragged right */
+.theme-terminal :is(.scenario-text, .intro-text) {
+  text-align: left;
+  hyphens: manual;
+  -webkit-hyphens: manual;
+}
+/* Monospace letters are wider, so the description starts about 10% smaller
+   to take up about the same room (game.html: 0.8rem, 0.036, 0.9rem). The
+   game still shrinks it further if needed (fitDescription). */
+.theme-terminal .scenario-text {
+  font-size: clamp(0.72rem, calc(var(--scene-size) * 0.0325), 0.81rem);
+  line-height: 1.28;
+  letter-spacing: -0.03em;
+}
+/* The escape result too: its text a little smaller and tighter, so the
+   card fits the screen as it does in the other themes */
+.theme-terminal .escape-card {
+  letter-spacing: -0.03em;
+}
+.theme-terminal .escape-card .verdict-story {
+  font-size: 0.92rem;
+  line-height: 1.32;
+}
+.theme-terminal .escape-card .verdict-quote {
+  font-size: 0.86rem;
+  line-height: 1.28;
+}
+.theme-terminal .escape-card .verdict-share .share-snippet {
+  font-size: 0.68rem;
+}
+.theme-terminal :is(.brand h1, header .page-title)::after {
+  content: "";
+  display: inline-block;
+  width: 0.55em;
+  height: 1.05em;
+  margin-left: 0.12em;
+  vertical-align: -0.15em;
+  background: #ff3df2;
+  animation: terminal-blink 1.1s steps(1) infinite;
+}
+@keyframes terminal-blink {
+  50% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-terminal :is(.brand h1, header .page-title)::after {
+    animation: none;
+  }
+}
+
+/* ---------- Other pages (catalog.html, how-to-play.html) ----------
+   They get most of their look from the shared rules above. These cover what
+   is only on them. */
+
+/* Title bar: the name in the text colour (it was the card colour, which is
+   now the background), and the back button like the game's title bar
+   buttons: no outline or shadow */
+:is(.theme-mono, .theme-mono-dark, .theme-terminal) header .page-title {
+  color: var(--fg);
+}
+:is(.theme-mono, .theme-mono-dark, .theme-terminal) header .btn-back,
+:is(.theme-mono, .theme-mono-dark, .theme-terminal) header .btn-back:active {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+/* Titles in the same fonts and sizes as the game's */
+:is(.theme-mono, .theme-mono-dark) .page-title {
+  font-family: "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+:is(.theme-mono, .theme-mono-dark) header .page-title {
+  font-size: 1.5rem;
+}
+
+/* Debug panel: theme buttons as wide as the panel */
+.theme-option {
+  width: 100%;
+}

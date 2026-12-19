@@ -160,8 +160,17 @@
         outline-offset: 3px;
       }
     </style>
+    <!-- Themes: see themes.css. The game's Debug panel picks one; theme.js applies it. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&family=Lilita+One&family=Nunito:wght@400;600;700;800;900&display=swap"
+    />
+    <link rel="stylesheet" href="themes.css" />
   </head>
-  <body>
+  <body class="theme-mono">
+    <script src="theme.js"></script>
     <header>
       <!-- Goes back to the page you came from, or to the first game. -->
       <a
@@ -182,36 +191,34 @@
           />
         </svg>
       </a>
-      <h1><a id="titleLink" href="game.html?island">Escapable</a></h1>
+      <h1 class="page-title"><a id="titleLink" href="game.html?island">Escapable</a></h1>
     </header>
 
     <main>
-      <h2>All Games</h2>
+      <h2 class="page-title">All Games</h2>
       <ul class="catalog" id="catalog"></ul>
     </main>
 
     <script src="scenarios.js"></script>
+    <script src="hero.js"></script>
     <script>
-      document.getElementById("titleLink").href = `game.html?${SCENARIOS[0].id}`;
+      document.getElementById("titleLink").href = `game.html?${latestPublishedScenario().id}`;
 
-      // One card per game: its picture and title, linking to it. Newest first,
-      // so the last game in scenarios.js comes first.
+      // One card per published game: its picture and title, linking to it.
+      // Newest first, so the last game in scenarios.js comes first. Games with a
+      // releaseDate still to come (or none) are left out (see scenarios.js).
       const catalog = document.getElementById("catalog");
-      for (const { id, title } of [...SCENARIOS].reverse()) {
+      for (const { id, title } of [...PUBLISHED_SCENARIOS].reverse()) {
         const card = document.createElement("a");
         card.className = "scenario-card";
         card.href = `game.html?${id}`;
 
-        // Pictures are JPEG unless the data file says otherwise, which this
-        // page can't see, so try PNG before giving up.
+        // The game's picture: JPEG, then PNG (this page can't see the data
+        // file's heroFormat), then the fallback picture (see hero.js).
         const img = document.createElement("img");
         img.alt = "";
         img.loading = "lazy";
-        img.src = `assets/${id}-hero.jpeg`;
-        img.onerror = () => {
-          if (img.src.endsWith(".jpeg")) img.src = `assets/${id}-hero.png`;
-          else img.onerror = null;
-        };
+        setHeroImage(img, id);
 
         const name = document.createElement("h3");
         name.textContent = title;
