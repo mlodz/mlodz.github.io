@@ -37,8 +37,8 @@ const SCENARIO = {
 
     // Bunch of Flowers, Comic Book and Air Freshener: Bee Door (any order)
     "air-freshener|flower-tube": "bee-door",
-    "comic|mixed-bouquet": "bee-door",
-    "flowers|scent-fan": "bee-door",
+    "comic|mixed-bouquet": "forest-tube",
+    "flowers|scent-fan": "forest-tube",
 
     // Bunch of Flowers, Birthday Cake and Party Balloon: Party Bouquet (any order)
     "balloon|bee-buffet": "party-bouquet",
@@ -111,6 +111,7 @@ const SCENARIO = {
       traits: "For Grandma • Smells sweet",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Popular",
         message:
           "You hold up the flowers. Every bee in the car lands on them, and on your hand, and on your face.",
@@ -123,6 +124,7 @@ const SCENARIO = {
       traits: "Chocolate • Lots of frosting",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Sticky",
         message:
           "You open the cake box to check on it. The bees dive in face first. Grandma's cake is now a beehive.",
@@ -135,6 +137,7 @@ const SCENARIO = {
       traits: "Bright red • Full of air",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Popped",
         message:
           "You swat at the bees with the balloon. A bee lands on it. POP! Everyone screams, including the driver.",
@@ -147,6 +150,7 @@ const SCENARIO = {
       traits: "Rolled up • Your favorite",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Brave",
         message:
           "You swat at the bees with your rolled-up comic. You miss every single one and swat yourself twice.",
@@ -159,6 +163,7 @@ const SCENARIO = {
       traits: "Pine scent • Very strong",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Fresh",
         message:
           "You wave the pine air freshener at the bees. They don't mind at all. The car now smells like a forest full of bees.",
@@ -173,6 +178,7 @@ const SCENARIO = {
       traits: "Sweets and blooms • Very inviting",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Generous",
         message:
           "You put the flowers on the cake. The bees throw a party right there on your lap.",
@@ -185,6 +191,7 @@ const SCENARIO = {
       traits: "Blooms tied to a balloon • Bobs around",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Bonked",
         message:
           "You tie the flowers to the balloon. It bobs around the car with a cloud of bees following it, bonking everyone on the head.",
@@ -197,6 +204,7 @@ const SCENARIO = {
       traits: "Blooms in a paper tube • Fits through a crack",
       verdict: {
         solved: true,
+        score: 2,
         adjective: "Clever",
         message:
           "CLEVER ESCAPE! You roll the comic into a tube, stuff the flowers in the end and poke it out through the crack in the window. Every bee follows the sweet smell outside, and you snap the window shut.",
@@ -209,6 +217,7 @@ const SCENARIO = {
       traits: "Flowers that smell like pine • Confusing",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Confused",
         message:
           "You tuck the pine air freshener into the flowers. The bees can't decide if it's a forest or a garden, so they stay put to think about it.",
@@ -218,9 +227,10 @@ const SCENARIO = {
     {
       alias: "frosting-balloon",
       name: "Frosting Balloon",
-      traits: "A balloon covered in frosting • Bees love it",
+      traits: "A balloon covered in frosting • Sticky",
       verdict: {
         solved: true,
+        score: 1,
         adjective: "Lucky",
         message:
           "LUCKY ESCAPE! You smear frosting on the balloon, and the bees pile onto it. You squish it against the window crack, it pops, and the rush of wind sucks every bee outside.",
@@ -233,6 +243,7 @@ const SCENARIO = {
       traits: "Covered in frosting • Swings wild",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Messy",
         message:
           "You swat at the bees with a frosting-covered comic. You don't hit a single bee, but you do hit the driver.",
@@ -245,6 +256,7 @@ const SCENARIO = {
       traits: "Smells like a forest • Tastes worse",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Disgusting",
         message:
           "You stick the air freshener in the cake to hide the sweet smell. Now the cake smells like a pine tree, and the bees are still here.",
@@ -257,6 +269,7 @@ const SCENARIO = {
       traits: "A balloon on a stick • Bops things",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Swingy",
         message:
           "You tie the balloon to the comic and swing it like a bat. It bops one bee. The bee gets mad and tells its friends.",
@@ -269,6 +282,7 @@ const SCENARIO = {
       traits: "A floating forest smell • Bobs around",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Bobbing",
         message:
           "You tie the air freshener to the balloon and let it float around the car. Everything smells like a forest. The bees love their new forest.",
@@ -281,6 +295,7 @@ const SCENARIO = {
       traits: "Fans a strong smell • Very breezy",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Breezy",
         message:
           "You fan pine scent at the bees with the comic. It blows them right back at you.",
@@ -290,9 +305,10 @@ const SCENARIO = {
     {
       alias: "bee-trail",
       name: "Bee Trail",
-      traits: "A sweet path to the window • Easy to follow",
+      traits: "A sweet path to the window • Sticky",
       verdict: {
         solved: true,
+        score: 2,
         adjective: "Tasty",
         message:
           "TASTY ESCAPE! You spread a trail of frosting along the rolled comic and out through the crack, with the flowers waiting at the end outside. The bees follow it like a buffet line, right out of the car.",
@@ -305,6 +321,7 @@ const SCENARIO = {
       traits: "A float on a stick • Goes in circles",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Dizzy",
         message:
           "You march the flower balloon around the car on the comic like a parade float. The bees follow it in circles. So does your head.",
@@ -314,12 +331,13 @@ const SCENARIO = {
     {
       alias: "bee-door",
       name: "Bee Door",
-      traits: "Out through the crack, and kept out • Smart",
+      traits: "Flowers in a tube, pine at the near end • Two smells",
       verdict: {
         solved: true,
-        adjective: "Smart",
+        score: 3,
+        adjective: "Best",
         message:
-          "SMART ESCAPE! You poke the flowers out through the crack with the rolled comic, and the bees follow. Then you hang the pine freshener by the window so they never want to come back in.",
+          "BEST ESCAPE! You poke the flower tube out through the crack, and every bee follows the sweet smell outside. Then you hang the pine freshener by the crack so they never want to come back in. You arrive at Grandma's party bee-free.",
         sharable: "You got them out and kept them out. Very smart.",
       },
     },
@@ -329,6 +347,7 @@ const SCENARIO = {
       traits: "Cake, flowers and a balloon • A celebration",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Festive",
         message:
           "You hold up the cake, the flowers and the balloon like a party. The bees accept your invitation.",
@@ -341,6 +360,7 @@ const SCENARIO = {
       traits: "A frosted balloon and a bat • Messy",
       verdict: {
         solved: false,
+        score: 3,
         adjective: "Splattered",
         message:
           "You whack the frosted balloon with the comic. It pops and splatters frosting all over the car. The bees are thrilled.",
@@ -353,6 +373,7 @@ const SCENARIO = {
       traits: "Sweet treats and a forest smell • Relaxing",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Relaxing",
         message:
           "You set out the cake, the flowers and a pine scent on the back seat. It's a lovely spa day for the bees.",
@@ -364,11 +385,12 @@ const SCENARIO = {
       name: "Garden Balloon",
       traits: "A floating forest garden • Very strange",
       verdict: {
-        solved: true,
-        adjective: "Weird",
+        solved: false,
+        score: 2,
+        adjective: "Puzzled",
         message:
-          "WEIRD ESCAPE! You float the flower-and-pine balloon right up against the window crack. The bees, puzzled by a flying forest garden, decide this car is too strange for them and squeeze out one by one.",
-        sharable: "Even the bees thought it was too weird and left.",
+          "You float the flower-and-pine balloon up to the window crack. The bees, puzzled by a flying forest garden, buzz around it in circles, then settle on the driver's head.",
+        sharable: "The bees are confused, and so is the driver.",
       },
     },
     {
@@ -377,6 +399,7 @@ const SCENARIO = {
       traits: "Frosting that smells like trees • Nobody wants it",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Gross",
         message:
           "You spread pine-scented frosting on your comic. Nobody wants that, not even the bees, but they're not leaving either.",
@@ -389,6 +412,7 @@ const SCENARIO = {
       traits: "A sticky, scented balloon • Clings to the roof",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Stuck",
         message:
           "You float a frosted, pine-scented balloon. It sticks to the ceiling. So do the bees.",
@@ -401,6 +425,7 @@ const SCENARIO = {
       traits: "A scented balloon on a stick • Swings wild",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Wild",
         message:
           "You swing a pine-scented balloon bat. The car smells great, the bees are dizzy, and you knock the driver's hat off.",
@@ -410,13 +435,14 @@ const SCENARIO = {
     {
       alias: "bee-exit-plan",
       name: "Bee Exit Plan",
-      traits: "A sweet trail out and a smell that keeps them out • Perfect",
+      traits: "A sweet trail and a strong pine smell • Very sticky",
       verdict: {
-        solved: true,
-        adjective: "Best",
+        solved: false,
+        score: 3,
+        adjective: "Gooey",
         message:
-          "BEST ESCAPE! A frosting trail leads the bees out along the comic to the flowers outside, and the pine scent keeps them from coming back. You arrive at Grandma's with no bees, and the cake mostly okay.",
-        sharable: "Bee-free, on time, and Grandma never knew a thing.",
+          "You spread frosting along the comic to the crack and hang up the pine scent. The frosting drips all over the seats, and the bees follow it everywhere except out. By Grandma's, every seat is sticky and buzzing.",
+        sharable: "You arrived at Grandma's party with uninvited guests.",
       },
     },
     {
@@ -424,11 +450,12 @@ const SCENARIO = {
       name: "Party Float",
       traits: "Cake, flowers and a balloon on a stick • A parade",
       verdict: {
-        solved: true,
-        adjective: "Joyful",
+        solved: false,
+        score: 2,
+        adjective: "Crowded",
         message:
-          "JOYFUL ESCAPE! You build a party float of cake, flowers and a balloon on the end of the comic and push it up to the window crack. The bees follow it out, and the balloon floats off with them like a going-away party.",
-        sharable: "The bees left for a better party.",
+          "You push a party float of cake, flowers and a balloon up to the window crack. It's far too big to fit through, so it jams there, and the bees throw a party on it right next to your face.",
+        sharable: "The bees' party was a big success, at your expense.",
       },
     },
     {
@@ -436,11 +463,25 @@ const SCENARIO = {
       name: "Forest Express",
       traits: "A floating garden steered on a stick • Calm",
       verdict: {
-        solved: true,
-        adjective: "Peaceful",
+        solved: false,
+        score: 1,
+        adjective: "Snoozy",
         message:
-          "PEACEFUL ESCAPE! You use the comic to steer the pine-and-flower balloon up to the crack. The bees follow it out calmly, as if they were leaving a nice restaurant.",
-        sharable: "No swats, no stings, just a calm goodbye.",
+          "You steer the pine-and-flower balloon up to the crack with the comic. The bees settle on it calmly and take a nap. They're very relaxed. They're still in the car.",
+        sharable: "Everyone calmed down, and nobody left.",
+      },
+    },
+    {
+      alias: "forest-tube",
+      name: "Forest Tube",
+      traits: "Flowers and pine in a paper tube • Fits through a crack",
+      verdict: {
+        solved: false,
+        score: 1,
+        adjective: "Snubbed",
+        message:
+          "You poke the tube out through the crack, but now the flowers smell like a pine forest. The bees sniff once, lose interest, and stay right where they are, buzzing at you.",
+        sharable: "The bees turned down your invitation to leave.",
       },
     },
   ],
@@ -451,6 +492,7 @@ const SCENARIO = {
     traits: "A pointless mash-up • Does nothing",
     verdict: {
       solved: false,
+      score: 1,
       adjective: "Pointless",
       message:
         "You wave the junk at the bees. They land on it, decide it isn't worth it, and come straight back to you.",

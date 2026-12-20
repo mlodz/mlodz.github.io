@@ -27,8 +27,8 @@ const SCENARIO = {
 
     // Peanut butter, tape and yo-yo: the grabber (any order)
     "long-yo-yo|peanut-butter": "sticky-grabber",
-    "sticky-yo-yo|tape": "sticky-grabber",
-    "sticky-tape|yo-yo": "sticky-grabber",
+    "sticky-yo-yo|tape": "sticky-lasso",
+    "sticky-tape|yo-yo": "sticky-lasso",
 
     // Duck, light and yo-yo: a toy for the alien (any order)
     "glowing-duck|yo-yo": "alien-toy",
@@ -96,6 +96,7 @@ const SCENARIO = {
       traits: "Squeaky • Bright yellow",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Squeaky",
         message:
           "You squeak the rubber duck at the alien. The alien squeaks back, delighted, and the two of you chat until the rocket blasts off without you.",
@@ -108,6 +109,7 @@ const SCENARIO = {
       traits: "Silver • Sticks to anything",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Backward",
         message:
           "You tape a big X on the rocket door so someone will notice. Nobody is inside to see it, and now the door is taped shut as well as locked.",
@@ -120,6 +122,7 @@ const SCENARIO = {
       traits: "Wooden • Long string",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Floaty",
         message:
           "You throw the yo-yo at the open button. In the low moon gravity it floats up slowly, misses, and drifts back down a very long time later.",
@@ -132,6 +135,7 @@ const SCENARIO = {
       traits: "Crunchy • A whole jar",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Snacky",
         message:
           "You open the jar of peanut butter. The alien smells it, takes the whole jar, and eats it in one slurp.",
@@ -144,6 +148,7 @@ const SCENARIO = {
       traits: "Very bright • Fresh batteries",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Lonely",
         message:
           "You flash the light at the rocket windows for help. The rocket is empty. You signal to nobody for a while.",
@@ -158,6 +163,7 @@ const SCENARIO = {
       traits: "A duck taped to your back • Squeaks when you jump",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Hopeful",
         message:
           "You tape the duck to your back and squeeze it, hoping for a little rocket boost. It squeaks. You do not move.",
@@ -170,6 +176,7 @@ const SCENARIO = {
       traits: "A duck on a string • Bobs up and down",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Cute",
         message:
           "You bounce the duck up and down on the string. The alien thinks it's a pet and wants to keep it. It doesn't open any doors.",
@@ -182,6 +189,7 @@ const SCENARIO = {
       traits: "Covered in peanut butter • Smells great",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Delicious",
         message:
           "You offer the alien a peanut-butter duck. It eats the duck, the peanut butter and almost your glove.",
@@ -194,6 +202,7 @@ const SCENARIO = {
       traits: "Lit up from inside • Looks magical",
       verdict: {
         solved: true,
+        score: 1,
         adjective: "Weird",
         message:
           "WEIRD ESCAPE! The alien sees the glowing duck and drops to its knees. It thinks the duck is a moon god. It flies you home in its saucer, with the duck in the seat of honor.",
@@ -206,6 +215,7 @@ const SCENARIO = {
       traits: "Taped to extra length • Reaches far",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Close",
         message:
           "You throw the extra-long yo-yo. It bonks the open button right in the middle, then bounces off. Not hard enough.",
@@ -218,6 +228,7 @@ const SCENARIO = {
       traits: "Peanut butter on both sides • Very messy",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Messy",
         message:
           "You smear peanut butter on the tape for extra stick. Now it's stuck to your gloves, your helmet and your feelings.",
@@ -230,6 +241,7 @@ const SCENARIO = {
       traits: "A light taped to your helmet • Hands free",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Prepared",
         message:
           "You tape the light to your helmet. Now you can see the open button really clearly. It's still way up high.",
@@ -242,6 +254,7 @@ const SCENARIO = {
       traits: "Peanut butter on the end • Grabs things",
       verdict: {
         solved: true,
+        score: 1,
         adjective: "Lucky",
         message:
           "LUCKY ESCAPE! You throw the sticky yo-yo wildly. It smacks into the open button and sticks, and when you yank the string, the button clicks. The door swings open.",
@@ -254,6 +267,7 @@ const SCENARIO = {
       traits: "Peanut butter in the spotlight • Very tempting",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Generous",
         message:
           "You shine the light on the peanut butter to tempt the alien. It eats every bit and starts glowing too. Lovely, but you're still locked out.",
@@ -266,6 +280,7 @@ const SCENARIO = {
       traits: "Spins and glows • Hypnotic",
       verdict: {
         solved: false,
+        score: 3,
         adjective: "Mesmerized",
         message:
           "You spin the glowing yo-yo. The alien is hypnotized. So are you. You both watch it until the rocket leaves.",
@@ -275,21 +290,23 @@ const SCENARIO = {
     {
       alias: "sticky-grabber",
       name: "Sticky Grabber",
-      traits: "Long, sticky and strong • Grabs anything",
+      traits: "Long, sticky and strong • Smells like peanuts",
       verdict: {
         solved: true,
-        adjective: "Clever",
+        score: 3,
+        adjective: "Best",
         message:
-          "CLEVER ESCAPE! You throw the long, sticky yo-yo up to the open button. It sticks tight, and you yank. The door hisses open, and you hop inside with minutes to spare.",
+          "BEST ESCAPE! You throw the extra-long yo-yo, with peanut butter on the end, up to the open button. It sticks tight, and you yank. The door hisses open, and you hop inside with minutes to spare.",
         sharable: "A clever trick, and you made it look easy.",
       },
     },
     {
       alias: "alien-toy",
       name: "Alien Toy",
-      traits: "A glowing duck on a string • Irresistible",
+      traits: "A glowing duck on a string • Bobs and glows",
       verdict: {
         solved: true,
+        score: 2,
         adjective: "Friendly",
         message:
           "FRIENDLY ESCAPE! You dangle the glowing duck in front of the alien. It's the best toy it has ever seen. You hang it on the open button, and the alien stretches up its long arms to grab it, pushing the button for you.",
@@ -299,9 +316,10 @@ const SCENARIO = {
     {
       alias: "duck-beacon",
       name: "Duck Beacon",
-      traits: "A glowing duck taped up high • Seen from space",
+      traits: "A glowing duck taped up high • Very bright",
       verdict: {
         solved: true,
+        score: 2,
         adjective: "Bright",
         message:
           "BRIGHT ESCAPE! You tape the glowing duck to the top of the rocket. Back on Earth, mission control spots a giant glowing duck on the moon. They're so confused that they open the door from home to check on you.",
@@ -313,11 +331,12 @@ const SCENARIO = {
       name: "Duck Bait",
       traits: "A tasty duck on a string • Swings high",
       verdict: {
-        solved: true,
-        adjective: "Tasty",
+        solved: false,
+        score: 1,
+        adjective: "Swiped",
         message:
-          "TASTY ESCAPE! You swing a peanut-butter duck up onto the open button. The alien leaps for the snack, lands right on the button, and the door swings open.",
-        sharable: "The alien got what it wanted, and so did you.",
+          "You swing a peanut-butter duck up toward the open button. The alien leaps for the snack, grabs it in midair, and lands right back where it started, chewing.",
+        sharable: "The alien jumped higher than your hopes.",
       },
     },
     {
@@ -326,6 +345,7 @@ const SCENARIO = {
       traits: "A duck taped in peanut butter • Very sticky",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Sticky",
         message:
           "You tape the peanut-butter duck to your helmet. The alien licks your helmet. It's a long ten minutes.",
@@ -338,6 +358,7 @@ const SCENARIO = {
       traits: "A long glowing string • Spins wildly",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Dizzy",
         message:
           "You spin the long, glowing yo-yo over your head like a lasso. It wraps around you three times. Now you're a glowing, tied-up astronaut.",
@@ -350,6 +371,7 @@ const SCENARIO = {
       traits: "A glowing snack on a string • Fun for aliens",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Distracted",
         message:
           "You dangle glowing peanut butter on the yo-yo. The alien chases it in happy circles. It's very fun. It's not getting you inside.",
@@ -362,6 +384,7 @@ const SCENARIO = {
       traits: "A duck on a long string • Flies far",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Lost",
         message:
           "You fling the duck on the long string. It snaps free and floats off into space. Somewhere out there, forever, a duck is drifting.",
@@ -374,6 +397,7 @@ const SCENARIO = {
       traits: "Peanut butter on the light • Brown and blurry",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Smeary",
         message:
           "You get peanut butter all over the light on your helmet. Now everything looks brown and blurry, and it smells delicious.",
@@ -386,6 +410,7 @@ const SCENARIO = {
       traits: "A glowing snack the alien can't resist • Gone in one bite",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Hungry",
         message:
           "The alien eats the glowing peanut-butter duck in one bite. Now its tummy glows, and it's very happy. You're still locked out.",
@@ -395,25 +420,40 @@ const SCENARIO = {
     {
       alias: "best-friend-gift",
       name: "Best Friend Gift",
-      traits: "A glowing toy and a tasty treat • Means a lot",
+      traits: "A glowing toy and a tasty treat • Squeaks",
       verdict: {
-        solved: true,
-        adjective: "Best",
+        solved: false,
+        score: 3,
+        adjective: "Smothered",
         message:
-          "BEST ESCAPE! You give the alien a glowing duck toy AND a tasty treat. It hugs you, pushes the open button, and waves goodbye as you blast off. It even gives you a moon rock to remember it by.",
-        sharable: "You made a best friend on the moon and still got home on time.",
+          "You give the alien a glowing duck toy AND a tasty treat. It hugs you, and it won't let go. It holds you in a happy hug while the rocket blasts off without you.",
+        sharable: "You made a best friend on the moon, and now you live there.",
       },
     },
     {
       alias: "night-grabber",
       name: "Night Grabber",
-      traits: "Sticky, long and lit up • Never misses",
+      traits: "Sticky, long and lit up • Glows",
       verdict: {
-        solved: true,
-        adjective: "Stylish",
+        solved: false,
+        score: 2,
+        adjective: "Snatched",
         message:
-          "STYLISH ESCAPE! With the light on your helmet, you aim the sticky yo-yo perfectly. It sticks to the open button on the first throw. You yank, the door opens, and you step inside like a movie hero.",
-        sharable: "Like a movie hero, and right on time.",
+          "With the light on your helmet, you aim the sticky yo-yo at the button. The alien sees peanut butter shining in your headlamp, jumps, and catches the yo-yo in its mouth. It does not give it back.",
+        sharable: "The locals intercepted your plan, and enjoyed it.",
+      },
+    },
+    {
+      alias: "sticky-lasso",
+      name: "Sticky Lasso",
+      traits: "A long, sticky string • Taped together",
+      verdict: {
+        solved: false,
+        score: 1,
+        adjective: "Tangled",
+        message:
+          "You tape more string onto the yo-yo, but the tape grabs the peanut butter too. On the first throw, the whole thing rolls itself up into one sticky ball that won't unwind.",
+        sharable: "So much string, and none of it went anywhere.",
       },
     },
   ],
@@ -424,6 +464,7 @@ const SCENARIO = {
     traits: "A pointless mash-up • Does nothing",
     verdict: {
       solved: false,
+      score: 1,
       adjective: "Pointless",
       message:
         "You hold up the lump of junk. The alien takes it, looks at it, and throws it into a crater.",

@@ -37,8 +37,8 @@ const SCENARIO = {
 
     // Gum, phone and umbrella: an alarm through the doors (any order)
     "phone|sticky-umbrella": "alarm-pole",
-    "gum|selfie-stick": "alarm-pole",
-    "sticky-phone|umbrella": "alarm-pole",
+    "gum|selfie-stick": "phone-pole",
+    "sticky-phone|umbrella": "phone-pole",
 
     // Coffee, gum and umbrella (any order)
     "coffee-gum|umbrella": "pogo-umbrella",
@@ -96,6 +96,7 @@ const SCENARIO = {
       traits: "Long • Has a curved handle",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Hopeful",
         message:
           "You bang on the ceiling with the umbrella. A small piece of ceiling falls on your head. The elevator does not move.",
@@ -108,6 +109,7 @@ const SCENARIO = {
       traits: "Big pack • Very stretchy",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Chewy",
         message:
           "You chew a whole pack of gum to calm your nerves. It helps a little. You're still stuck, but now your breath is minty fresh.",
@@ -120,6 +122,7 @@ const SCENARIO = {
       traits: "2% battery • Has a flashlight",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Unlucky",
         message:
           "You call for help. It rings once, and then the screen goes black. The battery is dead.",
@@ -132,6 +135,7 @@ const SCENARIO = {
       traits: "Silky • Very long • Bright red",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Formal",
         message:
           "You straighten your tie and wait calmly, like a professional. You wait for a very, very long time.",
@@ -144,6 +148,7 @@ const SCENARIO = {
       traits: "Very hot • Very full",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Jittery",
         message:
           "You drink the whole cup in one go. Now you're stuck in an elevator, and your hands won't stop shaking.",
@@ -158,6 +163,7 @@ const SCENARIO = {
       traits: "Gum on the tip • Grabby",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Sticky",
         message:
           "You poke the gum-tipped umbrella at the help button. It sticks to the button, and now the umbrella is stuck too.",
@@ -170,6 +176,7 @@ const SCENARIO = {
       traits: "A phone on a pole • Reaches high",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Close",
         message:
           "You hold the phone up high on the umbrella to find a signal. One bar! You get as far as 'Hello?' before the battery dies.",
@@ -182,6 +189,7 @@ const SCENARIO = {
       traits: "A hooked handle with a tie for grip • Strong",
       verdict: {
         solved: true,
+        score: 2,
         adjective: "Strong",
         message:
           "STRONG ESCAPE! You wrap the tie around the umbrella handle for grip, jam it between the doors and pull. They slide open onto the floor below. You run up the stairs and arrive sweaty, but on time.",
@@ -194,9 +202,10 @@ const SCENARIO = {
       traits: "A cup hanging from a hook • Smells amazing",
       verdict: {
         solved: true,
-        adjective: "Kind",
+        score: 1,
+        adjective: "Lucky",
         message:
-          "KIND ESCAPE! You hang the coffee on the umbrella hook and push it up through the gap in the doors. A voice above says, 'Is this... for me?' It's the building manager, who is so touched that the repair crew arrives in three minutes.",
+          "LUCKY ESCAPE! You hang the coffee on the umbrella hook and push it up through the gap in the doors. A voice above says, 'Is this... for me?' It's the building manager, who is so touched that the repair crew arrives in three minutes.",
         sharable: "One small kindness, and the whole building came to help.",
       },
     },
@@ -206,6 +215,7 @@ const SCENARIO = {
       traits: "Gum on the back • Sticks to anything",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Clingy",
         message:
           "You stick the phone to the wall so you don't have to hold it. It's very handy. It still has 2% battery.",
@@ -218,6 +228,7 @@ const SCENARIO = {
       traits: "Covered in gum • Stretchy",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Tangled",
         message:
           "You get gum all over your tie. Now it's stuck to your shirt, your chin and the elevator wall.",
@@ -230,6 +241,7 @@ const SCENARIO = {
       traits: "Hot and chewy • Way too much energy",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Wired",
         message:
           "You chew gum soaked in coffee. You're now so full of energy that you start running laps of the elevator. It's a very small lap.",
@@ -242,6 +254,7 @@ const SCENARIO = {
       traits: "A phone on a tie • Hangs around your neck",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Fashionable",
         message:
           "You hang the phone around your neck on the tie. It looks very modern. It still has 2% battery.",
@@ -254,6 +267,7 @@ const SCENARIO = {
       traits: "Soaked • Smells like a cafe",
       verdict: {
         solved: false,
+        score: 3,
         adjective: "Tragic",
         message:
           "You spill the coffee all over the phone. It fizzles, flashes once, and goes quiet forever.",
@@ -266,6 +280,7 @@ const SCENARIO = {
       traits: "A big brown splotch • Still warm",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Splotchy",
         message:
           "You spill coffee down your tie. You're still stuck, and now you look like you lost a fight with a cafe.",
@@ -277,19 +292,21 @@ const SCENARIO = {
       name: "Interview Studio",
       traits: "A phone hung from a hook • Very professional",
       verdict: {
-        solved: true,
-        adjective: "Professional",
+        solved: false,
+        score: 1,
+        adjective: "Unplugged",
         message:
-          "PROFESSIONAL ESCAPE! You hang the phone from the umbrella like a camera, fix your tie and call the interviewer before the battery dies. You do the whole interview from the elevator, and they're so impressed by how calm you are that they hire you on the spot.",
-        sharable: "You turned a disaster into a job offer.",
+          "You hang the phone from the umbrella like a camera, fix your tie and call the interviewer. The battery dies halfway through 'Hello, I'm calling from an elevator.'",
+        sharable: "Your interview lasted about four words.",
       },
     },
     {
       alias: "hatch-climber",
       name: "Hatch Climber",
-      traits: "A hook and a sticky rope • Climbs anything",
+      traits: "A hook on a sticky rope • Stretchy",
       verdict: {
         solved: true,
+        score: 2,
         adjective: "Athletic",
         message:
           "ATHLETIC ESCAPE! You hook the umbrella on the roof hatch and climb the sticky tie like a rope. You crawl out, find a ladder, and step out right in front of the interview room.",
@@ -302,9 +319,10 @@ const SCENARIO = {
       traits: "A blaring phone on a stick • Very loud",
       verdict: {
         solved: true,
-        adjective: "Noisy",
+        score: 3,
+        adjective: "Best",
         message:
-          "NOISY ESCAPE! You set the phone alarm to full blast, stick it to the umbrella with gum and push it up through the gap in the doors. Everyone on the floor above comes running and pulls the doors open.",
+          "BEST ESCAPE! You set the phone alarm to full blast, press the phone onto the gum on the umbrella's tip and push it up through the gap in the doors. The people chatting upstairs come running and pull the doors open.",
         sharable: "You were the loudest person in the building, and it worked.",
       },
     },
@@ -314,6 +332,7 @@ const SCENARIO = {
       traits: "Bouncy • Powered by coffee",
       verdict: {
         solved: true,
+        score: 1,
         adjective: "Weird",
         message:
           "WEIRD ESCAPE! Buzzing on coffee gum, you bounce up and down on the umbrella like a pogo stick. The elevator wobbles, clunks, and jolts back to life.",
@@ -326,6 +345,7 @@ const SCENARIO = {
       traits: "A cup and a phone on a hook • Generous",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Thoughtful",
         message:
           "You send the coffee up through the doors with your phone attached, for some reason. Someone takes both and walks away happily.",
@@ -335,13 +355,14 @@ const SCENARIO = {
     {
       alias: "fancy-delivery",
       name: "Fancy Delivery",
-      traits: "A cup with a silky bow • A lovely gift",
+      traits: "A cup with a silky bow • Still hot",
       verdict: {
-        solved: true,
-        adjective: "Charming",
+        solved: false,
+        score: 1,
+        adjective: "Generous",
         message:
-          "CHARMING ESCAPE! You tie a bow around the coffee cup with your necktie and hook it up through the doors. The person who takes it is the one interviewing you. They pull you out, laughing, and say you've already got the job.",
-        sharable: "You charmed your way out with a gift.",
+          "You tie a bow around the coffee cup with your necktie and hook it up through the doors. Someone upstairs takes it, says 'Thanks, whoever you are!', and walks off to a meeting. The doors stay shut.",
+        sharable: "Somebody upstairs got a lovely gift, and you got nothing.",
       },
     },
     {
@@ -350,6 +371,7 @@ const SCENARIO = {
       traits: "Typed way too fast • Makes no sense",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Frantic",
         message:
           "You type a message for help so fast that it comes out as 'HLEP STCUK ELVATOR'. Then the battery dies.",
@@ -362,6 +384,7 @@ const SCENARIO = {
       traits: "Stained, sticky and stretched • Beyond saving",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Ruined",
         message:
           "Your tie is now covered in coffee and gum. Being stuck in an elevator is bad. Being stuck in an elevator in THAT tie is worse.",
@@ -374,6 +397,7 @@ const SCENARIO = {
       traits: "A phone stuck to a tie • Hard to miss",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Confident",
         message:
           "You stick the phone to your tie like a giant name badge. You look ready for the interview. You're just not at it.",
@@ -386,6 +410,7 @@ const SCENARIO = {
       traits: "A dripping phone on a tie • Ruined",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Doomed",
         message:
           "You wear the coffee-soaked phone around your neck. It drips on your shoes. Nothing about this is going well.",
@@ -395,25 +420,40 @@ const SCENARIO = {
     {
       alias: "power-interview",
       name: "Power Interview",
-      traits: "A camera, a tie and a coffee • Ready for anything",
+      traits: "A camera, a tie and a coffee • Very official",
       verdict: {
-        solved: true,
-        adjective: "Best",
+        solved: false,
+        score: 2,
+        adjective: "Overconfident",
         message:
-          "BEST ESCAPE! You set up the phone on the umbrella, fix your tie, sip your coffee and start the interview by video. You're so calm that they ask for your secret. Then the doors open, and you walk in already hired.",
-        sharable: "Cool, calm and hired before the doors even opened.",
+          "You set up the phone on the umbrella, fix your tie and start the interview by video, coffee in hand. The battery dies, you jump, and the coffee goes all over the phone, the tie and you.",
+        sharable: "You were ready for anything except what actually happened.",
       },
     },
     {
       alias: "rooftop-climb",
       name: "Rooftop Climb",
-      traits: "A hook, a rope and a light • For the bravest",
+      traits: "A hook, a rope and a light • Climbs high",
       verdict: {
-        solved: true,
-        adjective: "Daring",
+        solved: false,
+        score: 3,
+        adjective: "Terrifying",
         message:
-          "DARING ESCAPE! With the phone light stuck to your chest, you climb out the roof hatch and up the dark elevator shaft. You pop out on the top floor, dust yourself off, and walk into the interview with one minute to spare.",
-        sharable: "A daring climb through the dark, and not a minute late.",
+          "With the phone light stuck to your chest, you climb out the roof hatch into the dark shaft. Then the elevator jolts back to life and rides all the way to the top floor, with you on the roof, where it stops for an hour.",
+        sharable: "The elevator finally moved, and you were on the wrong side of it.",
+      },
+    },
+    {
+      alias: "phone-pole",
+      name: "Phone Pole",
+      traits: "A phone stuck to a pole • Reaches high",
+      verdict: {
+        solved: false,
+        score: 2,
+        adjective: "Butterfingered",
+        message:
+          "You push the phone up through the gap on the umbrella. The bit of gum on the back of the phone can't hold it at that angle. It slides off onto the floor above, and someone picks it up and walks off with it.",
+        sharable: "Help was one floor away, and it just walked off.",
       },
     },
   ],
@@ -424,6 +464,7 @@ const SCENARIO = {
     traits: "A pointless mash-up • Does nothing",
     verdict: {
       solved: false,
+      score: 1,
       adjective: "Pointless",
       message:
         "You wave your lump of junk at the doors. Nobody above can see it, and honestly, that's for the best.",

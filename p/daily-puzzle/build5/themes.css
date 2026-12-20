@@ -2,17 +2,17 @@
 
    A theme changes only the look: colours, outlines, backgrounds, fonts. It
    never changes the layout or how anything works. To switch theme, change the
-   class on <body> in game.html, e.g. <body class="theme-mono">. With no theme
-   class, the game uses its original colours. The Debug panel (Menu → Debug)
-   can also switch theme on this device; it remembers the choice.
+   class on <body> in game.html, catalog.html and how-to-play.html, e.g.
+   <body class="theme-mono">. With no theme class, the game uses its original
+   colours. Every page uses theme-mono (black on white).
 
    Most of the game's colours come from the tokens defined in game.html's
    :root (--ink, --paper, --card, --sand, ...), so a theme mostly resets those
    on body. A few things have their own colours and are overridden one by one
    below. Load this file after the page's own <style>.
 
-   The catalog and How to play pages use this file too, with theme.js to
-   apply the saved pick. Their own bits are near the end ("Other pages"). */
+   The catalog and How to play pages use this file too. Their own bits are
+   near the end ("Other pages"). */
 
 /* ---------- theme-mono and theme-mono-dark: black and white ----------
    theme-mono: white backgrounds and buttons, black text and outlines.
@@ -23,7 +23,8 @@
    only in these few settings:
      --fg / --fg-rgb   text and lines (the rgb form is for see-through shades)
      --bg / --bg-rgb   backgrounds
-     --pressed         the grey under an item or circle you drag onto
+     --pressed         the grey under an item or circle you drag onto, and
+                       under a button or link while it's pressed
      --dim             the shade behind the menu */
 body.theme-mono {
   --fg: #000;
@@ -139,13 +140,6 @@ html:has(> body.theme-terminal) {
   background: var(--pressed);
 }
 
-/* The item ⓘ button: background colour with the "i" in the text colour */
-:is(.theme-mono, .theme-mono-dark, .theme-terminal) .pill-info-btn,
-:is(.theme-mono, .theme-mono-dark, .theme-terminal) .pill-info-btn:hover {
-  background: var(--bg);
-  color: var(--fg);
-}
-
 :is(.theme-mono, .theme-mono-dark, .theme-terminal) .btn-victory:hover:not(:disabled) {
   background: var(--bg);
 }
@@ -161,14 +155,36 @@ body:is(.theme-mono, .theme-mono-dark, .theme-terminal).escaping .escape-card.fa
   background: var(--bg);
 }
 
-/* Score stars: filled in the text colour when earned, outlined when not */
-:is(.theme-mono, .theme-mono-dark, .theme-terminal) .star-full {
+/* Score stars (a win) and bursts (a loss): filled in the text colour when
+   earned, outlined when not */
+:is(.theme-mono, .theme-mono-dark, .theme-terminal) :is(.star-full, .burst-full) {
   fill: var(--fg);
   stroke: var(--fg);
 }
-:is(.theme-mono, .theme-mono-dark, .theme-terminal) .star-empty {
+:is(.theme-mono, .theme-mono-dark, .theme-terminal) :is(.star-empty, .burst-empty) {
   fill: var(--bg);
   stroke: var(--fg);
+}
+
+/* Pressed: while a finger or the mouse is down on a button or link, and
+   until the next page appears for one that opens it (press.js adds the
+   is-pressed class). Buttons and button-like links go grey and sink a
+   little; plain text links fade. */
+:is(.theme-mono, .theme-mono-dark, .theme-terminal)
+  :is(button, .catalog-link, .game-card, .scenario-card, .play-now, .btn-back,
+    .btn-help, .scenario-nav a).is-pressed {
+  background: var(--pressed);
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+:is(.theme-mono, .theme-mono-dark, .theme-terminal)
+  a[href].is-pressed:not(:is(.catalog-link, .game-card, .scenario-card, .play-now,
+    .btn-back, .btn-help, .scenario-nav a)) {
+  opacity: 0.5;
+}
+/* The previous and next arrows have no outline, so round the grey */
+:is(.theme-mono, .theme-mono-dark, .theme-terminal) .scenario-nav a {
+  border-radius: 50%;
 }
 
 /* Title bar: background colour with the title in the text colour (it used
@@ -341,7 +357,3 @@ body.theme-terminal {
   font-size: 1.5rem;
 }
 
-/* Debug panel: theme buttons as wide as the panel */
-.theme-option {
-  width: 100%;
-}

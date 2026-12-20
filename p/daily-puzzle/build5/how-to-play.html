@@ -204,7 +204,7 @@
         outline-offset: 3px;
       }
     </style>
-    <!-- Themes: see themes.css. The game's Debug panel picks one; theme.js applies it. -->
+    <!-- Themes: see themes.css. The class on <body> picks one. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -214,7 +214,8 @@
     <link rel="stylesheet" href="themes.css" />
   </head>
   <body class="theme-mono">
-    <script src="theme.js"></script>
+    <!-- Pressed look for buttons and links (see press.js) -->
+    <script src="press.js"></script>
     <header>
       <!-- Goes back to the game you came from, or to the first game. -->
       <a
@@ -235,7 +236,8 @@
           />
         </svg>
       </a>
-      <h1 class="page-title"><a id="titleLink" href="game.html?island">Escapable</a></h1>
+      <!-- The title goes home: game.html with no game named opens the newest one -->
+      <h1 class="page-title"><a href="game.html">Escapable</a></h1>
     </header>
 
     <main>
@@ -267,7 +269,7 @@
           <span class="step-icon" aria-hidden="true">🔍</span>
           <div>
             <h3>Take a closer look</h3>
-            <p>Tap the info button on any item to learn more about it.</p>
+            <p>Tap or drag any item to see what it is, just above your items.</p>
           </div>
         </li>
         <li>
@@ -276,7 +278,7 @@
             <h3>Changed your mind?</h3>
             <p>Drag a combined item onto the
               <span class="zone">Take apart</span> circle to get its pieces
-              back. You can do this 3 times a game.</p>
+              back.</p>
           </div>
         </li>
         <li>
@@ -299,10 +301,8 @@
 
     <script src="scenarios.js"></script>
     <script>
-      // "Play now" and the title start the newest published game.
-      const newestGame = `game.html?${latestPublishedScenario().id}`;
-      document.getElementById("playNow").href = newestGame;
-      document.getElementById("titleLink").href = newestGame;
+      // "Play now" starts the newest published game.
+      document.getElementById("playNow").href = `game.html?${latestPublishedScenario().id}`;
     </script>
   </body>
 </html>

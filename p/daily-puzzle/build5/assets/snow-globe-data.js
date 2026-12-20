@@ -31,8 +31,8 @@ const SCENARIO = {
     "bell-hammer|rubber-band": "bell-alarm",
 
     // Pencil, Rubber Band and Pocket Mirror: Sun Pointer (any order)
-    "mirror|pencil-drill": "sun-pointer",
-    "mirror-sling|pencil": "sun-pointer",
+    "mirror|pencil-drill": "spinning-mirror",
+    "mirror-sling|pencil": "spinning-mirror",
     "periscope|rubber-band": "sun-pointer",
 
     // Pencil, Gummy Bears and Pocket Mirror: Sticky Periscope (any order)
@@ -111,6 +111,7 @@ const SCENARIO = {
       traits: "Sharp • Freshly sharpened",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Tappy",
         message:
           "You tap on the glass with the pencil. Tap, tap. The cat hears it and taps back, much harder.",
@@ -123,6 +124,7 @@ const SCENARIO = {
       traits: "Stretchy • Snaps hard",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Snappy",
         message:
           "You snap the rubber band at the glass. It bounces straight back and snaps you on the nose.",
@@ -135,6 +137,7 @@ const SCENARIO = {
       traits: "A whole bag • Very chewy",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Chewy",
         message:
           "You eat gummy bears while you think. A bump sets off a blizzard, and you end up buried in fake snow with a tummy ache.",
@@ -147,6 +150,7 @@ const SCENARIO = {
       traits: "Shiny • Rings loud",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Jingly",
         message:
           "You ring the jingle bell for help. The cat thinks it's a toy and bats the globe even harder.",
@@ -159,6 +163,7 @@ const SCENARIO = {
       traits: "Small • Catches the light",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Worried",
         message:
           "You look in the pocket mirror. A tiny, worried person looks back. That's not a plan.",
@@ -170,9 +175,10 @@ const SCENARIO = {
     {
       alias: "pencil-drill",
       name: "Pencil Drill",
-      traits: "Spins fast • Bores holes",
+      traits: "Spins fast • Very sharp",
       verdict: {
         solved: true,
+        score: 2,
         adjective: "Clever",
         message:
           "CLEVER ESCAPE! You loop the rubber band around the pencil and spin it like a tiny drill. It bores a hole straight through the base of the globe, and you wriggle out onto the shelf.",
@@ -185,6 +191,7 @@ const SCENARIO = {
       traits: "Candy on the tip • Bouncy",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Bouncy",
         message:
           "You jab the gummy-tipped pencil at the glass. It boings right back and smacks you in the forehead.",
@@ -197,6 +204,7 @@ const SCENARIO = {
       traits: "A bell on a stick • Rings loud",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Ringing",
         message:
           "You whack the glass with the bell on a stick. DING! The cat's ears shoot up, and it bats the globe even harder, delighted with its new musical toy.",
@@ -209,6 +217,7 @@ const SCENARIO = {
       traits: "A mirror on a stick • Sees over things",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Nosy",
         message:
           "You hold up the mirror on the pencil to see what's going on outside. You get a perfect view of the cat's giant eye, staring right back.",
@@ -221,6 +230,7 @@ const SCENARIO = {
       traits: "Fires candy • Not very accurate",
       verdict: {
         solved: true,
+        score: 1,
         adjective: "Lucky",
         message:
           "LUCKY ESCAPE! You fire a gummy bear wildly. It sticks to the cat's nose, the cat leaps in shock, and the globe tumbles off the shelf into a basket of laundry. It cracks open gently, and you stroll out.",
@@ -233,6 +243,7 @@ const SCENARIO = {
       traits: "Jingles when you move • Very festive",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Showy",
         message:
           "You wear the bell on the band and dance to get someone's attention. The cat watches, hypnotized, and bats the globe along to the beat.",
@@ -245,6 +256,7 @@ const SCENARIO = {
       traits: "Swings and flashes • Very pretty",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Dazzled",
         message:
           "You twang the mirror back and forth on the band. It flashes sunlight all over the room. Very pretty. Very useless.",
@@ -257,6 +269,7 @@ const SCENARIO = {
       traits: "Stuffed with candy • Won't ring",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Muffled",
         message:
           "You stuff the bell full of gummy bears. Now it goes 'thunk' instead of 'jingle'. Nobody comes.",
@@ -269,6 +282,7 @@ const SCENARIO = {
       traits: "Candy and a reflection • Very tempting",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Hungry",
         message:
           "You show the cat its reflection with a gummy bear on top. The cat decides you're a snack bar and paws the globe closer to the edge.",
@@ -281,6 +295,7 @@ const SCENARIO = {
       traits: "Sparkles and jingles • Hard to ignore",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Shiny",
         message:
           "You flash and jingle the shiny bell. The cat is enchanted. It wants this toy very much, and the toy is inside your globe.",
@@ -292,11 +307,12 @@ const SCENARIO = {
       name: "Bell Alarm",
       traits: "A spinning, ringing bell • Loud and fast",
       verdict: {
-        solved: true,
-        adjective: "Noisy",
+        solved: false,
+        score: 2,
+        adjective: "Alarming",
         message:
-          "NOISY ESCAPE! You spin the bell around on the pencil with the rubber band. It rings like a fire alarm. The kid of the house runs in, spots you inside the globe, and unscrews the bottom to let you out.",
-        sharable: "You made a racket, and it worked.",
+          "You spin the bell around on the pencil, and it rings like a fire alarm. The kid of the house is at school. The cat decides it's dinner time and bats the globe right to the edge of the shelf.",
+        sharable: "You raised the alarm, and the wrong one answered.",
       },
     },
     {
@@ -305,9 +321,10 @@ const SCENARIO = {
       traits: "A mirror propped on a stick • Throws a bright dot",
       verdict: {
         solved: true,
-        adjective: "Bright",
+        score: 3,
+        adjective: "Best",
         message:
-          "BRIGHT ESCAPE! You prop the mirror on the pencil with the rubber band and beam a dot of light across the room. The cat chases it straight into the kid's bedroom and wakes them up. The kid follows the cat back, spots you, and pops the globe open.",
+          "BEST ESCAPE! You prop the mirror on the pencil with the rubber band and beam a bright dot across the room. The cat chases it away from the shelf and into the kid's bedroom, waking them up. The kid follows the cat back, spots you, and gently unscrews the base.",
         sharable: "One great idea, and the whole house came to help.",
       },
     },
@@ -317,6 +334,7 @@ const SCENARIO = {
       traits: "A candy-covered lookout • Smells sweet",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Gross",
         message:
           "You peek out with your candy-covered periscope. The cat licks the glass right in front of it. You stop peeking.",
@@ -329,6 +347,7 @@ const SCENARIO = {
       traits: "A jingly stick with candy • Looks magic",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Magical",
         message:
           "You wave the pencil with the bell and gummy bears like a magic wand and say a spell. Nothing happens, except a small blizzard.",
@@ -341,6 +360,7 @@ const SCENARIO = {
       traits: "Gummed up • Won't spin",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Jammed",
         message:
           "You try to drill through the base, but the gummy bears gum up the pencil. It spins once and gets stuck for good.",
@@ -353,6 +373,7 @@ const SCENARIO = {
       traits: "A bell full of candy on a band • Fires badly",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Ouch",
         message:
           "You fire a bell full of gummy bears with the band. It bounces off the glass and lands on your foot.",
@@ -365,6 +386,7 @@ const SCENARIO = {
       traits: "Candy that dances in the light • Mesmerizing",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Groovy",
         message:
           "You flash the mirror and twang the band to make the gummy bears dance. They look great. The cat claps along with its paws, right on the globe.",
@@ -374,13 +396,14 @@ const SCENARIO = {
     {
       alias: "cat-toy",
       name: "Cat Toy",
-      traits: "Shiny, jingly and bouncy • Irresistible",
+      traits: "Shiny, jingly and bouncy • Flickers",
       verdict: {
-        solved: true,
-        adjective: "Playful",
+        solved: false,
+        score: 3,
+        adjective: "Splashy",
         message:
-          "PLAYFUL ESCAPE! You flick a shiny, jingly toy against the glass. The cat plays so wildly that it rolls the globe off the shelf onto a couch cushion. The base pops off softly, and you walk out.",
-        sharable: "The cat had the best day ever, and so did you.",
+          "You flick a shiny, jingly toy against the glass. The cat pounces so hard that the globe flies off the shelf and lands in the fish tank.",
+        sharable: "You found a whole new way to be trapped.",
       },
     },
     {
@@ -389,6 +412,7 @@ const SCENARIO = {
       traits: "Shiny, jingly and sweet • Smells amazing",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Slobbery",
         message:
           "You build a shiny, jingly candy display. The family dog wanders in, licks the whole globe, and wanders out again.",
@@ -401,6 +425,7 @@ const SCENARIO = {
       traits: "A message, a flash and a ring • Hard to miss",
       verdict: {
         solved: true,
+        score: 2,
         adjective: "Smart",
         message:
           "SMART ESCAPE! You write HELP backward on the foggy glass with the pencil, then flash the mirror and ring the bell. The kid of the house comes running, reads it, and gently unscrews the base.",
@@ -410,13 +435,14 @@ const SCENARIO = {
     {
       alias: "rescue-signal",
       name: "Rescue Signal",
-      traits: "Light, sound and a decoy • Everything at once",
+      traits: "Light, sound and a bright dot • All at once",
       verdict: {
-        solved: true,
-        adjective: "Best",
+        solved: false,
+        score: 3,
+        adjective: "Overloaded",
         message:
-          "BEST ESCAPE! A ringing bell, a flashing light and a bright dot that leads the cat away. The kid runs in, shoos the cat, unscrews the base and lets you out, and you pop back to full size right there on the shelf.",
-        sharable: "A perfect rescue, and back to normal size.",
+          "You ring the bell, flash the mirror and beam the dot all at once. The cat can't decide what to chase, so it pounces on the globe itself. Off the shelf it goes, and you ride out a very long blizzard on the floor.",
+        sharable: "You tried everything at once, and the cat chose violence.",
       },
     },
     {
@@ -425,6 +451,7 @@ const SCENARIO = {
       traits: "A jingling pencil launcher • Unpredictable",
       verdict: {
         solved: true,
+        score: 1,
         adjective: "Weird",
         message:
           "WEIRD ESCAPE! You launch the pencil with the band, trailing gummy bears and the jingling bell. It hits the little snowman in the globe, which turns out to be a magic button. Poof! You're full size, sitting on the shelf.",
@@ -436,11 +463,25 @@ const SCENARIO = {
       name: "Cat Party",
       traits: "Candy, sparkle and jingles • A party for one cat",
       verdict: {
-        solved: true,
-        adjective: "Festive",
+        solved: false,
+        score: 2,
+        adjective: "Partying",
         message:
-          "FESTIVE ESCAPE! Dancing candy, a jingling bell and a flashing mirror: you throw the cat a party. It rolls the globe off the shelf in pure joy, and it lands on a pillow and pops open. You sneak out while the cat is still dancing.",
-        sharable: "You threw a party, and it set you free.",
+          "Dancing candy, a jingling bell and a flashing mirror: you throw the cat a party. The cat is thrilled and spends the whole party batting its favorite toy, which is your globe.",
+        sharable: "The cat had the time of its life, at your expense.",
+      },
+    },
+    {
+      alias: "spinning-mirror",
+      name: "Spinning Mirror",
+      traits: "A mirror on a spinning pencil • Throws sparkles",
+      verdict: {
+        solved: false,
+        score: 2,
+        adjective: "Dizzying",
+        message:
+          "You spin the mirror on the pencil. Sparkles fly all over the room, and the cat goes wild trying to catch them all, swatting the globe right to the edge of the shelf.",
+        sharable: "You put on a light show, and the cat brought the house down.",
       },
     },
   ],
@@ -451,6 +492,7 @@ const SCENARIO = {
     traits: "A pointless mash-up • Does nothing",
     verdict: {
       solved: false,
+      score: 1,
       adjective: "Pointless",
       message:
         "You wave your lump of junk at the glass. The cat looks at it, yawns, and gives the globe another shove.",

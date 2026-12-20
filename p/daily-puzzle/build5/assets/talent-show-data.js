@@ -26,8 +26,8 @@ const SCENARIO = {
     "banana|tambourine": "banana-shaker",
 
     // Rubber Chicken, Glitter and Bedsheet: Magic Show (any order)
-    "bedsheet|disco-chicken": "magic-show",
-    "chicken|sparkle-cape": "magic-show",
+    "bedsheet|disco-chicken": "vanishing-act",
+    "chicken|sparkle-cape": "vanishing-act",
     "ghost-chicken|glitter": "magic-show",
 
     // Rubber Chicken, Glitter and Banana: Sparkle Duel (any order)
@@ -111,6 +111,7 @@ const SCENARIO = {
       traits: "Squeaky • Very floppy",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Awkward",
         message:
           "You walk out alone and squeeze the rubber chicken once. It squawks. The silence afterward lasts forever.",
@@ -123,6 +124,7 @@ const SCENARIO = {
       traits: "A whole jar • Gets everywhere",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Sweaty",
         message:
           "You throw a handful of glitter in the air. It sticks to your sweaty face, and the front row sneezes.",
@@ -135,6 +137,7 @@ const SCENARIO = {
       traits: "White • Slightly wrinkled",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Worrying",
         message:
           "You walk on stage under a bedsheet and say 'Boo.' A teacher asks if you're feeling okay.",
@@ -147,6 +150,7 @@ const SCENARIO = {
       traits: "Ripe • A little spotty",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Slow",
         message:
           "You eat a banana on stage, very slowly. Someone at the back starts to clap, then stops.",
@@ -159,6 +163,7 @@ const SCENARIO = {
       traits: "Jingly • Loud",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Endless",
         message:
           "You shake the tambourine with no song. It goes on for a while. Too long.",
@@ -173,9 +178,10 @@ const SCENARIO = {
       traits: "Covered in sparkles • Dances",
       verdict: {
         solved: true,
-        adjective: "Sparkly",
+        score: 1,
+        adjective: "Lucky",
         message:
-          "SPARKLY ESCAPE! You roll the rubber chicken in glitter and make it dance under the spotlight. It sparkles, it squawks, and the whole school goes wild.",
+          "LUCKY ESCAPE! You roll the rubber chicken in glitter and make it dance under the spotlight. It sparkles, it squawks, and for no reason anyone can explain, the whole school goes wild.",
         sharable: "The whole school went wild, and nobody knows why.",
       },
     },
@@ -185,6 +191,7 @@ const SCENARIO = {
       traits: "A floating sheet that squawks • Spooky",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Spooky",
         message:
           "You drape the sheet over the chicken and make it float across the stage. The little kids in the front row burst into tears.",
@@ -197,6 +204,7 @@ const SCENARIO = {
       traits: "A sword fight • Fruit versus bird",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Silly",
         message:
           "You stage a sword fight between a banana and a rubber chicken. The banana wins. Nobody laughs except you.",
@@ -209,6 +217,7 @@ const SCENARIO = {
       traits: "Squeaks in rhythm • Almost a song",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Rushed",
         message:
           "You squeak the chicken to the beat of the tambourine. It's almost a song. The principal says 'Thank you!' firmly before you're done.",
@@ -221,6 +230,7 @@ const SCENARIO = {
       traits: "Glittery and long • Easy to trip on",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Dramatic",
         message:
           "You swoosh onstage in a glittery cape. You trip on it. Glitter goes everywhere, mostly up your nose.",
@@ -233,6 +243,7 @@ const SCENARIO = {
       traits: "Sparkly fruit • Looks like a trophy",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Confusing",
         message:
           "You hold up a glittery banana like a trophy. People squint at it. You squint back.",
@@ -245,6 +256,7 @@ const SCENARIO = {
       traits: "Puffs sparkles with every shake • Dazzling",
       verdict: {
         solved: true,
+        score: 2,
         adjective: "Dazzling",
         message:
           "DAZZLING ESCAPE! Every shake of the tambourine throws a puff of glitter into the spotlight. It's like a tiny fireworks show, and the crowd cheers for every beat.",
@@ -257,6 +269,7 @@ const SCENARIO = {
       traits: "A spooky costume with fruit • Hard to explain",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Baffling",
         message:
           "You play a ghost who is also a banana. You explain this to the audience. It does not help.",
@@ -269,6 +282,7 @@ const SCENARIO = {
       traits: "Wrapped up tight • Makes no sound",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Silent",
         message:
           "You wrap the tambourine in the sheet so it sounds softer. Now it sounds like nothing. You shake nothing for two minutes.",
@@ -281,6 +295,7 @@ const SCENARIO = {
       traits: "Squishy • Flies apart",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Squishy",
         message:
           "You shake the tambourine with a banana inside. The banana goes everywhere. The front row gets the worst of it.",
@@ -290,12 +305,13 @@ const SCENARIO = {
     {
       alias: "magic-show",
       name: "Magic Show",
-      traits: "A sheet, a cloud of sparkles and a vanishing act • Ta-da",
+      traits: "A sheet, a cloud of sparkles and a vanishing act • Abracadabra",
       verdict: {
         solved: true,
-        adjective: "Magical",
+        score: 3,
+        adjective: "Best",
         message:
-          "MAGICAL ESCAPE! You hide the rubber chicken under the sheet, toss glitter, and whip the sheet away. Ta-da! The chicken has vanished (it's up your sleeve). The crowd gasps and cheers.",
+          "BEST ESCAPE! You hide the rubber chicken under the sheet, toss glitter into the spotlight and whip the sheet away. Ta-da! The chicken has vanished (it's up your sleeve). The whole school gasps, then cheers.",
         sharable: "A real magic trick, and the crowd fell for it.",
       },
     },
@@ -305,6 +321,7 @@ const SCENARIO = {
       traits: "A glittery sword fight • Beautiful and confusing",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Puzzling",
         message:
           "You hold a glittery sword fight: chicken versus banana. It's beautiful and baffling. Nobody knows who to cheer for.",
@@ -316,11 +333,12 @@ const SCENARIO = {
       name: "Chicken Concert",
       traits: "Sparkles, rhythm and squawks • A rock show",
       verdict: {
-        solved: true,
-        adjective: "Rocking",
+        solved: false,
+        score: 1,
+        adjective: "Deafening",
         message:
-          "ROCKING ESCAPE! Glitter flies, the tambourine rattles, and the rubber chicken squawks the high notes. It's the weirdest rock concert ever, and the gym is on its feet.",
-        sharable: "The gym was on its feet, screaming for more.",
+          "Glitter flies, the tambourine rattles, and the rubber chicken squawks the high notes. The crowd covers its ears, and the stage manager closes the curtain after one song.",
+        sharable: "One song, and the curtain came down on you.",
       },
     },
     {
@@ -329,6 +347,7 @@ const SCENARIO = {
       traits: "A puppet show behind a sheet • Falls apart",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Messy",
         message:
           "You put on a puppet show behind the sheet with a banana and a chicken. The story makes no sense, and the sheet falls down halfway.",
@@ -341,6 +360,7 @@ const SCENARIO = {
       traits: "A ghost with a beat and a squawk • Terrifying",
       verdict: {
         solved: false,
+        score: 3,
         adjective: "Terrifying",
         message:
           "A ghost with a tambourine and a squawking chicken. The little kids run screaming, and the talent show takes a short break.",
@@ -353,6 +373,7 @@ const SCENARIO = {
       traits: "A singing bird and a dancing fruit • Very silly",
       verdict: {
         solved: true,
+        score: 2,
         adjective: "Hilarious",
         message:
           "HILARIOUS ESCAPE! You perform a comedy song: the chicken sings, the banana dances, and you keep the beat. It's so silly that a teacher laughs until she snorts, and then everyone is laughing.",
@@ -365,6 +386,7 @@ const SCENARIO = {
       traits: "A sparkly fruit costume • Very pretty",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Pretty",
         message:
           "You become a glittery banana ghost. It's very pretty. Nobody knows what you are, so nobody claps.",
@@ -374,13 +396,14 @@ const SCENARIO = {
     {
       alias: "pop-star",
       name: "Pop Star",
-      traits: "A sparkly cape and a beat • Ready for the spotlight",
+      traits: "A sparkly cape and a beat • Swooshes",
       verdict: {
-        solved: true,
-        adjective: "Fabulous",
+        solved: false,
+        score: 2,
+        adjective: "Tumbling",
         message:
-          "FABULOUS ESCAPE! You whirl around in a glittery cape, shaking the tambourine. Sparkles fly through the spotlight like a music video, and the crowd chants your name.",
-        sharable: "The crowd chanted your name. Superstar.",
+          "You whirl around in the glittery cape, shaking the tambourine. On the third spin you get tangled in the cape and roll off the front of the stage.",
+        sharable: "A star was born, and then it fell off the stage.",
       },
     },
     {
@@ -389,6 +412,7 @@ const SCENARIO = {
       traits: "Sparkles and squished fruit • Sticky",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Sticky",
         message:
           "You shake the tambourine, the glitter and the banana all at once. A sticky, sparkly mess rains down on the judges.",
@@ -401,6 +425,7 @@ const SCENARIO = {
       traits: "A slow march under a sheet • Snack included",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Sleepy",
         message:
           "You march around under the sheet, tapping the tambourine and eating a banana. It looks like a very sleepy parade.",
@@ -412,11 +437,12 @@ const SCENARIO = {
       name: "Grand Finale",
       traits: "Magic, music and sparkles • The full show",
       verdict: {
-        solved: true,
-        adjective: "Best",
+        solved: false,
+        score: 3,
+        adjective: "Catastrophic",
         message:
-          "BEST ESCAPE! Glitter, a magic sheet, a tambourine and a squawking chicken, all at once. Your one-person show ends with the chicken vanishing in a cloud of sparkles. Standing ovation. You win the whole talent show.",
-        sharable: "Standing ovation, first prize, and a school legend forever.",
+          "Glitter, a magic sheet, a tambourine and a squawking chicken, all at once. The sheet catches on the curtain, you pull, and the whole curtain comes down on the first row.",
+        sharable: "The talent show is cancelled, and everyone knows whose fault it is.",
       },
     },
     {
@@ -424,11 +450,12 @@ const SCENARIO = {
       name: "Fruit Rock Band",
       traits: "A sparkly band of odd friends • Loud",
       verdict: {
-        solved: true,
-        adjective: "Legendary",
+        solved: false,
+        score: 2,
+        adjective: "Splattered",
         message:
-          "LEGENDARY ESCAPE! A sparkly banana on drums, a chicken on vocals and you on tambourine. It's the strangest band ever, and the whole school sings along to the last squawk.",
-        sharable: "The strangest band ever, and the whole school sang along.",
+          "A sparkly banana on drums, a chicken on vocals and you on tambourine. On the very first beat the banana flies off and lands in the principal's lap.",
+        sharable: "The principal will be talking about this at assembly.",
       },
     },
     {
@@ -436,11 +463,25 @@ const SCENARIO = {
       name: "Ghost Comedy",
       traits: "A spooky start and a silly surprise • Big laughs",
       verdict: {
-        solved: true,
-        adjective: "Surprising",
+        solved: false,
+        score: 1,
+        adjective: "Muddled",
         message:
-          "SURPRISING ESCAPE! You start a spooky act, then whip off the sheet to reveal a banana and a chicken doing a comedy song. The surprise gets the biggest laugh of the night.",
-        sharable: "The biggest laugh of the night, and nobody saw it coming.",
+          "You start a spooky act, then whip off the sheet to reveal a banana and a chicken. The surprise is so confusing that nobody laughs. Somebody coughs.",
+        sharable: "The big twist got one cough.",
+      },
+    },
+    {
+      alias: "vanishing-act",
+      name: "Vanishing Act",
+      traits: "A sheet over a sparkly chicken • Glitters",
+      verdict: {
+        solved: false,
+        score: 1,
+        adjective: "Exposed",
+        message:
+          "You throw the sheet over the glittery chicken and whip it away. The glitter has stuck to the sheet in the exact shape of a chicken, and a kid in the front row shouts, 'It's up your sleeve!'",
+        sharable: "The whole school saw through your act.",
       },
     },
   ],
@@ -451,6 +492,7 @@ const SCENARIO = {
     traits: "A pointless mash-up • Does nothing",
     verdict: {
       solved: false,
+      score: 1,
       adjective: "Pointless",
       message:
         "You walk out holding your lump of junk and present it to the crowd. A single person coughs.",

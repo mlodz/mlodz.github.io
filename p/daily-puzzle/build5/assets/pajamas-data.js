@@ -37,8 +37,8 @@ const SCENARIO = {
 
     // Newspaper, slipper and toothbrush: reach the handle (any order)
     "paper-poker|slipper": "handle-pusher",
-    "fuzzy-brush|newspaper": "handle-pusher",
-    "smoke-fan|toothbrush": "handle-pusher",
+    "fuzzy-brush|newspaper": "slipper-stick",
+    "smoke-fan|toothbrush": "slipper-stick",
 
     // Treats, slipper and toothbrush (any order)
     "minty-treats|slipper": "bunny-spa",
@@ -96,6 +96,7 @@ const SCENARIO = {
       traits: "Rolled up • Today's news",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Informed",
         message:
           "You read the newspaper on the doorstep while the smoke alarm starts beeping inside. At least you know the weather.",
@@ -108,6 +109,7 @@ const SCENARIO = {
       traits: "Very long • Still turned on",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Drenched",
         message:
           "You aim the hose at a fire that's inside the house. All you manage to do is soak yourself and your pajamas.",
@@ -120,6 +122,7 @@ const SCENARIO = {
       traits: "Fuzzy • Floppy ears",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Fluffy",
         message:
           "You throw the bunny slipper at the upstairs window. It bounces off and lands in the neighbor's birdbath.",
@@ -132,6 +135,7 @@ const SCENARIO = {
       traits: "Bacon flavor • In your pocket",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Tempting",
         message:
           "You wave the treats at the window. Your dog goes wild, barking and spinning in circles, but it can't reach the door.",
@@ -144,6 +148,7 @@ const SCENARIO = {
       traits: "Still minty • In your other pocket",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Fresh",
         message:
           "You brush your teeth on the front step while you think of a plan. You don't think of one.",
@@ -158,6 +163,7 @@ const SCENARIO = {
       traits: "Dripping • Falling apart",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Soggy",
         message:
           "You soak the newspaper. Now it's mush, and you have nothing to read while your rolls burn.",
@@ -167,12 +173,13 @@ const SCENARIO = {
     {
       alias: "treat-chute",
       name: "Treat Chute",
-      traits: "A paper tube for the mail slot • Treats slide right in",
+      traits: "A paper tube for the mail slot • Smells like bacon",
       verdict: {
         solved: true,
-        adjective: "Pawsome",
+        score: 1,
+        adjective: "Lucky",
         message:
-          "PAWSOME ESCAPE! You roll the newspaper into a tube and slide treats through the mail slot. Your dog races to the door, jumps up for them, and lands right on the handle. The door pops open.",
+          "LUCKY ESCAPE! You roll the newspaper into a tube and slide treats through the mail slot. Your dog races to the door, jumps up for them, and happens to land right on the handle. The door pops open.",
         sharable: "Your dog saved the day, and it knows it.",
       },
     },
@@ -182,6 +189,7 @@ const SCENARIO = {
       traits: "A newspaper fan with a slipper handle • Moves lots of air",
       verdict: {
         solved: true,
+        score: 1,
         adjective: "Shameful",
         message:
           "SHAMEFUL ESCAPE! You fan the smoke from the kitchen vent out toward the street. A neighbor calls the fire department. The firefighters let you back in while the whole street watches you in your pajamas.",
@@ -191,12 +199,13 @@ const SCENARIO = {
     {
       alias: "paper-poker",
       name: "Paper Poker",
-      traits: "Rolled paper on a stick • Floppy",
+      traits: "Rolled paper on a stick • Long and thin",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Floppy",
         message:
-          "You poke the paper wand through the mail slot to reach the handle. It flops over sadly long before it gets there.",
+          "You poke the paper wand through the mail slot. It reaches the door handle, but the thin tip just slides right off it.",
         sharable: "Your plan flopped. Literally.",
       },
     },
@@ -206,6 +215,7 @@ const SCENARIO = {
       traits: "A slipper tied to a hose • Throws far",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Close",
         message:
           "You tie the slipper to the hose and throw it up at the open window. It catches for a second, then slides right back down onto your head.",
@@ -218,6 +228,7 @@ const SCENARIO = {
       traits: "Shoots treats with water • Messy",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Splattered",
         message:
           "You blast treats with the hose toward the window. They splatter against the glass. Your dog licks the inside of the window, very sadly.",
@@ -230,6 +241,7 @@ const SCENARIO = {
       traits: "Scrubs anything • Very wet",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Tidy",
         message:
           "You scrub the front step with the hose and the toothbrush. It's the cleanest step on the street. Inside, the smoke alarm starts to beep.",
@@ -242,6 +254,7 @@ const SCENARIO = {
       traits: "Stuffed with treats • Smells like bacon",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Teasing",
         message:
           "You toss the treat-stuffed slipper against the window. Your dog sees it, howls, and gets so excited that it knocks over a lamp.",
@@ -254,6 +267,7 @@ const SCENARIO = {
       traits: "A slipper on a stick • Very soft",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Gentle",
         message:
           "You knock on the door with the fuzzy brush. Nothing happens, very softly.",
@@ -266,6 +280,7 @@ const SCENARIO = {
       traits: "Fresh breath for dogs • Smells like mint",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Betrayed",
         message:
           "You brush the treats until they're minty fresh. Your dog smells them through the window and looks at you, deeply betrayed.",
@@ -278,6 +293,7 @@ const SCENARIO = {
       traits: "A hook on a long hose • Catches on anything",
       verdict: {
         solved: true,
+        score: 2,
         adjective: "Daring",
         message:
           "DARING ESCAPE! You jam the toothbrush into the slipper to make a hook, tie it to the hose, and throw it up. It catches the upstairs window frame. You climb the hose in your pajamas and tumble inside just in time to save the rolls.",
@@ -287,13 +303,14 @@ const SCENARIO = {
     {
       alias: "fetch-game",
       name: "Fetch Game",
-      traits: "A tasty slipper through the mail slot • Your dog's favorite game",
+      traits: "A treat-stuffed slipper in a paper tube • Fits the mail slot",
       verdict: {
-        solved: true,
-        adjective: "Playful",
+        solved: false,
+        score: 1,
+        adjective: "Abandoned",
         message:
-          "PLAYFUL ESCAPE! You slide a treat-filled slipper through the mail slot. Your dog grabs it and leaps at the door to bring it back to you, bumping the handle on the way. The door swings open.",
-        sharable: "A good game, a good dog, and an open door.",
+          "You slide a treat-filled slipper through the mail slot. Your dog grabs it and runs upstairs to chew it in peace. You hear happy chewing, then the smoke alarm.",
+        sharable: "Your dog chose snacks over you, and honestly, fair.",
       },
     },
     {
@@ -302,9 +319,10 @@ const SCENARIO = {
       traits: "Stiff paper with a soft end • Reaches far",
       verdict: {
         solved: true,
-        adjective: "Clever",
+        score: 3,
+        adjective: "Best",
         message:
-          "CLEVER ESCAPE! You roll the newspaper tight around the toothbrush, stuff the slipper on the end, and push it through the mail slot. It reaches the handle and presses it down. Click.",
+          "BEST ESCAPE! You roll the newspaper tight around the toothbrush, stuff the slipper on the end and push it through the mail slot. The soft slipper grips the handle and presses it down. Click. You rescue the cinnamon rolls just in time.",
         sharable: "A clever trick, and nobody on the street even noticed.",
       },
     },
@@ -313,11 +331,12 @@ const SCENARIO = {
       name: "Bunny Spa",
       traits: "A slipper getting its teeth brushed • Strangely relaxing",
       verdict: {
-        solved: true,
-        adjective: "Weird",
+        solved: false,
+        score: 2,
+        adjective: "Baffling",
         message:
-          "WEIRD ESCAPE! You give your bunny slipper a treat and brush its teeth, right in front of the window. Your dog is so jealous that it shoves the door open to get in on it.",
-        sharable: "Nobody knows how that worked, especially your dog.",
+          "You give your bunny slipper a treat and brush its teeth, right in front of the window. Your dog watches, confused, then wanders off to sniff the kitchen, where the rolls are now smoking.",
+        sharable: "Your dog has questions, and so does everyone else.",
       },
     },
     {
@@ -326,6 +345,7 @@ const SCENARIO = {
       traits: "Wet treats in wet paper • A brown paste",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Mushy",
         message:
           "You try to slide wet treats through a soggy paper tube. It all turns into a brown paste on your doormat. Your dog is heartbroken.",
@@ -338,6 +358,7 @@ const SCENARIO = {
       traits: "A dripping paper fan • Sprays everywhere",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Drippy",
         message:
           "You flap a dripping paper fan. It sprays water everywhere and moves no air at all.",
@@ -350,6 +371,7 @@ const SCENARIO = {
       traits: "A slipper of treats on a hose • Hits hard",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Overboard",
         message:
           "You launch a slipper full of treats at the window with the hose. It smacks the glass and slides down. Your dog licks the window from the inside for the rest of the day.",
@@ -362,6 +384,7 @@ const SCENARIO = {
       traits: "Soap, water and treats • Ready for business",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Bubbly",
         message:
           "You set up a dog wash on the front lawn. Your dog is inside. You wash the lawn.",
@@ -374,6 +397,7 @@ const SCENARIO = {
       traits: "Wet paper on a stick • Splats",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Gloopy",
         message:
           "You make a stick of wet newspaper mush. It goes through the mail slot and falls on the floor with a splat.",
@@ -386,6 +410,7 @@ const SCENARIO = {
       traits: "Minty treats down a paper tube • Smells odd",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Rejected",
         message:
           "You push minty treats through the mail slot. Your dog sniffs them, sneezes, and refuses to move.",
@@ -395,25 +420,40 @@ const SCENARIO = {
     {
       alias: "doggy-butler",
       name: "Doggy Butler",
-      traits: "Treats, a slipper and a command • Your dog does the rest",
+      traits: "Treats, a slipper and a baton • Very official",
       verdict: {
-        solved: true,
-        adjective: "Best",
+        solved: false,
+        score: 2,
+        adjective: "Ignored",
         message:
-          "BEST ESCAPE! You slide treats and your slipper through the mail slot and point the toothbrush like a tiny baton. Your dog opens the door, brings your slipper back, and paws the oven off before the rolls burn.",
-        sharable: "Your dog did everything, and you still took the credit.",
+          "You slide treats and your slipper through the mail slot and wave the toothbrush like a tiny baton. Your dog eats the treats, takes the slipper to its bed, and goes to sleep. The smoke alarm starts beeping.",
+        sharable: "Your dog had a wonderful morning, and you did not.",
       },
     },
     {
       alias: "rooftop-rescue",
       name: "Rooftop Rescue",
-      traits: "A climbing hook and a happy helper • Teamwork",
+      traits: "A climbing hook and a pocket of treats • Smells like bacon",
       verdict: {
-        solved: true,
-        adjective: "Heroic",
+        solved: false,
+        score: 3,
+        adjective: "Thorny",
         message:
-          "HEROIC ESCAPE! You climb the hose up to the open window with treats in your pocket. Your dog meets you at the top, and the two of you race downstairs and pull out the cinnamon rolls just in time.",
-        sharable: "A loyal sidekick, a happy ending, and warm cinnamon rolls.",
+          "You climb the hose toward the open window with treats in your pocket. Your dog smells the bacon, leaps up at the window to meet you, and knocks the hook loose. You land in the rosebush as the smoke alarm starts beeping.",
+        sharable: "You came so close, and then you met the rosebush.",
+      },
+    },
+    {
+      alias: "slipper-stick",
+      name: "Slipper Stick",
+      traits: "A toothbrush, a slipper and some paper • Fuzzy on one end",
+      verdict: {
+        solved: false,
+        score: 1,
+        adjective: "Wedged",
+        message:
+          "You wrap the paper around the slipper instead of the toothbrush, so the fat end goes first. It jams halfway through the mail slot, with the bunny ears flopping outside.",
+        sharable: "Your plan got stuck halfway, in full view of the street.",
       },
     },
   ],
@@ -424,6 +464,7 @@ const SCENARIO = {
     traits: "A pointless mash-up • Does nothing",
     verdict: {
       solved: false,
+      score: 1,
       adjective: "Pointless",
       message:
         "You hold up the lump of junk to the window. Your dog tilts its head, and inside, the smoke alarm starts beeping.",

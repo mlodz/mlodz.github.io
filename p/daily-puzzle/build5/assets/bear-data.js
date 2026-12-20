@@ -90,6 +90,7 @@ const SCENARIO = {
       traits: "Soft • Sweet",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Brave",
         message: "You offer the bear a marshmallow. It eats the marshmallow, then the bag, then licks its lips and looks at you like you're the next course.",
         sharable: "You and the bear had very different plans for dinner.",
@@ -101,6 +102,7 @@ const SCENARIO = {
       traits: "Bright • Handy",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Wobbly",
         message: "You shine the flashlight at the bear. Now it can see the zipper much better. It nods thanks.",
         sharable: "You were no help to anyone, except the bear.",
@@ -112,6 +114,7 @@ const SCENARIO = {
       traits: "Warm • Stretchy",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Brief",
         message: "You hide in your sleeping bag and hold very still. To the bear, you are a burrito.",
         sharable: "Nature called, and you did not pick up.",
@@ -123,6 +126,7 @@ const SCENARIO = {
       traits: "Metal • Loud",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Bold",
         message: "You bang on the cooking pot. The bear hears a dinner bell and sits down politely to wait for dinner.",
         sharable: "The bear would like to thank you for the invitation.",
@@ -134,6 +138,7 @@ const SCENARIO = {
       traits: "Minty • Strong smell",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Dramatic",
         message: "You spray yourself from head to toe. Not one mosquito bothers you while the bear does.",
         sharable: "Next time, just book a hotel.",
@@ -147,6 +152,7 @@ const SCENARIO = {
       traits: "Smelly • Sloshing",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Honest",
         message: "You push the stink pot out of the tent. The bear wrinkles its nose, kicks the pot over, and comes in the other side.",
         sharable: "You made camping even worse, which takes talent.",
@@ -158,6 +164,7 @@ const SCENARIO = {
       traits: "Misty • Spooky",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Confident",
         message: "You light up a cloud of mist and run for the car. You can't see a thing, and you hug the bear by mistake.",
         sharable: "You ran bravely in exactly the wrong direction.",
@@ -169,6 +176,7 @@ const SCENARIO = {
       traits: "Sweet • Awful",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Chaotic",
         message: "The bear eats one, gags, and wipes its tongue on your tent. Now it's hungry and offended.",
         sharable: "You got one star from a bear.",
@@ -180,6 +188,7 @@ const SCENARIO = {
       traits: "Warm • Eye-watering",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Spectacular",
         message: "You hide inside the stinky sleeping bag. The bear won't come near it, but after ten seconds you can't stay in it either.",
         sharable: "You were your own worst enemy, and there was a bear.",
@@ -191,6 +200,7 @@ const SCENARIO = {
       traits: "Shiny • Dazzling",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Painful",
         message: "Spots of light spin around the trees. The bear stops to watch, then comes into the tent to find the dance floor.",
         sharable: "You really know how to draw a crowd.",
@@ -202,6 +212,7 @@ const SCENARIO = {
       traits: "Sticky • Stretchy",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Legendary",
         message: "You pour goo across the doorway to stop the bear. It licks the doorway clean and keeps licking until it reaches you.",
         sharable: "The bear says you have a lovely home.",
@@ -213,6 +224,7 @@ const SCENARIO = {
       traits: "Padded • Slow",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Creative",
         message: "With the bag on your back and the pot on your head, you crawl for the car. The bear flips you over, and you can't get up.",
         sharable: "Slow and steady did not win this race.",
@@ -224,6 +236,7 @@ const SCENARIO = {
       traits: "Cute • Bright",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Earnest",
         message: "You hold out a tiny glowing marshmallow. The bear is enchanted. It eats the light, and now you're alone in the dark with a glowing bear.",
         sharable: "At least the bear had a magical evening.",
@@ -235,6 +248,7 @@ const SCENARIO = {
       traits: "Wiggly • Glowing",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Humbling",
         message: "You zip yourself in with the light on and wiggle toward the car. The bear has never seen such a big worm, and it loves worms.",
         sharable: "You were the most beautiful snack in the forest.",
@@ -246,8 +260,9 @@ const SCENARIO = {
       traits: "Cozy • Full of snacks",
       verdict: {
         solved: true,
-        adjective: "Friendly",
-        message: "FRIENDLY ESCAPE! The bear climbs into your sleeping bag, eats every marshmallow, and starts to snore. You tiptoe to your car in your socks.",
+        score: 1,
+        adjective: "Lucky",
+        message: "LUCKY ESCAPE! The bear climbs into your sleeping bag, eats every marshmallow, and happens to doze off. You tiptoe to your car in your socks.",
         sharable: "You and the bear parted as friends.",
       },
     },
@@ -259,8 +274,9 @@ const SCENARIO = {
       traits: "Sticky • Terrible smell",
       verdict: {
         solved: true,
-        adjective: "Best",
-        message: "BEST ESCAPE! You throw the pot, and minty goo goes everywhere. The bear takes one sniff and runs for the hills. You stroll to your car like a champion.",
+        score: 2,
+        adjective: "Stinky",
+        message: "STINKY ESCAPE! You throw the pot, and minty goo goes everywhere. The bear takes one sniff and runs for the hills. You walk to your car, smelling terrible.",
         sharable: "The forest has a new boss, and it's you.",
       },
     },
@@ -270,8 +286,9 @@ const SCENARIO = {
       traits: "Huge • Growly",
       verdict: {
         solved: true,
-        adjective: "Weird",
-        message: "WEIRD ESCAPE! The light throws your giant shadow on the trees while you growl into the pot. The bear sees a much bigger bear, says sorry in bear, and backs away from your car.",
+        score: 3,
+        adjective: "Best",
+        message: "BEST ESCAPE! You shine the light from inside the sleeping bag to throw a giant shadow on the trees, and growl into the pot to make it boom. The bear sees a much bigger bear, says sorry in bear, and backs away from your car.",
         sharable: "The bear picked the wrong tent tonight.",
       },
     },
@@ -281,6 +298,7 @@ const SCENARIO = {
       traits: "Sparkly • Crowded",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Heroic",
         message: "Your tent becomes the best club in the woods. The bear steps inside, blocks the only door, and will not stop dancing.",
         sharable: "You had a great night, right up until the end.",
@@ -292,6 +310,7 @@ const SCENARIO = {
       traits: "Bright • Wobbly",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Embarrassing",
         message: "You crawl out with a light on your pot hat. The bear follows close behind you, happy to have someone lighting the way.",
         sharable: "You are a natural leader, unfortunately.",
@@ -303,6 +322,7 @@ const SCENARIO = {
       traits: "Cozy • Softly glowing",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Unfortunate",
         message: "The bear snuggles in under the soft light. Then it pats the ground and waits for a bedtime story. You are on chapter nine, and it's wide awake.",
         sharable: "You are still out there, and the bear has opinions.",
@@ -314,6 +334,7 @@ const SCENARIO = {
       traits: "Warm • Squishy",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Sincere",
         message: "You are now wrapped up, glowing and covered in marshmallow. The bear wipes away a happy tear.",
         sharable: "The bear will be talking about you for years.",
@@ -325,6 +346,7 @@ const SCENARIO = {
       traits: "Warm • Fancy",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Tragic",
         message: "The bear sits up in bed and enjoys a hot pot of marshmallows. It loves the service, so it won't let you leave.",
         sharable: "You got a new job, and you can't quit.",
@@ -336,6 +358,7 @@ const SCENARIO = {
       traits: "Gooey • Clingy",
       verdict: {
         solved: true,
+        score: 2,
         adjective: "Clever",
         message: "CLEVER ESCAPE! The bear steps into the gooey sleeping bag and can't get it off. It hops away like it's in a sack race, and you walk to your car.",
         sharable: "You're smarter than the average camper.",
@@ -347,6 +370,7 @@ const SCENARIO = {
       traits: "Soft shell • Tasty",
       verdict: {
         solved: false,
+        score: 3,
         adjective: "Doomed",
         message: "You fill your shell with marshmallows for extra padding. The bear cracks you open like a piñata.",
         sharable: "It was the bear's birthday, and you were the party.",
@@ -358,6 +382,7 @@ const SCENARIO = {
       traits: "Cozy • Smelly",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Ambitious",
         message: "The bear lies down, takes a deep breath, and sits straight back up. Nobody has ever made a bear this grumpy.",
         sharable: "You had one job, and the bear is furious.",
@@ -369,6 +394,7 @@ const SCENARIO = {
       traits: "Fluffy • Fresh",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Baffling",
         message: "You hit the bear with the minty pillow. It thinks this is a pillow fight, and it's very good at pillow fights.",
         sharable: "The bear had fun, and that's what matters.",
@@ -380,6 +406,7 @@ const SCENARIO = {
       traits: "Sticky • Bright",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Epic",
         message: "The goo lights up the whole clearing. The bear sticks its face in, and now a glowing face is coming toward you.",
         sharable: "Somehow, you made the bear scarier.",
@@ -391,6 +418,7 @@ const SCENARIO = {
       traits: "Sparkly • Open late",
       verdict: {
         solved: false,
+        score: 3,
         adjective: "Valiant",
         message: "You serve marshmallows under the spinning lights. The bear tells its friends. Now there are four bears.",
         sharable: "You started the night with one bear.",
@@ -402,6 +430,7 @@ const SCENARIO = {
       traits: "Tiny • Spooky",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Messy",
         message: "A tiny white face floats in the mist. The bear gasps. Then the wind blows, and the bear smells dessert.",
         sharable: "You scared the bear for almost two seconds.",
@@ -413,6 +442,7 @@ const SCENARIO = {
       traits: "Fast • Fresh",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Questionable",
         message: "You empty out the flashlight and fire minty marshmallows through it. The bear catches every one in its mouth and spits them back.",
         sharable: "You lost a fight that you started.",
@@ -424,6 +454,7 @@ const SCENARIO = {
       traits: "Pale • Floaty",
       verdict: {
         solved: true,
+        score: 1,
         adjective: "Spooky",
         message: "SPOOKY ESCAPE! You rise out of the glowing mist with the sleeping bag over your head and moan. The bear screams, climbs a tree, and stays there while you float to your car.",
         sharable: "The bear will never go camping again.",
@@ -435,6 +466,7 @@ const SCENARIO = {
       traits: "Glowing • Reeking",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Clumsy",
         message: "You wriggle out, glowing and stinking. The bear backs away, but a park ranger puts a bucket over you and calls for help.",
         sharable: "You survived the bear and became the bigger problem.",
@@ -446,6 +478,7 @@ const SCENARIO = {
       traits: "Misty • Groovy",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Total",
         message: "Lights spin through the mist, and the bear starts to sway. It takes your hand. You don't know how to say no.",
         sharable: "You made memories tonight, and none of them are good.",
@@ -457,6 +490,7 @@ const SCENARIO = {
       traits: "Glowing • Misty",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Impressive",
         message: "Green mist pours out of your glowing pot. The bear creeps closer, dips in a paw, and adds a little salt.",
         sharable: "The bear had some notes for you.",
@@ -468,6 +502,7 @@ const SCENARIO = {
       traits: "Sealed • Smelly",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Awkward",
         message: "You block the tent door with the sleeping bag to keep the bear out. Sadly, the stink pot is in here with you. You run outside and into the bear.",
         sharable: "You were perfectly safe, and you ruined it.",
@@ -478,10 +513,11 @@ const SCENARIO = {
       name: "Stinky Turtle",
       traits: "Armored • Smelly",
       verdict: {
-        solved: true,
-        adjective: "Gross",
-        message: "GROSS ESCAPE! You crawl across the clearing in your stinky shell. The bear leans in for a bite, gags, and holds the car door open for you.",
-        sharable: "You made it home, but your dignity is still out there.",
+        solved: false,
+        score: 2,
+        adjective: "Upended",
+        message: "You crawl across the clearing in your stinky shell. The bear gags, but rolls you over with one paw, and you spin on your back like a beetle until sunrise.",
+        sharable: "You got halfway there, upside down.",
       },
     },
 
@@ -491,32 +527,35 @@ const SCENARIO = {
       name: "Bear Date",
       traits: "Romantic • Awkward",
       verdict: {
-        solved: true,
-        adjective: "Romantic",
-        message: "ROMANTIC ESCAPE! Your giant bear shadow offers marshmallows, and the bear falls in love. While it picks you some flowers, you drive away. You do feel bad about it.",
-        sharable: "You got away, but you should feel a little bad about it.",
+        solved: false,
+        score: 2,
+        adjective: "Smitten",
+        message: "Your giant bear shadow offers marshmallows, and the bear falls in love. It sits outside your tent all night, waiting for its date to come out.",
+        sharable: "The bear is in love, and it's waiting by your tent.",
       },
     },
     {
       alias: "goo-slingshot",
       name: "Goo Slingshot",
-      traits: "Stretchy • Powerful",
+      traits: "Stretchy • Loaded",
       verdict: {
-        solved: true,
-        adjective: "Spectacular",
-        message: "EXPLOSIVE ESCAPE! You stretch the sleeping bag between two trees and fire the minty goo bomb. It knocks the bear into the lake, and you drive home with the windows down.",
-        sharable: "You went a little too far, and it was amazing.",
+        solved: false,
+        score: 3,
+        adjective: "Backfired",
+        message: "You stretch the sleeping bag between two trees and fire the minty goo bomb. It snaps back, launches you into your own tent and glues you to the floor. The bear sniffs, sneezes, and sits on the tent.",
+        sharable: "You fired your best shot and hit yourself.",
       },
     },
     {
       alias: "the-blob",
       name: "The Blob",
-      traits: "Glowing • Unstoppable",
+      traits: "Glowing • Oozing",
       verdict: {
-        solved: true,
-        adjective: "Wild",
-        message: "MONSTER ESCAPE! You ooze across the clearing in a bag of glowing goo. The bear has seen this movie, and it knows how it ends. It runs, and you stick to your car seat forever.",
-        sharable: "You won, but please never do that again.",
+        solved: false,
+        score: 2,
+        adjective: "Gooey",
+        message: "You ooze toward the car in a bag of glowing goo. You stick to the first tree. The bear walks over to investigate the giant glowing snack.",
+        sharable: "You became the forest's newest glowing attraction.",
       },
     },
     {
@@ -524,21 +563,23 @@ const SCENARIO = {
       name: "Bear Party",
       traits: "Loud • Full of bears",
       verdict: {
-        solved: true,
-        adjective: "Unserious",
-        message: "UNSERIOUS ESCAPE! The lights spin, the snacks come out, and every bear in the forest shows up. The party is so good that nobody sees you leave.",
-        sharable: "You left without saying goodbye to anyone.",
+        solved: false,
+        score: 3,
+        adjective: "Crashed",
+        message: "The lights spin, the snacks come out, and every bear in the forest shows up. They settle down all around your car and party until dawn.",
+        sharable: "Every bear in the forest came to your party.",
       },
     },
     {
       alias: "bear-hotel",
       name: "Bear Hotel",
-      traits: "Comfy • Five stars",
+      traits: "Comfy • Room service",
       verdict: {
-        solved: true,
-        adjective: "Five-Star",
-        message: "FIVE-STAR ESCAPE! The bear gets a warm bed, a night-light and room service. It hangs up a \"do not disturb\" sign, and you check out early.",
-        sharable: "You handled that bear like a professional.",
+        solved: false,
+        score: 1,
+        adjective: "Overbooked",
+        message: "The bear gets a warm bed, a night-light and room service. It loves the service so much that it rings for more marshmallows every five minutes.",
+        sharable: "You run a hotel for one very demanding guest.",
       },
     },
     {
@@ -546,10 +587,11 @@ const SCENARIO = {
       name: "Camp Witch",
       traits: "Hooded • Cackling",
       verdict: {
-        solved: true,
-        adjective: "Magical",
-        message: "MAGICAL ESCAPE! You stand over the misty, glowing pot in a sleeping bag cloak and cackle. The bear doesn't want to be a frog, so it bows and lets you pass.",
-        sharable: "The bear still has no idea what just happened.",
+        solved: false,
+        score: 1,
+        adjective: "Unconvincing",
+        message: "You stand over the misty, glowing pot in a sleeping bag cloak and cackle. The bear watches with interest and sits down to see what you're cooking.",
+        sharable: "The bear just wanted to see what was for dinner.",
       },
     },
 
@@ -559,10 +601,11 @@ const SCENARIO = {
       name: "Bear Spa",
       traits: "Steamy • Relaxing",
       verdict: {
-        solved: true,
-        adjective: "Legendary",
-        message: "LEGENDARY ESCAPE! The bear gets a minty foot bath, soft lights, sweet treats and a nap. It's so relaxed that it hands you your own car keys.",
-        sharable: "They will tell stories about you around campfires.",
+        solved: false,
+        score: 1,
+        adjective: "Pampered",
+        message: "The bear gets a minty foot bath, soft lights, sweet treats and a nap, stretched right across the path to your car.",
+        sharable: "The bear had the best night of its life, and you watched.",
       },
     },
     {
@@ -571,6 +614,7 @@ const SCENARIO = {
       traits: "Glowing • Dripping • Reeking",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Classic",
         message: "You are glowing, gooey and horribly smelly. The bear faints. Sadly, you are so slippery that you can't open your car door.",
         sharable: "You beat the bear and still lost, which is impressive.",
@@ -584,6 +628,7 @@ const SCENARIO = {
     traits: "Lumpy • Pointless",
     verdict: {
       solved: false,
+      score: 1,
       adjective: "Pointless",
       message: "You hold up your junk and shout. The bear looks at it, looks at you, and gently puts it in the trash before carrying on.",
       sharable: "Even the bear expected more from you.",

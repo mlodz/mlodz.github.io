@@ -209,6 +209,16 @@
         color: var(--card);
       }
 
+      /* The title links home. Padding makes the tap target bigger, and the
+         negative margin keeps the layout as it was. */
+      .home-link {
+        display: inline-block;
+        padding: 8px 10px;
+        margin: -8px -10px;
+        color: inherit;
+        text-decoration: none;
+      }
+
       /* "Next game release in 1d 4h", small, under the title */
       .next-release {
         font-size: 0.66rem;
@@ -502,11 +512,6 @@
       .compact .pill-name {
         font-size: 0.74rem;
       }
-      .compact .pill-info-btn {
-        width: 19px;
-        height: 19px;
-        font-size: 0.66rem;
-      }
 
       /* 3. Free-Form Drag-and-Drop Inventory Area: as wide as the scene, and fills
          the height that is left */
@@ -662,29 +667,24 @@
         text-overflow: ellipsis;
         flex: 1;
       }
-
-      .pill-info-btn {
-        width: 22px;
-        height: 22px;
-        border-radius: 999px;
-        padding: 0;
-        display: inline-grid;
-        place-items: center;
-        font-size: 0.72rem;
+      /* Showing an item: its name and traits on one line, cut off with "…" if
+         too long */
+      .canvas-title:not(.showing-item) {
+        visibility: hidden;
+      }
+      .canvas-title.showing-item {
+        max-width: calc(100% - 20px);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-weight: 600;
+        text-transform: none;
+        letter-spacing: 0;
+      }
+      .canvas-title.showing-item strong {
         font-weight: 800;
-        font-style: italic;
-        font-family: Georgia, serif;
-        background: var(--ocean);
-        border: 1.5px solid var(--ink);
-        color: var(--card);
-        box-shadow: none;
-        flex-shrink: 0;
       }
 
-      .pill-info-btn:hover {
-        background: var(--palm);
-        color: var(--card);
-      }
 
       /* transform also holds the pill's position, so the pop repeats it
          (--pill-x/--pill-y, set in updateUI). Without it the new pill would be
@@ -764,6 +764,21 @@
 
       .verdict-share button {
         min-height: 44px;
+      }
+      .verdict-share button[hidden] {
+        display: none;
+      }
+      /* "Copied to clipboard": the same size as the button it replaces */
+      .share-status {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 4px;
+        font-size: 0.78rem;
+        font-weight: 700;
+      }
+      .share-status[hidden] {
+        display: none;
       }
 
       /* Modals (Progress Info Modal & Item Detail Modal) */
@@ -883,31 +898,6 @@
         border-radius: var(--radius-md);
         box-shadow: var(--comic-shadow-sm);
       }
-      /* Small "Debug" link at the bottom of the menu, and the Debug panel */
-      .debug-link,
-      .debug-link:hover:not(:disabled),
-      .debug-link:active:not(:disabled) {
-        display: block;
-        min-height: 44px;
-        margin: 8px auto 0;
-        padding: 0 12px;
-        font-size: 0.8rem;
-        font-weight: 600;
-        color: var(--ink);
-        text-decoration: underline;
-        background: none;
-        border: none;
-        box-shadow: none;
-        transform: none;
-      }
-      .debug-section h3 {
-        margin-top: 12px;
-        font-size: 0.95rem;
-      }
-      .theme-option[aria-pressed="true"] {
-        outline: 3px solid var(--ink);
-        outline-offset: 2px;
-      }
       .catalog-link:active {
         transform: translate(1px, 1px);
         box-shadow: 1px 1px 0 0 var(--ink);
@@ -929,6 +919,7 @@
 
       /* The feedback link under an escape result: a quiet text link. */
       .feedback-link {
+        margin-left: auto;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -938,45 +929,6 @@
         font-weight: 700;
       }
 
-      /* Item Detail Modal Specifics */
-      .item-detail-hero {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        background: var(--card);
-        border: 2px solid var(--ink);
-        border-radius: var(--radius-md);
-        padding: 14px;
-      }
-
-      .item-detail-emoji {
-        font-size: 2.6rem;
-        line-height: 1;
-      }
-
-      .item-detail-meta {
-        display: flex;
-        flex-direction: column;
-        gap: 5px;
-      }
-
-      .item-detail-traits {
-        font-size: 0.9rem;
-        color: var(--text-main);
-        line-height: 1.4;
-      }
-
-      .item-detail-recipe {
-        background: var(--sky-light);
-        border: 1.5px solid var(--ink);
-        border-radius: var(--radius-md);
-        padding: 10px 12px;
-        font-size: 0.84rem;
-        color: var(--ink);
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
 
       /* Escape confirmation modal */
       .confirm-text {
@@ -995,8 +947,7 @@
          with a spinner like combining does, then show the result. */
       .escape-card .escape-ask,
       .escape-card .escape-wait,
-      .escape-card .escape-result,
-      .escape-card .escape-close {
+      .escape-card .escape-result {
         display: none;
       }
       .escape-card[data-step="ask"] .escape-ask,
@@ -1005,15 +956,11 @@
         flex-direction: column;
         gap: 12px;
       }
-      .escape-card[data-step="result"] .escape-close {
-        display: inline-flex;
-        flex-shrink: 0;
-        white-space: nowrap;
-      }
       /* Before the game starts (body.intro): the description, in larger text,
          and a Begin button take the inventory's place. The items, the usual
          description and the drop zones stay hidden until Begin is tapped. That
-         tap also starts the sound, which iOS only allows from a tap. */
+         tap also starts the sound, which iOS only allows from a tap. <body>
+         starts with the intro class, so the inventory never shows first. */
       .intro-card {
         display: none;
       }
@@ -1050,6 +997,10 @@
         border: 2px solid var(--ink);
         border-radius: var(--radius-md);
         box-shadow: var(--comic-shadow-sm);
+      }
+      /* Until the game has loaded and filled in the description */
+      .intro-text:empty + .btn-begin {
+        visibility: hidden;
       }
       .intro .scenario-desc,
       .intro .freeform-canvas {
@@ -1090,12 +1041,46 @@
       .escape-card .modal-header {
         padding-bottom: 8px;
       }
+      /* Plain text, not flex, so the highlighted outcome and the item's
+         name flow together and wrap like one line of text */
       .escape-card .modal-header h2 {
+        display: block;
         font-size: 1rem;
       }
       .escape-card .verdict-story {
         font-size: 1.02rem;
         line-height: 1.42;
+      }
+      /* Highlighter: a marker stroke behind the text, a little short of
+         its top and bottom, like a real highlighter pen. */
+      .highlight {
+        padding: 0 0.2em;
+        margin: 0 -0.1em;
+        color: inherit;
+        background: linear-gradient(
+          100deg,
+          transparent 0.2em,
+          var(--highlight) 0.25em,
+          var(--highlight) calc(100% - 0.25em),
+          transparent calc(100% - 0.2em)
+        ) 0 60% / 100% 78% no-repeat;
+        -webkit-box-decoration-break: clone;
+        box-decoration-break: clone;
+      }
+      .highlight-win {
+        --highlight: #b9f2a1;
+      }
+      .highlight-fail {
+        --highlight: #ffb3c7;
+      }
+      .highlight-item {
+        --highlight: #dedede;
+      }
+      .highlight-again {
+        --highlight: #ffe75c;
+      }
+      .highlight-share {
+        --highlight: #a9dcff;
       }
       /* The ending's sharable line, in bold under the message. */
       .escape-card .verdict-quote {
@@ -1104,12 +1089,69 @@
         font-weight: 800;
         line-height: 1.35;
       }
+      /* The score: a plain button around the symbols. Its meaning sits
+         beside them, invisible (but keeping its place, so nothing moves)
+         until tapped, or hovered with a mouse. */
+      .verdict-score {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        align-self: flex-start;
+        min-height: 44px;
+        margin: -8px 0 -8px;
+        padding: 0;
+        border: 0;
+        background: none;
+        box-shadow: none;
+        color: inherit;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+      }
+      /* No button look, also when hovered or pressed */
+      .escape-card button.verdict-score:is(:hover, :active, .is-pressed) {
+        background: none;
+        transform: none;
+        box-shadow: none;
+      }
+      .verdict-score .verdict-score-text {
+        opacity: 0;
+        transition: opacity 0.15s;
+      }
+      .verdict-score[aria-expanded="true"] .verdict-score-text {
+        opacity: 0.8;
+      }
+      @media (hover: hover) {
+        .verdict-score:hover .verdict-score-text {
+          opacity: 0.8;
+        }
+      }
       .verdict-stars {
         display: flex;
         gap: 4px;
       }
-      .verdict-stars[hidden] {
-        display: none;
+      /* What the score means, small and quiet under the stars or bursts */
+      .verdict-score-text {
+        display: block;
+        margin: 0;
+        font-size: 0.75rem;
+        line-height: 1.3;
+        color: var(--text-muted);
+        opacity: 0.8;
+      }
+      /* Short screens: the meaning beside the stars or bursts, not under
+         them, and smaller symbols, so the result still fits */
+      @media (max-height: 600px) {
+        .verdict-stars svg {
+          width: 20px;
+          height: 20px;
+        }
+        .escape-card[data-step="result"] .escape-result {
+          gap: 6px;
+        }
+        .escape-card[data-step="result"] .verdict-share {
+          padding-top: 4px;
+        }
       }
       .verdict-stars svg {
         width: 28px;
@@ -1120,6 +1162,15 @@
         stroke: var(--ink);
       }
       .star-empty {
+        fill: #d9d6cf;
+        stroke: #a3a09a;
+      }
+      /* A loss's comic bursts: the empty ones look like the empty stars */
+      .burst-full {
+        fill: #e8452c;
+        stroke: var(--ink);
+      }
+      .burst-empty {
         fill: #d9d6cf;
         stroke: #a3a09a;
       }
@@ -1148,11 +1199,12 @@
         display: block;
       }
       /* Copy and feedback on one row, to save height. */
+      /* Share results and Play again side by side, feedback at the end */
       .share-actions {
         flex: 1 1 100%;
         display: flex;
         align-items: center;
-        justify-content: space-between;
+        justify-content: flex-start;
         gap: 8px 12px;
         flex-wrap: wrap;
       }
@@ -1218,9 +1270,9 @@
     <!-- Themes: switch by changing the class on <body> (see themes.css) -->
     <link rel="stylesheet" href="themes.css" />
   </head>
-  <body class="theme-mono">
-    <!-- The theme picked in the Debug panel, if any, replaces the one above -->
-    <script src="theme.js"></script>
+  <body class="theme-mono intro">
+    <!-- Pressed look for buttons and links (see press.js) -->
+    <script src="press.js"></script>
     <div class="app-shell">
       <!-- 1. Full-Width Top Header -->
       <header>
@@ -1237,7 +1289,9 @@
           </svg>
         </a>
         <div class="brand">
-          <h1>Escapable</h1>
+          <!-- The title goes home: game.html with no game named opens the
+               newest one -->
+          <h1><a class="home-link" href="game.html">Escapable</a></h1>
           <p class="next-release" id="nextRelease" hidden></p>
         </div>
         <button
@@ -1306,7 +1360,7 @@
                   "
                 >
                   <span
-                    >Drag item here to take apart<span
+                    ><mark class="highlight highlight-share">Drag item here to take apart</mark><span
                       class="zone-count"
                       id="deconstructCount"
                     ></span
@@ -1320,7 +1374,7 @@
                     handleEscapeZoneTap();
                   "
                 >
-                  <span>Drag item here to escape</span>
+                  <span><mark class="highlight highlight-again">Drag item here to escape</mark></span>
                 </div>
               </div>
             </div>
@@ -1335,7 +1389,7 @@
             <!-- Before the game starts (body.intro) -->
             <div class="intro-card">
               <p class="intro-text" id="introText"></p>
-              <button class="btn-begin" type="button" onclick="beginGame()">Begin</button>
+              <button class="btn-begin" type="button" onclick="beginGame()"><mark class="highlight highlight-again">Begin</mark></button>
             </div>
 
             <div
@@ -1343,7 +1397,10 @@
               id="freeformCanvas"
               onclick="handleCanvasBackgroundClick(event)"
             >
-              <h2 class="canvas-title">Inventory</h2>
+              <!-- The tapped or dragged item's name and traits (see
+                   showItemLine). Hidden, but still taking its space, when
+                   there is none. -->
+              <h2 class="canvas-title" id="canvasTitle" aria-live="polite">&nbsp;</h2>
               <span class="canvas-watermark"
                 >Drag freely • Drop onto another item to combine</span
               >
@@ -1357,11 +1414,7 @@
               aria-labelledby="confirmTitle"
             >
               <div class="modal-header">
-                <h2 id="confirmTitle">🎒 Final Answer?</h2>
-                <!-- Starts the scenario over from the beginning -->
-                <button type="button" class="escape-close" onclick="location.reload()">
-                  ↻ Play again
-                </button>
+                <h2 id="confirmTitle">Final Answer?</h2>
               </div>
 
               <!-- Step 1: ask -->
@@ -1370,7 +1423,7 @@
                 <div class="confirm-actions">
                   <button type="button" onclick="cancelEscape()">No, go back</button>
                   <button class="btn-victory" type="button" onclick="confirmEscape()">
-                    🚀 Yes, escape!
+                    <mark class="highlight highlight-again">Yes, escape!</mark>
                   </button>
                 </div>
               </div>
@@ -1383,16 +1436,30 @@
 
               <!-- Step 3: result -->
               <div class="escape-result">
-                <!-- Star score, wins only: filled stars, then grey empty ones -->
-                <div class="verdict-stars" id="verdictStars" role="img" hidden></div>
+                <!-- The score: stars for a win, comic bursts for a loss (filled,
+                     then empty). What it means shows beside them on tap, or
+                     on hover where there is a mouse. -->
+                <button type="button" class="verdict-score" id="verdictScore" aria-expanded="false"
+                        onclick="toggleScoreMeaning()">
+                  <span class="verdict-stars" id="verdictStars" role="img"></span>
+                  <span class="verdict-score-text" id="verdictScoreText"></span>
+                </button>
                 <div class="verdict-story" id="verdictStory"></div>
                 <p class="verdict-quote" id="verdictQuote"></p>
                 <div class="verdict-share">
-                  <!-- The share snippet: what Copy puts on the clipboard -->
-                  <p id="verdictSharable" class="share-snippet"></p>
+                  <!-- The share snippet: what Share results sends. Hidden; it
+                       only holds the text. -->
+                  <p id="verdictSharable" class="share-snippet" hidden></p>
                   <div class="share-actions">
+                    <!-- Labels in highlighter: blue to share, yellow to play again -->
                     <button type="button" id="copySharableBtn" onclick="copySharable()">
-                      Copy to clipboard
+                      <mark class="highlight highlight-share" id="copySharableLabel">Share results</mark>
+                    </button>
+                    <!-- Takes the button's place once the copy worked -->
+                    <span class="share-status" id="shareStatus" role="status" hidden>Copied to clipboard</span>
+                    <!-- Starts the scenario over from the beginning -->
+                    <button type="button" data-navigates onclick="location.reload()">
+                      <mark class="highlight highlight-again">↻ Play again</mark>
                     </button>
                     <!-- Google Form, in a new tab so the result stays open -->
                     <a class="feedback-link" href="https://docs.google.com/forms/d/e/1FAIpQLScA4Az-39boVjBHEs2ivyQ5pRUijBBLv-m77dWHTqBUToJ_3w/viewform" target="_blank" rel="noopener">💬 Leave feedback</a>
@@ -1418,7 +1485,7 @@
         aria-labelledby="infoModalTitle"
       >
         <div class="modal-header">
-          <h2 id="infoModalTitle">ℹ️ Escape Progress & Info</h2>
+          <h2 id="infoModalTitle">Escape Progress & Info</h2>
           <button type="button" onclick="closeInfoModal()">✕ Close</button>
         </div>
 
@@ -1428,7 +1495,7 @@
           <ul id="moreGamesList" aria-labelledby="moreGamesTitle"></ul>
         </section>
 
-        <a class="catalog-link" href="catalog.html">🖼️ See all games</a>
+        <a class="catalog-link" href="catalog.html">See all games</a>
         <button
           type="button"
           class="catalog-link feedback-button setting-toggle"
@@ -1437,75 +1504,7 @@
           onclick="toggleMute()"
         >🔊 Sound: on</button>
         <!-- Google Form, in a new tab so the game stays open -->
-        <!-- Only shown where vibration works (see CAN_VIBRATE) -->
-        <button
-          type="button"
-          class="catalog-link feedback-button setting-toggle"
-          id="vibrateButton"
-          aria-pressed="true"
-          onclick="toggleVibrate()"
-          hidden
-        >📳 Vibration: on</button>
         <a class="catalog-link feedback-button" href="https://docs.google.com/forms/d/e/1FAIpQLScA4Az-39boVjBHEs2ivyQ5pRUijBBLv-m77dWHTqBUToJ_3w/viewform" target="_blank" rel="noopener">💬 Leave feedback</a>
-        <button type="button" class="debug-link" onclick="openDebugModal()">🛠 Debug</button>
-      </div>
-    </div>
-
-    <!-- Debug panel: settings for trying things out. Opened from the menu. -->
-    <div
-      class="modal-backdrop"
-      id="debugModal"
-      onclick="handleModalBackdropClick(event, 'debugModal')"
-    >
-      <div
-        class="modal-card"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="debugModalTitle"
-      >
-        <div class="modal-header">
-          <h2 id="debugModalTitle">🛠 Debug</h2>
-          <button type="button" onclick="closeDebugModal()">✕ Close</button>
-        </div>
-        <section class="debug-section">
-          <h3>Theme</h3>
-          <!-- One button per theme, filled in by renderThemeOptions() -->
-          <div id="themeOptions"></div>
-        </section>
-      </div>
-    </div>
-
-    <!-- Item Detail Modal (opened via item's 'i' button) -->
-    <div
-      class="modal-backdrop"
-      id="itemDetailModal"
-      onclick="handleModalBackdropClick(event, 'itemDetailModal')"
-    >
-      <div
-        class="modal-card"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="itemDetailTitle"
-      >
-        <div class="modal-header">
-          <h2 id="itemDetailTitle">Item Details</h2>
-          <button type="button" onclick="closeItemDetailModal()">
-            ✕ Close
-          </button>
-        </div>
-        <div class="item-detail-hero">
-          <div class="item-detail-emoji" id="itemDetailEmoji">🥥</div>
-          <div class="item-detail-meta">
-            <div class="item-detail-traits" id="itemDetailTraits">
-              Hard shell • Fibrous husk
-            </div>
-          </div>
-        </div>
-        <div
-          class="item-detail-recipe"
-          id="itemDetailRecipe"
-          style="display: none"
-        ></div>
       </div>
     </div>
 
@@ -1558,6 +1557,9 @@
     <script>
       let items = [];
       let selectedId = null;
+      // The item the line above the inventory shows: the last one tapped or
+      // dragged, if it's still there (see showItemLine).
+      let lineItemId = null;
       let lastMergedId = null;
       let historyStack = [];
       let topZIndex = 10;
@@ -1638,7 +1640,6 @@
       }
 
       // Narrow or short inventories get smaller pills.
-      const isCompact = () => document.body.classList.contains("compact");
       function updateCompact() {
         const canvas = document.getElementById("freeformCanvas");
         document.body.classList.toggle(
@@ -1648,58 +1649,57 @@
       }
 
       // Lay out any number of starting items in a grid that fits the canvas.
-      function getInitialPositions(count) {
+      // Starting items: down the left side from the top, then down the right
+      // side, with half an item's height between items. The left side gets the
+      // first half (rounded up). They start below the item line and stop above
+      // the "Drag freely" hint, so they cover neither. If the two sides would
+      // touch, the right one starts half a step lower; if they don't fit the
+      // height, the gaps shrink.
+      function layOutStartingItems() {
         const canvas = document.getElementById("freeformCanvas");
-        const rect = canvas.getBoundingClientRect();
-        const w = rect.width || 360;
-        const h = rect.height || 220;
-
-        // Compact pills are smaller (see .compact in the styles), so pack them
-        // tighter to fit two columns.
-        const compact = isCompact();
-        const pillW = compact ? 112 : 170;
-        const pillH = compact ? 34 : 56;
-        const padX = compact ? 6 : Math.max(10, Math.min(36, w * 0.05));
-        const padTop = compact
-          ? Math.max(28, Math.min(40, h * 0.12))
-          : Math.max(38, Math.min(48, h * 0.14)); // clear the label
-        const padBottom = compact ? 6 : 12;
-        const gapX = compact ? 2 : 14;
-
-        // As many columns as fit (1–2 keeps pills readable on phones).
-        const cols = Math.max(
-          1,
-          Math.min(2, Math.floor((w - padX * 2 + gapX) / (pillW + gapX))),
-        );
-        const rows = Math.max(1, Math.ceil(count / cols));
-
-        const colStep = cols > 1 ? (w - padX * 2 - pillW) / (cols - 1) : 0;
-        const usableH = Math.max(pillH, h - padTop - padBottom - pillH);
-        // In a narrow canvas two long names don't fit side by side, so the right
-        // column sits half a row lower.
-        const offset = cols > 1 && w < 300 ? 0.5 : 0;
-        const rowStep = rows > 1 ? usableH / (rows - 1 + offset) : 0;
+        const width = canvas.clientWidth;
+        const height = canvas.clientHeight;
+        if (!width) return; // hidden before Begin: laid out once it's shown
+        const PAD = 8; // the same edge as clampPosition
+        const line = document.getElementById("canvasTitle");
+        const top = line.offsetTop + line.offsetHeight + 6;
+        const hint = canvas.querySelector(".canvas-watermark");
+        const bottom = Math.min(height - PAD, hint ? hint.offsetTop - 4 : height);
+        const sizes = items.map((item) => {
+          const el = canvas.querySelector(`[data-item-id="${item.id}"]`);
+          return { w: el.offsetWidth, h: el.offsetHeight };
+        });
+        const leftCount = Math.ceil(items.length / 2);
+        const sides = [sizes.slice(0, leftCount), sizes.slice(leftCount)];
+        const widest = (side) => Math.max(0, ...side.map((s) => s.w));
+        const apart = widest(sides[0]) + widest(sides[1]) + PAD * 3 <= width;
+        // How far down the right side starts, for a gap of `gap` item heights
+        const rightStart = (gap) =>
+          apart || !sides[1].length ? 0 : (sides[1][0].h * (1 + gap)) / 2;
+        const sideHeight = (side, gap) =>
+          side.reduce((sum, s, i) => sum + s.h + (i ? gap * side[i - 1].h : 0), 0);
+        const needed = (gap) =>
+          Math.max(sideHeight(sides[0], gap), rightStart(gap) + sideHeight(sides[1], gap));
+        let gap = 0.5;
+        while (gap > 0 && needed(gap) > bottom - top) gap = Math.max(0, gap - 0.05);
 
         const positions = [];
-        for (let i = 0; i < count; i++) {
-          const c = i % cols;
-          const r = Math.floor(i / cols);
-          const jitter = offset ? 0 : (r % 2) * 8; // slight stagger between rows
-          positions.push({
-            x: padX + c * colStep + jitter,
-            y: padTop + (r + c * offset) * rowStep,
+        sides.forEach((side, right) => {
+          let y = top + (right ? rightStart(gap) : 0);
+          side.forEach((s) => {
+            positions.push({ x: right ? width - PAD - s.w : PAD, y });
+            y += s.h * (1 + gap);
           });
-        }
-        return positions;
+        });
+        items.forEach((item, i) => Object.assign(item, positions[i]));
       }
 
       function resetIsland(silent = false) {
         clearPendingMerges();
-        const positions = getInitialPositions(SCENARIO.initialItems.length);
         items = SCENARIO.initialItems.map((alias, idx) => ({
           id: makeId(),
-          x: positions[idx].x,
-          y: positions[idx].y,
+          x: 0, // placed by layOutStartingItems, once the items are drawn
+          y: 0,
           zIndex: idx + 1,
           parents: null,
           parentSnapshots: null,
@@ -1707,9 +1707,12 @@
         }));
         topZIndex = items.length + 2;
         selectedId = null;
+        lineItemId = null;
         lastMergedId = null;
         historyStack = [];
         deconstructsRemaining = MAX_DECONSTRUCTS;
+        updateUI();
+        layOutStartingItems();
         updateUI();
       }
 
@@ -1772,76 +1775,6 @@
 
       function closeInfoModal() {
         document.getElementById("infoModal").classList.remove("open");
-      }
-
-      function openItemDetailModal(item) {
-        if (!item) return;
-        document.getElementById("itemDetailTitle").textContent = item.name;
-        document.getElementById("itemDetailEmoji").style.display = "none";
-        document.getElementById("itemDetailTraits").textContent = item.traits;
-
-        const recipeBox = document.getElementById("itemDetailRecipe");
-        if (item.parents && item.parents.length === 2) {
-          recipeBox.style.display = "flex";
-          recipeBox.innerHTML = `<strong>Combined from:</strong> ${item.parents[0].name} + ${item.parents[1].name}`;
-        } else {
-          recipeBox.style.display = "none";
-        }
-
-        document.getElementById("itemDetailModal").classList.add("open");
-      }
-
-      function closeItemDetailModal() {
-        document.getElementById("itemDetailModal").classList.remove("open");
-      }
-
-      // ---------- Debug panel ----------
-      // Themes are look-only (see themes.css). The pick is remembered on this
-      // device under escapable-theme ("" means the original colours).
-      const THEMES = [
-        { cls: "", label: "🎨 Original colours" },
-        { cls: "theme-mono", label: "⬜ Black on white" },
-        { cls: "theme-mono-dark", label: "⬛ White on black" },
-        { cls: "theme-terminal", label: "🟩 Terminal" },
-      ];
-      const THEME_KEY = "escapable-theme";
-      function currentTheme() {
-        const found = [...document.body.classList].find((c) => c.startsWith("theme-"));
-        return found || "";
-      }
-      function setTheme(cls) {
-        THEMES.forEach((t) => t.cls && document.body.classList.remove(t.cls));
-        if (cls) document.body.classList.add(cls);
-        try {
-          localStorage.setItem(THEME_KEY, cls);
-        } catch (e) {}
-        renderThemeOptions();
-        // Fonts can change the size of text, so fit things again.
-        fitDescription();
-        updateCompact();
-        clampAllItemsIntoCanvas();
-      }
-      function renderThemeOptions() {
-        const box = document.getElementById("themeOptions");
-        box.innerHTML = "";
-        const now = currentTheme();
-        THEMES.forEach((t) => {
-          const button = document.createElement("button");
-          button.type = "button";
-          button.className = "catalog-link theme-option";
-          button.textContent = t.label;
-          button.setAttribute("aria-pressed", String(t.cls === now));
-          button.addEventListener("click", () => setTheme(t.cls));
-          box.appendChild(button);
-        });
-      }
-      function openDebugModal() {
-        closeInfoModal();
-        renderThemeOptions();
-        document.getElementById("debugModal").classList.add("open");
-      }
-      function closeDebugModal() {
-        document.getElementById("debugModal").classList.remove("open");
       }
 
       function handleModalBackdropClick(e, modalId) {
@@ -1928,7 +1861,7 @@
         updateUI();
 
         ensureAudio(); // unlock audio within this user gesture (for iOS)
-        const delay = Math.random() * 1400; // 0–1400ms
+        const delay = 200 + Math.random() * 400; // 200–600ms
         const rising = startTicking(delay); // a clock that speeds up
         activeTones.push(rising);
         showMergeSpinner(spinnerX, spinnerY, delay, () => {
@@ -1985,61 +1918,6 @@
         const button = document.getElementById("muteButton");
         button.setAttribute("aria-pressed", String(!isMuted()));
         button.textContent = isMuted() ? "🔇 Sound: off" : "🔊 Sound: on";
-      }
-
-      // ---------- Vibration ----------
-      // Android browsers have the Vibration API. iPhones don't, but since iOS 18
-      // Safari gives a haptic tap when an on/off switch (<input switch>) is
-      // flipped, so on iPhone we flip a hidden one. That is an unofficial trick:
-      // it may only work soon after a tap, and Apple could stop it. Only on
-      // touch devices. The setting is remembered, on by default.
-      const IS_TOUCH = window.matchMedia("(pointer: coarse)").matches;
-      const HAS_VIBRATE_API = typeof navigator.vibrate === "function";
-      const HAS_SWITCH_HAPTIC = "switch" in HTMLInputElement.prototype; // Safari 17.4+
-      const CAN_VIBRATE = IS_TOUCH && (HAS_VIBRATE_API || HAS_SWITCH_HAPTIC);
-
-      let hapticSwitch = null;
-      function switchHaptic() {
-        if (!hapticSwitch) {
-          hapticSwitch = document.createElement("label");
-          hapticSwitch.setAttribute("aria-hidden", "true");
-          hapticSwitch.style.display = "none";
-          const input = document.createElement("input");
-          input.type = "checkbox";
-          input.setAttribute("switch", "");
-          input.tabIndex = -1;
-          hapticSwitch.appendChild(input);
-          // Keep its clicks away from the page's own click handlers.
-          hapticSwitch.addEventListener("click", (e) => e.stopPropagation());
-          document.body.appendChild(hapticSwitch);
-        }
-        hapticSwitch.click(); // flips the switch: iOS taps
-      }
-      const VIBRATE_KEY = "escapable-vibrate";
-      let vibrateOn = true;
-      try {
-        vibrateOn = localStorage.getItem(VIBRATE_KEY) !== "0";
-      } catch (e) {}
-      function buzz() {
-        if (!CAN_VIBRATE || !vibrateOn) return;
-        try {
-          if (HAS_VIBRATE_API) navigator.vibrate(15);
-          else switchHaptic();
-        } catch (e) {}
-      }
-      function toggleVibrate() {
-        vibrateOn = !vibrateOn;
-        try {
-          localStorage.setItem(VIBRATE_KEY, vibrateOn ? "1" : "0");
-        } catch (e) {}
-        updateVibrateButton();
-        buzz(); // a sample, so you can feel it's back on
-      }
-      function updateVibrateButton() {
-        const button = document.getElementById("vibrateButton");
-        button.hidden = !CAN_VIBRATE;
-        button.setAttribute("aria-pressed", String(vibrateOn));
-        button.textContent = vibrateOn ? "📳 Vibration: on" : "📴 Vibration: off";
       }
 
       function isDeconstructable(item) {
@@ -2100,16 +1978,22 @@
       function showEscapeResult(item) {
         const won = item.verdict.solved;
         setEscapeStep("result", won ? "win" : "fail");
-        document.getElementById("confirmTitle").textContent = won
-          ? `✅ Escape Successful! (${item.name})`
-          : `❌ Failed (${item.name})`;
+        // The outcome in highlighter: green for a win, pink for a loss.
+        const outcome = document.createElement("mark");
+        outcome.className = `highlight ${won ? "highlight-win" : "highlight-fail"}`;
+        outcome.textContent = won ? "Escape Successful!" : "Failed";
+        document
+          .getElementById("confirmTitle")
+          .replaceChildren(outcome, ` (${item.name})`);
         document.getElementById("verdictStory").textContent =
           item.verdict.message;
         document.getElementById("verdictQuote").textContent = item.verdict.sharable;
-        showStars(won ? shareScore(item) : 0);
+        showScore(won, shareScore(item));
         showShareSnippet(item);
-        document.getElementById("copySharableBtn").textContent =
-          "Copy to clipboard";
+        document.getElementById("copySharableLabel").textContent =
+          "Share results";
+        document.getElementById("copySharableBtn").hidden = false;
+        document.getElementById("shareStatus").hidden = true;
         fitEscapeResult();
       }
 
@@ -2134,16 +2018,16 @@
       // ---------- Share snippet ----------
       // Four lines of plain text for posting, e.g.
       //   Escapable #4 🦖 Toaster Time Machine
-      //   Impressive Failure 🟥⬛⬛
+      //   Impressive Failure 💥⬛⬛
       //   "You brought kindness to a dinosaur fight."
       //   https://escapable.win/game.html?toaster
       // The number comes from scenarios.js, the emoji from the data file, and the
       // adjective and quote from the item's verdict, all spoiler-free.
       const SHARE_URL = "https://escapable.win/game.html?";
-      // Score, 1 to 3 (for now; this may change): how many combinations went
-      // into the item the player escaped with. 1 (or a starting item) scores 1,
-      // 2 scores 2, 3 or more scores 3. The same for wins (stars) and losses
-      // (red squares). See "Score" in GAME-DATA-DEFINITION.md §9.
+      // Score, 1 to 3: stars for a win, bursts for a loss. The author sets it
+      // on each verdict (verdict.score; see "Score" in GAME-DATA-DEFINITION.md
+      // §9). Games written before that have no score, so for them it comes
+      // from how many combinations went into the item (see shareScore below).
       // Counts the player's own combinations: each combined item keeps copies
       // of the two it was made from (parentSnapshots), so a+b is 1 and
       // (a+b)+c is 2. Taking an item apart and remaking it doesn't add any.
@@ -2151,41 +2035,77 @@
         const parts = item.parentSnapshots || [];
         return parts.length ? 1 + parts.reduce((sum, part) => sum + comboCount(part), 0) : 0;
       }
-      const shareScore = (item) => Math.min(3, Math.max(1, comboCount(item)));
+      // 1 to 3: the verdict's own score if it has one. Otherwise 0–2
+      // combinations score 1, 3–4 score 2, and 5 or more score 3. Useless Junk
+      // always scores 1, however much went into it.
+      function shareScore(item) {
+        if (item.alias === SCENARIO.uselessJunk.alias) return 1;
+        const score = item.verdict.score;
+        if ([1, 2, 3].includes(score)) return score;
+        const combos = comboCount(item);
+        return combos >= 5 ? 3 : combos >= 3 ? 2 : 1;
+      }
 
-      // Win: ⭐ per point, then ☆. Loss: 🟥 per point, then ⬛.
+      // Win: ⭐ per point, then ☆. Loss: 💥 per point, then ⬛ (like the
+      // bursts on the result screen).
       function shareLines(item) {
         const won = item.verdict.solved;
         const number = LISTED_SCENARIO ? LISTED_SCENARIO.number : null;
         const score = shareScore(item);
-        const squares = won
+        const symbols = won
           ? "⭐".repeat(score) + "☆".repeat(3 - score)
-          : "🟥".repeat(score) + "⬛".repeat(3 - score);
+          : "💥".repeat(score) + "⬛".repeat(3 - score);
         const join = (...parts) => parts.filter(Boolean).join(" ");
         return [
           join("Escapable", number && `#${number}`, SCENARIO.emoji, SCENARIO_TITLE),
-          join(item.verdict.adjective, won ? "Escape" : "Failure", squares),
+          join(item.verdict.adjective, won ? "Escape" : "Failure", symbols),
           `"${item.verdict.sharable}"`,
           SHARE_URL + SCENARIO_ID,
         ];
       }
 
-      // Three star pictures above a win's message: `score` yellow, the rest grey.
-      // 0 hides them (losses).
+      // A star, for a win's score (see showScore).
       const STAR_PATH =
         "M12 2.6l2.85 5.9 6.45.85-4.7 4.5 1.2 6.4L12 17.1l-5.8 3.15 1.2-6.4-4.7-4.5 6.45-.85z";
-      function showStars(score) {
+      // A comic "KABOOM" burst, for a loss's score.
+      const BURST_PATH =
+        "M11.5 0.6 L13.4 6.6 L17.9 3.7 L17.0 8.1 L22.4 6.8 L17.3 11.0 L22.4 14.0 L17.4 14.8 L20.8 19.0 L15.3 16.7 L14.3 21.7 L11.7 18.4 L9.2 23.2 L9.2 16.7 L3.8 18.4 L6.2 14.3 L0.9 14.1 L6.3 11.4 L3.0 7.4 L7.7 7.8 L5.7 3.0 L10.1 6.4Z";
+
+      // What each score means, shown small under the stars or bursts. A win
+      // scores how much sense the escape made, a loss how much worse it made
+      // things (see "Score" in GAME-DATA-DEFINITION.md §9).
+      const SCORE_TEXT = {
+        win: {
+          1: "You got out, but mostly by luck.",
+          2: "A real plan, and it worked.",
+          3: "The clever answer. Nicely done.",
+        },
+        loss: {
+          1: "Nothing much changed.",
+          2: "You made things worse.",
+          3: "Total disaster.",
+        },
+      };
+
+      // The score, 1 to 3: stars for a win and bursts for a loss, filled for
+      // each point and empty for the rest, with its meaning underneath.
+      function showScore(won, score) {
+        const [shape, kind, label] = won
+          ? [STAR_PATH, "star", "stars"]
+          : [BURST_PATH, "burst", "bursts"];
         const box = document.getElementById("verdictStars");
-        box.hidden = score === 0;
-        box.setAttribute("aria-label", `${score} of 3 stars`);
+        box.setAttribute("aria-label", `${score} of 3 ${label}`);
         box.innerHTML = [1, 2, 3]
           .map(
             (n) =>
-              `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="${
-                n <= score ? "star-full" : "star-empty"
-              }" d="${STAR_PATH}" stroke-width="1.6" stroke-linejoin="round"/></svg>`,
+              `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="${kind}-${
+                n <= score ? "full" : "empty"
+              }" d="${shape}" stroke-width="1.6" stroke-linejoin="round"/></svg>`,
           )
           .join("");
+        document.getElementById("verdictScoreText").textContent =
+          SCORE_TEXT[won ? "win" : "loss"][score];
+        document.getElementById("verdictScore").setAttribute("aria-expanded", "false");
       }
 
       // Shows the snippet one line per row; Copy uses the same text.
@@ -2203,6 +2123,14 @@
         );
       }
 
+      // Shows or hides what the score means, beside the stars or bursts.
+      function toggleScoreMeaning() {
+        const score = document.getElementById("verdictScore");
+        const open = score.getAttribute("aria-expanded") !== "true";
+        score.setAttribute("aria-expanded", String(open));
+      }
+
+      // Share results: copies the share snippet to the clipboard.
       async function copySharable() {
         const text = document.getElementById("verdictSharable").dataset.text;
         let copied = true;
@@ -2219,9 +2147,14 @@
           copied = document.execCommand("copy");
           field.remove();
         }
-        document.getElementById("copySharableBtn").textContent = copied
-          ? "Copied!"
-          : "Couldn't copy";
+        if (copied) {
+          // Plain text now, not a button: there's nothing more to press.
+          document.getElementById("copySharableBtn").hidden = true;
+          document.getElementById("shareStatus").hidden = false;
+        } else {
+          document.getElementById("copySharableLabel").textContent =
+            "Couldn't copy";
+        }
       }
 
       let pendingEscapeItem = null;
@@ -2246,7 +2179,7 @@
         pendingEscapeItem = item;
         setEscapeStep("ask");
         document.getElementById("confirmTitle").textContent =
-          "🎒 Final Answer?";
+          "Final Answer?";
         document.getElementById("confirmEscapeText").innerHTML =
           `Attempt to escape using the <strong>${item.name}</strong>? Is that your final answer?`;
         document.body.classList.add("escaping");
@@ -2261,11 +2194,11 @@
         if (!item) return;
         pendingEscapeItem = null;
         setEscapeStep("wait");
-        document.getElementById("confirmTitle").textContent = "🎒 Escaping…";
+        document.getElementById("confirmTitle").textContent = "Escaping…";
         document.getElementById("escapeWaitName").textContent = item.name;
 
         ensureAudio(); // unlock audio within this user gesture (for iOS)
-        const delay = 900 + Math.random() * 900; // 0.9–1.8s
+        const delay = 200 + Math.random() * 400; // 200–600ms
         escapeTone = startTicking(delay);
         escapeTimer = setTimeout(() => {
           escapeTimer = null;
@@ -2328,6 +2261,7 @@
       function handleCanvasBackgroundClick(e) {
         if (e.target.id === "freeformCanvas" && selectedId) {
           selectedId = null;
+          lineItemId = null;
           updateUI();
         }
       }
@@ -2373,7 +2307,6 @@
 
       function attachPillPointerHandlers(pillEl, item) {
         pillEl.addEventListener("pointerdown", (e) => {
-          if (e.target.closest(".pill-info-btn")) return;
           if (e.button !== 0 && e.pointerType === "mouse") return;
           if (e.pointerType !== "mouse") touchedPill = pillEl;
 
@@ -2407,7 +2340,8 @@
           if (!dragState.dragging && Math.hypot(dx, dy) > 6) {
             dragState.dragging = true;
             pillEl.classList.add("is-dragging");
-            buzz(); // you've picked it up
+            lineItemId = item.id;
+            showItemLine(item);
             ensureAudio(); // ready for the touch sounds below
             setDragLayer(true); // lift above the scene + allow leaving the canvas
             updateDeconstructZone(isDeconstructable(item)); // show if a combo
@@ -2461,7 +2395,7 @@
           }
 
           // Moving onto an item, the escape zone or the take-apart zone (where
-          // letting go would do something): a buzz and the touch tick. Moving
+          // letting go would do something): the touch tick. Moving
           // off into empty space: the untouch click.
           const target =
             dragState.hoveredItemId ||
@@ -2469,7 +2403,6 @@
             (dragState.hoveredDeconstruct && "deconstruct") ||
             null;
           if (target && target !== previousTarget) {
-            buzz();
             playTouch();
           } else if (!target && previousTarget) {
             playUntouch();
@@ -2502,6 +2435,7 @@
 
           if (!current.dragging) {
             selectedId = selectedId === item.id ? null : item.id;
+            lineItemId = selectedId;
             updateUI();
             return;
           }
@@ -2559,6 +2493,25 @@
         touchedPill = null;
       }
 
+      // The line at the top of the inventory: the name and traits of the item
+      // last tapped or dragged (it stays after the drag ends), or of the
+      // selected item. With none, it's hidden but keeps its space, so the
+      // starting items stay clear of it.
+      function showItemLine(item) {
+        const line = document.getElementById("canvasTitle");
+        line.classList.toggle("showing-item", Boolean(item));
+        if (!item) {
+          line.textContent = "\u00a0";
+          return;
+        }
+        const name = document.createElement("strong");
+        name.textContent = item.name;
+        const mark = document.createElement("mark");
+        mark.className = "highlight highlight-item";
+        mark.append(name, ` — ${item.traits}`);
+        line.replaceChildren(mark);
+      }
+
       function updateUI() {
         const canvas = document.getElementById("freeformCanvas");
         canvas.querySelectorAll(".item-pill").forEach(removePill);
@@ -2587,19 +2540,7 @@
           nameSpan.className = "pill-name";
           nameSpan.textContent = item.name;
 
-          const infoBtn = document.createElement("button");
-          infoBtn.type = "button";
-          infoBtn.className = "pill-info-btn";
-          infoBtn.title = "Item info";
-          infoBtn.textContent = "i";
-          infoBtn.addEventListener("pointerdown", (e) => e.stopPropagation());
-          infoBtn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            openItemDetailModal(item);
-          });
-
           topRow.appendChild(nameSpan);
-          topRow.appendChild(infoBtn);
           pill.appendChild(topRow);
 
           attachPillPointerHandlers(pill, item);
@@ -2615,6 +2556,7 @@
 
         escapeZone.classList.toggle("armed", Boolean(selectedItem));
         updateDeconstructZone(); // visible when a combination is selected
+        showItemLine(items.find((it) => it.id === lineItemId) || selectedItem);
 
         requestAnimationFrame(clampAllItemsIntoCanvas);
       }
@@ -2628,7 +2570,37 @@
 
       initGame();
       updateMuteButton();
-      updateVibrateButton();
+
+      // For testing.html: with &preview, &show=<screen> opens the game straight
+      // on one screen, with no tapping. <screen> is "play" (the items, the
+      // first one selected), "ask" (the escape question), or the result of
+      // escaping with: "best" (the 3-star win), "lucky" (a 1-star win),
+      // "disaster" (a 💥💥💥 loss), "junk" (Useless Junk) or an item's alias.
+      // e.g. game.html?seagull-keys&preview&show=best
+      const SHOW = new URLSearchParams(location.search).get("show");
+      if (PREVIEW && SHOW) {
+        beginGame();
+        const first = items[0];
+        const scored = (solved, score) =>
+          SCENARIO.items.find((item) => item.verdict.solved === solved && item.verdict.score === score);
+        const shown =
+          {
+            best: scored(true, 3),
+            lucky: scored(true, 1),
+            disaster: scored(false, 3),
+            junk: SCENARIO.uselessJunk,
+          }[SHOW] || SCENARIO.items.find((item) => item.alias === SHOW);
+        if (SHOW === "play" && first) {
+          selectedId = lineItemId = first.id;
+          updateUI();
+        } else if (SHOW === "ask" && first) {
+          requestEscape(first);
+        } else if (shown) {
+          requestEscape(shown);
+          pendingEscapeItem = null;
+          showEscapeResult(shown);
+        }
+      }
     </script>
   </body>
 </html>

@@ -37,8 +37,8 @@ const SCENARIO = {
 
     // Pool Noodle, Whistle and Alarm Clock: Decoy Dive (any order)
     "alarm-clock|snorkel": "decoy-dive",
-    "double-alarm|pool-noodle": "decoy-dive",
-    "ticking-float|whistle": "decoy-dive",
+    "double-alarm|pool-noodle": "ticking-snorkel",
+    "ticking-float|whistle": "ticking-snorkel",
 
     // Pool Noodle, Bag of Popcorn and Alarm Clock: Snack Boat (any order)
     "alarm-clock|popcorn-float": "snack-boat",
@@ -111,6 +111,7 @@ const SCENARIO = {
       traits: "Bright green • Floats well",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Floaty",
         message:
           "You jump in hugging the pool noodle. You float beautifully, right next to the crocodile.",
@@ -123,6 +124,7 @@ const SCENARIO = {
       traits: "Buttery • Extra large",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Snacky",
         message:
           "You toss popcorn down to the crocodile. It ignores it. The pirates eat the rest and cheer even louder.",
@@ -135,6 +137,7 @@ const SCENARIO = {
       traits: "Silver • Very shrill",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Bossy",
         message:
           "You blow the whistle like a referee and shout 'Foul!' The captain explains that pirates don't have rules.",
@@ -147,6 +150,7 @@ const SCENARIO = {
       traits: "Ticks loudly • Rings louder",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Bluffing",
         message:
           "You hold up the alarm clock and say it's a bomb. Nobody believes you. It rings: it's 7 a.m.",
@@ -159,6 +163,7 @@ const SCENARIO = {
       traits: "Yellow • Elbow-length",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Tough",
         message:
           "You put on the rubber gloves to look tough. The captain laughs so hard his hat falls off. Then he gives you a push.",
@@ -173,6 +178,7 @@ const SCENARIO = {
       traits: "A float stuffed with snacks • Soggy",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Soggy",
         message:
           "You stuff popcorn into the noodle to make it extra floaty. It gets soggy and sinks. The crocodile eats the popcorn.",
@@ -185,6 +191,7 @@ const SCENARIO = {
       traits: "A long breathing tube • Works underwater",
       verdict: {
         solved: true,
+        score: 2,
         adjective: "Sneaky",
         message:
           "SNEAKY ESCAPE! You push the whistle into the end of the noodle to make a long snorkel, dive deep and swim underwater all the way to land. The crocodile and the pirates never see you go.",
@@ -197,6 +204,7 @@ const SCENARIO = {
       traits: "A clock on a noodle • Ticks as it drifts",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Ticking",
         message:
           "You float the ticking clock away on the noodle. The crocodile chases it in circles. You're still on the plank.",
@@ -206,12 +214,13 @@ const SCENARIO = {
     {
       alias: "swim-fins",
       name: "Swim Fins",
-      traits: "Flippers and a float • Very fast",
+      traits: "Flippers and a float • Splashy",
       verdict: {
         solved: true,
-        adjective: "Speedy",
+        score: 1,
+        adjective: "Lucky",
         message:
-          "SPEEDY ESCAPE! With rubber gloves as flippers and the noodle to float on, you zoom to shore faster than the crocodile can blink.",
+          "LUCKY ESCAPE! With rubber gloves as flippers and the noodle to float on, you splash for shore as fast as you can. The crocodile, luckily, has just eaten, and only watches you go.",
         sharable: "Fastest escape on the seven seas, apparently.",
       },
     },
@@ -221,6 +230,7 @@ const SCENARIO = {
       traits: "Shoots kernels • Very shrill",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Crunchy",
         message:
           "You blow the popcorn-filled whistle. A kernel shoots out and hits the captain on the nose. He makes you walk faster.",
@@ -230,9 +240,10 @@ const SCENARIO = {
     {
       alias: "snack-timer",
       name: "Snack Timer",
-      traits: "Rings at snack time • Very convincing",
+      traits: "Rings at snack time • Ticks",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Hungry",
         message:
           "You set the alarm to announce snack time. The pirates agree it's snack time. They eat your popcorn, then push you off.",
@@ -245,6 +256,7 @@ const SCENARIO = {
       traits: "Stuffed gloves that wave • Pretty good puppet",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Silly",
         message:
           "You stuff the gloves with popcorn and make them wave. It's a pretty good puppet. The pirates clap, then push you off.",
@@ -257,6 +269,7 @@ const SCENARIO = {
       traits: "A whistle and a ringing clock • Very loud",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Loud",
         message:
           "You blow the whistle and set off the alarm at the same time. The crocodile wakes up. It was asleep before.",
@@ -269,6 +282,7 @@ const SCENARIO = {
       traits: "Squeaks and whistles • Very catchy",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Catchy",
         message:
           "You squeak the rubber gloves and whistle a tune. The crew starts dancing. They dance you right off the plank.",
@@ -281,6 +295,7 @@ const SCENARIO = {
       traits: "A glove that ticks • Very creepy",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Creepy",
         message:
           "You stuff the ticking clock in a glove and wave it around. It's creepy. The pirates scream. Then they push you anyway.",
@@ -290,13 +305,14 @@ const SCENARIO = {
     {
       alias: "diving-kit",
       name: "Diving Kit",
-      traits: "A snorkel, flippers and a float • For experts",
+      traits: "A snorkel, flippers and a float • Splashy",
       verdict: {
-        solved: true,
-        adjective: "Expert",
+        solved: false,
+        score: 2,
+        adjective: "Buoyant",
         message:
-          "EXPERT ESCAPE! Snorkel, flippers and a float: you dive off the plank like a pro and swim underwater all the way to shore. The pirates think the crocodile got you.",
-        sharable: "The pirates think you're gone. You're on a beach.",
+          "Snorkel, flippers and a float: you dive off the plank like a pro. The float keeps bobbing you back up to the surface, right next to the crocodile, who has been watching the whole splash.",
+        sharable: "You made a perfect dive, and a perfect snack.",
       },
     },
     {
@@ -305,6 +321,7 @@ const SCENARIO = {
       traits: "A breathing tube full of snacks • Blocked",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Spluttering",
         message:
           "Popcorn gets stuck in your snorkel. You come up spluttering, right in front of the crocodile.",
@@ -317,9 +334,10 @@ const SCENARIO = {
       traits: "A ticking decoy and a snorkel • Tricky",
       verdict: {
         solved: true,
-        adjective: "Tricky",
+        score: 3,
+        adjective: "Best",
         message:
-          "TRICKY ESCAPE! You set the alarm and float the clock off one way on the noodle. The crocodile chases the ticking, and you snorkel off the other way to shore.",
+          "BEST ESCAPE! You set the alarm and toss the ticking clock off the far side of the plank. The crocodile chases the ticking, and you dive in with your snorkel and swim underwater all the way to shore.",
         sharable: "The crocodile chased the wrong thing, and you swam free.",
       },
     },
@@ -329,6 +347,7 @@ const SCENARIO = {
       traits: "Snacks and a clock on a float • Delicious",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Gobbled",
         message:
           "You float popcorn and a ticking clock on the noodle. The crocodile eats all three.",
@@ -341,6 +360,7 @@ const SCENARIO = {
       traits: "Gloves, snacks and a noodle • Barely floats",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Brief",
         message:
           "You build a raft out of gloves, popcorn and a noodle. It floats for four seconds.",
@@ -353,6 +373,7 @@ const SCENARIO = {
       traits: "Paddles and a clock • Very noisy",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Hunted",
         message:
           "You paddle away on the noodle with the gloves while the clock ticks. The crocodile follows the ticking. Closely.",
@@ -365,6 +386,7 @@ const SCENARIO = {
       traits: "An alarm, a whistle and snacks • Everybody stops",
       verdict: {
         solved: true,
+        score: 1,
         adjective: "Lazy",
         message:
           "LAZY ESCAPE! You ring the alarm, blow the whistle and shout 'SNACK BREAK!' The whole crew drops everything and lines up for popcorn. You stroll off the ship.",
@@ -377,6 +399,7 @@ const SCENARIO = {
       traits: "Singing gloves and a whistle • A real show",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Musical",
         message:
           "You put on a puppet concert with popcorn-stuffed gloves and a whistle. The crew loves it so much they demand an encore at the end of the plank.",
@@ -389,6 +412,7 @@ const SCENARIO = {
       traits: "A ticking glove full of snacks • Bursts open",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Generous",
         message:
           "You stuff a glove with popcorn and the ticking clock and throw it at the pirates. It bursts into a shower of popcorn. They eat it happily.",
@@ -401,6 +425,7 @@ const SCENARIO = {
       traits: "Captain's gloves and a battle alarm • Very official",
       verdict: {
         solved: true,
+        score: 2,
         adjective: "Commanding",
         message:
           "COMMANDING ESCAPE! You put on the gloves like a captain, ring the alarm and blow the whistle: 'Man the cannons! The navy is coming!' The crew panics and runs below deck, and you stroll off the plank.",
@@ -410,25 +435,27 @@ const SCENARIO = {
     {
       alias: "perfect-dive",
       name: "Perfect Dive",
-      traits: "A decoy, a snorkel, flippers and a float • Flawless",
+      traits: "A clock, a snorkel, flippers and a float • Lots of gear",
       verdict: {
-        solved: true,
-        adjective: "Best",
+        solved: false,
+        score: 3,
+        adjective: "Overloaded",
         message:
-          "BEST ESCAPE! You set the alarm and float it away as a decoy, then dive in with your snorkel, flippers and float. The crocodile chases the ticking, the pirates watch the splash, and you swim to shore without a scratch.",
-        sharable: "Not a scratch on you, and the pirates never knew.",
+          "You dive in wearing the clock, snorkel, flippers and float all at once. The float keeps you on the surface, the clock ticks away on your belt, and the crocodile follows the ticking straight to you.",
+        sharable: "You brought every piece of gear, and the crocodile brought its appetite.",
       },
     },
     {
       alias: "mutiny",
       name: "Mutiny",
-      traits: "Snacks, orders and an alarm • The crew is yours",
+      traits: "Snacks, orders and an alarm • Very bossy",
       verdict: {
-        solved: true,
-        adjective: "Rebellious",
+        solved: false,
+        score: 2,
+        adjective: "Overruled",
         message:
-          "REBELLIOUS ESCAPE! You call a snack break, hand out popcorn and give orders in your captain's gloves. The crew decides they like you better than the captain. Now HE walks the plank.",
-        sharable: "The crew picked a new captain, and it was you.",
+          "You call a snack break, hand out popcorn and give orders in your captain's gloves. The captain notices someone giving his orders and makes you walk the plank twice.",
+        sharable: "You tried to take over the ship, and the ship said no.",
       },
     },
     {
@@ -436,11 +463,25 @@ const SCENARIO = {
       name: "Crocodile Picnic",
       traits: "Snacks for the croc, gear for you • Friendly",
       verdict: {
-        solved: true,
-        adjective: "Friendly",
+        solved: false,
+        score: 2,
+        adjective: "Adopted",
         message:
-          "FRIENDLY ESCAPE! You float popcorn to the crocodile, snorkel past while it snacks, and paddle to shore with glove flippers. It waves a claw goodbye.",
-        sharable: "You made friends with a crocodile, which almost nobody does.",
+          "You float popcorn to the crocodile and snorkel past while it snacks. It loves the popcorn so much that it follows you all the way to shore, and then all the way home.",
+        sharable: "You made a friend with a lot of teeth, and it won't go home.",
+      },
+    },
+    {
+      alias: "ticking-snorkel",
+      name: "Ticking Snorkel",
+      traits: "A snorkel with a clock tied on • Ticks",
+      verdict: {
+        solved: false,
+        score: 2,
+        adjective: "Followed",
+        message:
+          "You dive in with the snorkel, with the ticking clock still tied to it. The crocodile follows the ticking straight to you, and you swim back to the ship much faster than you left.",
+        sharable: "Something with a lot of teeth chased you right back to the pirates.",
       },
     },
   ],
@@ -451,6 +492,7 @@ const SCENARIO = {
     traits: "A pointless mash-up • Does nothing",
     verdict: {
       solved: false,
+      score: 1,
       adjective: "Pointless",
       message:
         "You wave your lump of junk at the captain. He takes it, looks at it, and throws it to the crocodile. You're next.",

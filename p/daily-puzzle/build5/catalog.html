@@ -160,7 +160,7 @@
         outline-offset: 3px;
       }
     </style>
-    <!-- Themes: see themes.css. The game's Debug panel picks one; theme.js applies it. -->
+    <!-- Themes: see themes.css. The class on <body> picks one. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -170,7 +170,8 @@
     <link rel="stylesheet" href="themes.css" />
   </head>
   <body class="theme-mono">
-    <script src="theme.js"></script>
+    <!-- Pressed look for buttons and links (see press.js) -->
+    <script src="press.js"></script>
     <header>
       <!-- Goes back to the page you came from, or to the first game. -->
       <a
@@ -191,7 +192,8 @@
           />
         </svg>
       </a>
-      <h1 class="page-title"><a id="titleLink" href="game.html?island">Escapable</a></h1>
+      <!-- The title goes home: game.html with no game named opens the newest one -->
+      <h1 class="page-title"><a href="game.html">Escapable</a></h1>
     </header>
 
     <main>
@@ -202,8 +204,6 @@
     <script src="scenarios.js"></script>
     <script src="hero.js"></script>
     <script>
-      document.getElementById("titleLink").href = `game.html?${latestPublishedScenario().id}`;
-
       // One card per published game: its picture and title, linking to it.
       // Newest first, so the last game in scenarios.js comes first. Games with a
       // releaseDate still to come (or none) are left out (see scenarios.js).

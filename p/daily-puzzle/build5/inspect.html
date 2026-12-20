@@ -88,6 +88,8 @@
       .step { display: block; }
       .step + .step { margin-top: 6px; }
       .tag { font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+      .verdict.score { font-size: 0.9rem; color: var(--muted); }
+      .score-symbols { letter-spacing: 1px; }
       .tag.win { color: var(--win); }
       .tag.bad { color: var(--bad); }
       details { margin-top: 4px; }
@@ -334,6 +336,9 @@
 
         // ---------- Check the GAME-DATA-DEFINITION.md rules ----------
         const issues = [];
+        // Scores (GAME-DATA-DEFINITION.md §9 "Score"): only for games that use
+        // them. A game written before scores has none.
+        const usesScores = [...items, uselessJunk].some((item) => item.verdict?.score !== undefined);
         const aliasCounts = {};
         const sharableCounts = {};
         for (const item of [...items, uselessJunk]) {
@@ -351,6 +356,9 @@
           for (const [field, value, type] of fields) {
             if (typeof value !== type || value === "") issues.push(`${where}: "${field}" must be a ${type}.`);
           }
+          if (usesScores && ![1, 2, 3].includes(verdict.score)) {
+            issues.push(`${where}: "verdict.score" must be 1, 2 or 3.`);
+          }
           aliasCounts[item.alias] = (aliasCounts[item.alias] || 0) + 1;
           if (verdict.sharable) {
             sharableCounts[verdict.sharable] = (sharableCounts[verdict.sharable] || 0) + 1;
@@ -358,6 +366,9 @@
           if (item.alias && !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(item.alias)) {
             issues.push(`${where}: alias is not kebab-case.`);
           }
+        }
+        if (usesScores && uselessJunk.verdict?.score !== 1) {
+          issues.push(`"${uselessJunk.alias}": Useless Junk's score must be 1.`);
         }
         for (const [alias, n] of Object.entries(aliasCounts)) {
           if (n > 1) issues.push(`Alias "${alias}" is used by ${n} items; aliases must be unique.`);
@@ -426,12 +437,45 @@
         }
 
         // The adjective as the share snippet shows it: "Clever Escape", "Messy Failure".
-        function renderVerdict({ solved, adjective, message, sharable }) {
+        // The ending's score as the game shows it: ⭐ per point for a win, 💥
+        // per point for a loss, with what it means (the same words as
+        // SCORE_TEXT in game.html).
+        const SCORE_MEANING = {
+          win: ["", "You got out, but mostly by luck.", "A real plan, and it worked.", "The clever answer. Nicely done."],
+          loss: ["", "Nothing much changed.", "You made things worse.", "Total disaster."],
+        };
+        function scoreLine(solved, score) {
+          if (![1, 2, 3].includes(score)) {
+            return usesScores
+              ? el("p", "verdict tag bad", "Score missing")
+              : el("p", "verdict tag", "No score: the game counts combinations instead");
+          }
+          const [full, empty] = solved ? ["⭐", "☆"] : ["💥", "⬛"];
+          const meaning = SCORE_MEANING[solved ? "win" : "loss"][score];
+          return el(
+            "p",
+            "verdict score",
+            el("span", "score-symbols", full.repeat(score) + empty.repeat(3 - score)),
+            ` ${score} of 3: ${meaning}`,
+          );
+        }
+
+        function renderVerdict({ solved, score, adjective, message, sharable }) {
           return [
             el("p", "verdict tag", `${adjective ?? "Adjective missing"} ${solved ? "Escape" : "Failure"}`),
+            scoreLine(solved, score),
             el("p", "verdict", message ?? "Message missing"),
             el("p", "verdict sharable", sharable ?? "Sharable missing"),
           ];
+        }
+
+        // How many endings have each score, e.g. "Wins: ⭐⭐⭐ 1, ⭐⭐ 2, ⭐ 2".
+        function scoreSummary() {
+          const count = (solved, n) =>
+            items.filter((item) => Boolean(item.verdict?.solved) === solved && item.verdict?.score === n).length;
+          const part = (solved, symbol) =>
+            [3, 2, 1].map((n) => `${symbol.repeat(n)} ${count(solved, n)}`).join(", ");
+          return `Wins: ${part(true, "⭐")}. Losses: ${part(false, "💥")}.`;
         }
 
         // The shortest path is shown; any others are behind a toggle.
@@ -537,6 +581,7 @@
               plural(wins.length, "winning path"),
             ].join(", "),
           ),
+          usesScores ? el("p", "muted stats", scoreSummary()) : null,
         );
 
         if (issues.length) {

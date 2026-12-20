@@ -5,7 +5,7 @@
 const SCENARIO = {
   emoji: "🐦",
   description:
-    "A giant <strong>seagull</strong> just snatched your car keys off the pier bench and flew to the top of a tall lamp post. Down the road, a <strong>tow truck</strong> is backing up toward your car. Combine your items and get your keys back!",
+    "A giant <strong>seagull</strong> just snatched your car keys off the pier bench, and now it sits on top of a tall lamp post with them clamped in its beak. Down the road, a <strong>tow truck</strong> is backing up toward your car. Combine your items and get your keys back!",
 
   initialItems: ["fries", "kite", "flip-flop", "water-bottle", "sunglasses"],
 
@@ -30,10 +30,12 @@ const SCENARIO = {
     "kite|tourist-look": "seagull-costume",
     "heavy-kite|sunglasses": "seagull-costume",
 
-    // Kite, fries and shades: the trade (any order)
-    "cool-fries|kite": "trade-kite",
+    // Kite, fries and shades. Order matters: fries tied on first, then the
+    // shades, makes the 3-star Snack Kite. Shades before fries (either way)
+    // makes the Fancy Kite decoy, whose shades slide off.
     "fry-kite|sunglasses": "trade-kite",
-    "bird-mask|fries": "trade-kite",
+    "cool-fries|kite": "fancy-kite",
+    "bird-mask|fries": "fancy-kite",
 
     // Kite, fries and water (any order)
     "kite|soggy-fries": "fry-rain",
@@ -98,9 +100,10 @@ const SCENARIO = {
     {
       alias: "fries",
       name: "French Fries",
-      traits: "Hot • Salty • A seagull's favorite",
+      traits: "Hot • Salty • Extra large",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Doomed",
         message:
           "You wave the fries to lure the seagull down. Forty more seagulls show up instead, and the first one is still holding your keys.",
@@ -113,6 +116,7 @@ const SCENARIO = {
       traits: "Bright red • Long string",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Breezy",
         message:
           "You fly the kite up toward the lamp post. The seagull watches it drift by, unimpressed, and keeps a tight grip on your keys.",
@@ -125,6 +129,7 @@ const SCENARIO = {
       traits: "Rubber • A little sandy",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Tragic",
         message:
           "You throw the flip-flop at the seagull. It lands on top of the lamp post. Now the seagull has your keys and a shoe.",
@@ -137,6 +142,7 @@ const SCENARIO = {
       traits: "Half full • Squeezy",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Thirsty",
         message:
           "You hold up the bottle and shout threats at the seagull. It does not understand threats. You take a nervous sip.",
@@ -149,6 +155,7 @@ const SCENARIO = {
       traits: "Very dark • Very cool",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Cool",
         message:
           "You put on the sunglasses and stare the seagull down. It stares right back. The tow truck hooks up your car while you two are busy.",
@@ -163,6 +170,7 @@ const SCENARIO = {
       traits: "Fries tied to the tail • Smells great",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Generous",
         message:
           "You fly the fries up past the lamp post. The seagull eats every single one off the kite, keeps the keys, and looks at you for more.",
@@ -175,6 +183,7 @@ const SCENARIO = {
       traits: "Fries served in a shoe • Gross",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Gross",
         message:
           "You hold up a flip-flop full of fries. Even the seagull thinks this is disgusting. It turns around so it doesn't have to look.",
@@ -187,6 +196,7 @@ const SCENARIO = {
       traits: "Fries wearing shades • Very stylish",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Stylish",
         message:
           "You prop the sunglasses on the fries and hold them up. They look great. The seagull wants them too, but not enough to let go of your keys.",
@@ -199,6 +209,7 @@ const SCENARIO = {
       traits: "Wet • Limp • Sad",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Soggy",
         message:
           "You offer the seagull your soggy fries. It looks at them, then at you, with deep disappointment.",
@@ -211,6 +222,7 @@ const SCENARIO = {
       traits: "Wobbly • Too heavy to fly",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Grounded",
         message:
           "You tie the flip-flop to the kite. It drags along the pier behind you like a sad dog on a leash.",
@@ -223,6 +235,7 @@ const SCENARIO = {
       traits: "Kite wings • Dark bird eyes",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Almost",
         message:
           "You hold the kite over your head like wings and wear the shades as bird eyes. You look like a very big, very silly bird. The seagull is not fooled. Yet.",
@@ -235,6 +248,7 @@ const SCENARIO = {
       traits: "A bottle on a string • Drips",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Drenched",
         message:
           "You fly the kite with the bottle tied on. It tips over right above your own head.",
@@ -247,6 +261,7 @@ const SCENARIO = {
       traits: "Shades and one shoe • Very relaxed",
       verdict: {
         solved: false,
+        score: 3,
         adjective: "Relaxed",
         message:
           "You put on the shades and the flip-flop and lounge on the bench like a tourist. The tow truck drives off with your car. Vacation is over.",
@@ -259,6 +274,7 @@ const SCENARIO = {
       traits: "A soaked shoe • Throws wild",
       verdict: {
         solved: true,
+        score: 1,
         adjective: "Lucky",
         message:
           "LUCKY ESCAPE! You soak the flip-flop and fling it as hard as you can. It splashes the seagull right in the face. It squawks, drops your keys, and they land with a clink at your feet.",
@@ -271,6 +287,7 @@ const SCENARIO = {
       traits: "Flashes in the sun • Very bright",
       verdict: {
         solved: true,
+        score: 2,
         adjective: "Unexpected",
         message:
           "UNEXPECTED ESCAPE! You flash sunlight off the bottle at the tow truck. The driver stops, climbs out, and turns out to be seven feet tall. He reaches up, plucks your keys from the seagull, and hands them back.",
@@ -280,9 +297,10 @@ const SCENARIO = {
     {
       alias: "seagull-costume",
       name: "Seagull Costume",
-      traits: "Wings, shades and a webbed foot • Very convincing",
+      traits: "Wings, shades and a webbed foot • Squawks",
       verdict: {
         solved: true,
+        score: 1,
         adjective: "Weird",
         message:
           "WEIRD ESCAPE! In your full seagull costume, you flap and squawk at the lamp post. The seagull decides you are its boss, flies down, and politely hands over your keys.",
@@ -291,13 +309,14 @@ const SCENARIO = {
     },
     {
       alias: "trade-kite",
-      name: "Trade Kite",
-      traits: "Snacks and shades on a string • A great deal",
+      name: "Snack Kite",
+      traits: "Fries on the tail • Shades up front",
       verdict: {
         solved: true,
-        adjective: "Clever",
+        score: 3,
+        adjective: "Best",
         message:
-          "CLEVER ESCAPE! You fly up a kite carrying fries AND stylish shades. The seagull can't resist such a good deal. It drops the keys to grab both, and you catch them.",
+          "BEST ESCAPE! You tie the fries tight to the kite's tail and the shades on its front, then fly it up past the lamp post. The shades flash in the sun, the seagull spots the fries, and it has to open its beak to grab them. Your keys drop straight into your hand.",
         sharable: "You out-bargained a seagull and you'll never stop talking about it.",
       },
     },
@@ -306,11 +325,12 @@ const SCENARIO = {
       name: "Fry Rain",
       traits: "Wet fries on a kite • Falls everywhere",
       verdict: {
-        solved: true,
+        solved: false,
+        score: 2,
         adjective: "Messy",
         message:
-          "MESSY ESCAPE! The kite tips, and soggy fries rain down all over the pier. The seagull dives after them, drops your keys, and you fish them out of a puddle.",
-        sharable: "It was messy, it was loud, and somehow it worked.",
+          "The kite tips, and soggy fries rain down all over the pier. Every seagull for a mile dives in for lunch. The one with your keys flies higher to keep them safe from the crowd.",
+        sharable: "It was messy, it was loud, and it made everything worse.",
       },
     },
     {
@@ -319,6 +339,7 @@ const SCENARIO = {
       traits: "A soaked shoe on a string • Swings hard",
       verdict: {
         solved: true,
+        score: 2,
         adjective: "Splashy",
         message:
           "SPLASHY ESCAPE! You swing the dripping flip-flop up on the kite string. It slaps the seagull with a wet smack, and the keys drop straight into your hands.",
@@ -331,6 +352,7 @@ const SCENARIO = {
       traits: "A sparkling bottle on a string • Irresistible",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Greedy",
         message:
           "You fly the shiny bottle up to the seagull. It grabs the bottle with one foot and keeps your keys in its beak. Now it has two treasures.",
@@ -342,11 +364,12 @@ const SCENARIO = {
       name: "Fancy Lunch",
       traits: "Fries in a shoe, with shades • Somehow classy",
       verdict: {
-        solved: true,
+        solved: false,
+        score: 1,
         adjective: "Tasty",
         message:
-          "TASTY ESCAPE! You serve the tow truck driver a fancy lunch on the bench, and he stops to eat. The seagull can't stand being left out. It drops your keys to steal a fry, and you snatch them up.",
-        sharable: "You saved your car in the strangest way the pier has ever seen.",
+          "You serve the tow truck driver a fancy lunch on the bench. He loves it. The seagull watches the whole meal from the lamp post, your keys still in its beak.",
+        sharable: "A lovely lunch was had by everyone except you.",
       },
     },
     {
@@ -355,6 +378,7 @@ const SCENARIO = {
       traits: "Fries floating in a shoe • Wet",
       verdict: {
         solved: false,
+        score: 3,
         adjective: "Sunk",
         message:
           "You float a flip-flop full of fries out on the water. The seagull swoops down for them and drops your keys, which sink straight to the bottom of the sea.",
@@ -367,6 +391,7 @@ const SCENARIO = {
       traits: "Snacks and a shoe on a string • Crashes",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Crashed",
         message:
           "The kite, the shoe and the fries all crash onto the tow truck's windshield. The driver eats the fries and keeps working.",
@@ -379,6 +404,7 @@ const SCENARIO = {
       traits: "Wet fries in shades • Having a bad week",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Gloomy",
         message:
           "You hold up soggy fries wearing sunglasses. They look like they've had a terrible week. So have you.",
@@ -391,6 +417,7 @@ const SCENARIO = {
       traits: "Shades, a shoe and a water bottle • Very official",
       verdict: {
         solved: false,
+        score: 3,
         adjective: "Official",
         message:
           "You look so much like a lifeguard that a family asks you to watch their kids. By the time they come back, your car is gone.",
@@ -402,23 +429,25 @@ const SCENARIO = {
       name: "Seagull King",
       traits: "A seagull costume with snacks • Bow down",
       verdict: {
-        solved: true,
+        solved: false,
+        score: 2,
         adjective: "Royal",
         message:
-          "ROYAL ESCAPE! You arrive in your seagull costume with fries for everyone. Every gull on the pier bows. The thief flies down and lays your keys at your feet, and the tow truck driver backs away slowly.",
-        sharable: "You were crowned ruler of the pier.",
+          "You arrive in your seagull costume with fries for everyone. Every gull on the pier mobs you for the fries. The thief joins in, keys still in its beak, and takes your shades as well.",
+        sharable: "You were the most popular bird on the pier for about ten seconds.",
       },
     },
     {
       alias: "treasure-kite",
       name: "Treasure Kite",
-      traits: "Snacks, shades and sparkle • The deal of a lifetime",
+      traits: "Fries, shades and a shiny bottle on a string",
       verdict: {
-        solved: true,
-        adjective: "Best",
+        solved: false,
+        score: 3,
+        adjective: "Catastrophic",
         message:
-          "BEST ESCAPE! You fly up fries, shades and a sparkling bottle all at once. The seagull drops your keys right into your hand to grab its treasure, and you reach your car just as the tow truck driver gives up and leaves.",
-        sharable: "Calm, clever, and back in the car before the tow truck. Perfect.",
+          "You fly up fries, shades and a sparkling bottle all at once. The seagull grabs the whole kite, keys and all, and flies off over the sea with everything you brought.",
+        sharable: "You lost everything, and a seagull got the deal of a lifetime.",
       },
     },
     {
@@ -427,6 +456,7 @@ const SCENARIO = {
       traits: "Soaked feathers • Droopy",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Bedraggled",
         message:
           "You get your bird costume soaking wet. Now you look like a seagull that fell in the sea. The real seagull laughs at you, in seagull.",
@@ -439,10 +469,24 @@ const SCENARIO = {
       traits: "Wet fries and a shoe in the air • Chaos",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Chaotic",
         message:
           "Soggy fries and a flying shoe rain down on the tow truck. The driver turns on his wipers and keeps going.",
         sharable: "You caused a small storm and lost anyway.",
+      },
+    },
+    {
+      alias: "fancy-kite",
+      name: "Fancy Kite",
+      traits: "Fries and shades on a string • Shiny",
+      verdict: {
+        solved: false,
+        score: 1,
+        adjective: "Close",
+        message:
+          "You fly up the fries with the shades balanced on top. The shades slide off on the way up and drop into the sea. The seagull hooks one fry with its foot and keeps your keys in its beak.",
+        sharable: "So close, and yet still standing on the pier with no keys.",
       },
     },
   ],
@@ -453,6 +497,7 @@ const SCENARIO = {
     traits: "A pointless mash-up • Does nothing",
     verdict: {
       solved: false,
+      score: 1,
       adjective: "Pointless",
       message:
         "You wave your lump of junk at the seagull. It looks at it, looks at you, and gets a better grip on your keys.",

@@ -6,7 +6,7 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
-    <title>Sound test — Escapable</title>
+    <title>Testing — Escapable</title>
     <link rel="stylesheet" href="assets/island-theme.css" />
     <style>
       :root {
@@ -21,14 +21,10 @@
       * {
         box-sizing: border-box;
       }
-      html {
-        background: var(--paper) url("tile-maybe.png") repeat;
-      }
       body {
         margin: 0;
-        background: transparent; /* the theme's body colour would hide the tiles */
+        background: var(--paper);
         color: var(--color-text-primary);
-        font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       }
       main {
         max-width: 480px;
@@ -39,6 +35,13 @@
       h1 {
         margin: 0 0 4px;
         font-size: 1.5rem;
+      }
+      /* Headings in the game's title font */
+      h1,
+      h2 {
+        font-family: "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif;
+        font-weight: 400;
+        letter-spacing: 0.01em;
       }
       .intro {
         margin: 0 0 18px;
@@ -110,7 +113,7 @@
       .muted-note {
         margin: 0 0 14px;
         padding: 10px 12px;
-        background: #fae3e1;
+        background: var(--card);
         border: 2px solid var(--ink);
         border-radius: var(--radius-md);
       }
@@ -124,6 +127,58 @@
         margin-left: 6px;
         padding: 0 12px;
         font-size: 0.95rem;
+      }
+
+      /* Screens: the real game in phone-sized frames, each opened straight on
+         one screen (game.html's &show), shown at half size. */
+      .screens {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 24px calc(16px + env(safe-area-inset-right, 0px)) 8px
+          calc(16px + env(safe-area-inset-left, 0px));
+      }
+      .screens-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 14px;
+        margin-bottom: 14px;
+      }
+      .screens-head h2 {
+        margin: 0;
+      }
+      .screens-head select {
+        min-height: 44px;
+        padding: 0 8px;
+        font-size: 1rem;
+        border: 2px solid var(--ink);
+        border-radius: 8px;
+        background: var(--card);
+        color: var(--ink);
+      }
+      .screen-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+      }
+      .screen {
+        margin: 0;
+      }
+      .screen figcaption {
+        margin-bottom: 6px;
+        font-size: 0.85rem;
+        font-weight: 800;
+      }
+      .screen-frame {
+        overflow: hidden;
+        border: 2px solid var(--ink);
+        border-radius: 12px;
+      }
+      .screen-frame iframe {
+        display: block;
+        border: 0;
+        transform: scale(0.5);
+        transform-origin: 0 0;
       }
 
       /* Where the combine happens: the spinner while waiting, then the result. */
@@ -169,10 +224,31 @@
         }
       }
     </style>
+    <!-- Themes: see themes.css. The class on <body> picks one. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;600;700;800;900&display=swap"
+    />
+    <link rel="stylesheet" href="themes.css" />
   </head>
-  <body>
+  <body class="theme-mono">
+    <!-- Screens: how each part of the game looks, with no tapping -->
+    <section class="screens">
+      <h1>Testing</h1>
+      <div class="screens-head">
+        <h2>Screens</h2>
+        <label>
+          Game
+          <select id="screenGame" aria-label="Game"></select>
+        </label>
+      </div>
+      <div class="screen-grid" id="screenGrid"></div>
+    </section>
+
     <main>
-      <h1>Sound test</h1>
+      <h2>Sound test</h2>
       <p class="intro">
         Plays the sound of combining two items, using the game's own sounds
         (audio.js). In the game the wait is random, from 0 to 1400 ms.
@@ -215,6 +291,49 @@
       </div>
     </main>
 
+    <script src="scenarios.js"></script>
+    <script>
+      // Each screen: a caption, the page and its size. Game screens use
+      // game.html's &show (see the end of its script).
+      const SCREENS = [
+        ["Begin", "", 393, 852],
+        ["Playing, an item selected", "play", 393, 852],
+        ["Escape question", "ask", 393, 852],
+        ["⭐⭐⭐ BEST escape", "best", 393, 852],
+        ["⭐ Lucky escape", "lucky", 393, 852],
+        ["💥💥💥 Disaster", "disaster", 393, 852],
+        ["💥 Useless Junk", "junk", 393, 852],
+        ["⭐⭐⭐ on a small phone", "best", 320, 568],
+        ["Catalog", "catalog.html", 393, 852],
+        ["How to play", "how-to-play.html", 393, 852],
+      ];
+      const select = document.getElementById("screenGame");
+      for (const { id, title } of SCENARIOS) select.add(new Option(title || id, id));
+      select.value = latestPublishedScenario().id;
+
+      function showScreens() {
+        const id = select.value;
+        document.getElementById("screenGrid").replaceChildren(
+          ...SCREENS.map(([caption, show, width, height]) => {
+            const src = show.endsWith(".html")
+              ? show
+              : `game.html?${id}&preview${show ? `&show=${show}` : ""}`;
+            const figure = document.createElement("figure");
+            figure.className = "screen";
+            figure.innerHTML =
+              `<figcaption></figcaption><div class="screen-frame" style="width:${width / 2}px;height:${height / 2}px">` +
+              `<iframe width="${width}" height="${height}" loading="lazy"></iframe></div>`;
+            figure.querySelector("figcaption").textContent = `${caption} (${width}×${height})`;
+            const frame = figure.querySelector("iframe");
+            frame.title = caption;
+            frame.src = src;
+            return figure;
+          }),
+        );
+      }
+      select.addEventListener("change", showScreens);
+      showScreens();
+    </script>
     <script src="audio.js"></script>
     <script>
       const range = document.getElementById("durationRange");

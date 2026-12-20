@@ -25,8 +25,8 @@ const SCENARIO = {
 
     // Three items
     "candles|sad-cake": "emergency-cake",
-    "birthday-toast|whipped-cream": "emergency-cake",
-    "bread|snowy-candles": "emergency-cake",
+    "birthday-toast|whipped-cream": "candle-loaf",
+    "bread|snowy-candles": "candle-loaf",
     "cream-balloon|party-hat": "cream-cannon",
     "balloons|pie-face": "pie-clown",
     "balloon-clown|whipped-cream": "pie-clown",
@@ -94,6 +94,7 @@ const SCENARIO = {
       traits: "Soft • Plain",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Spectacular",
         message:
           "You serve twelve kids plain bread. One of them asks to speak to your manager.",
@@ -106,6 +107,7 @@ const SCENARIO = {
       traits: "Fluffy • Sweet",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Painful",
         message:
           "You spray whipped cream onto the empty plate. The dog eats it before you can put the can down.",
@@ -118,6 +120,7 @@ const SCENARIO = {
       traits: "Waxy • Bright",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Legendary",
         message:
           "You stand lit candles on the empty plate, and everyone sings to it. It feels like a funeral.",
@@ -130,6 +133,7 @@ const SCENARIO = {
       traits: "Bouncy • Full of helium",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Creative",
         message:
           "You hand out balloons at the door. The kids say thank you, let go of them, and ask where the cake is.",
@@ -142,6 +146,7 @@ const SCENARIO = {
       traits: "Pointy • Cheerful",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Earnest",
         message:
           "You put on the party hat and smile as wide as you can. Nobody has ever looked more guilty.",
@@ -156,6 +161,7 @@ const SCENARIO = {
       traits: "Light • Hard to catch",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Humbling",
         message:
           "The sandwich floats up to the ceiling. Twelve kids look at it, then at you, then at the ceiling again.",
@@ -168,6 +174,7 @@ const SCENARIO = {
       traits: "Loud • Sudden",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Heroic",
         message:
           "The candles pop the balloons one by one. The kids drop to the floor, and the dog hides in the bath.",
@@ -180,6 +187,7 @@ const SCENARIO = {
       traits: "Squeaky • Smiling",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Embarrassing",
         message:
           "You twist yourself a balloon nose and balloon shoes. Three kids start crying, and one of them is your niece.",
@@ -192,6 +200,7 @@ const SCENARIO = {
       traits: "Heavy • Wobbly",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Unfortunate",
         message:
           "You offer your niece a balloon full of whipped cream. She squeezes it. You both need a towel.",
@@ -204,6 +213,7 @@ const SCENARIO = {
       traits: "Crunchy • On fire",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Sincere",
         message:
           "You carry out a slice of bread with candles in it. By the end of the song, it's charcoal.",
@@ -216,6 +226,7 @@ const SCENARIO = {
       traits: "Friendly • Quiet",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Tragic",
         message:
           "You put the hat on the loaf and tell everyone it's a guest. The kids ask what it does for work. You panic.",
@@ -228,6 +239,7 @@ const SCENARIO = {
       traits: "Soft • Leaning",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Doomed",
         message:
           "You stack the bread and cover it in cream. It slides slowly off the plate while the kids watch in silence.",
@@ -240,6 +252,7 @@ const SCENARIO = {
       traits: "Pointy • Smoking",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Ambitious",
         message:
           "You walk in with candles burning on your hat. The smoke alarm sings louder than the kids do.",
@@ -252,6 +265,7 @@ const SCENARIO = {
       traits: "Pretty • Melting",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Baffling",
         message:
           "The candles sit on a lovely hill of whipped cream. The hill melts, the candles drown, and the wish doesn't count.",
@@ -264,6 +278,7 @@ const SCENARIO = {
       traits: "Sticky • Humbling",
       verdict: {
         solved: true,
+        score: 1,
         adjective: "Shameful",
         message:
           "SHAMEFUL VICTORY! You fill the hat with whipped cream and smash it into your own face. The kids scream with laughter and make you do it eleven more times. Nobody asks about the cake.",
@@ -275,9 +290,10 @@ const SCENARIO = {
     {
       alias: "emergency-cake",
       name: "Emergency Cake",
-      traits: "Fluffy • Convincing",
+      traits: "Fluffy • Glowing",
       verdict: {
         solved: true,
+        score: 3,
         adjective: "Best",
         message:
           "BEST VICTORY! You stack the bread, frost it with whipped cream and light the candles just as the door opens. Your niece says it's the best cake she's ever had. The dog says nothing.",
@@ -289,11 +305,12 @@ const SCENARIO = {
       name: "Cream Cannon",
       traits: "Powerful • Messy",
       verdict: {
-        solved: true,
-        adjective: "Chaotic",
+        solved: false,
+        score: 2,
+        adjective: "Misfired",
         message:
-          "CHAOTIC VICTORY! You aim the hat, squeeze the balloon, and hit the birthday girl right in the face. Everyone goes silent. Then she laughs, and it's war. Best party ever.",
-        sharable: "You have no idea how that worked, and neither do we.",
+          "You aim the hat, squeeze the balloon, and hit the birthday girl right in the face. Everyone goes silent. She bursts into tears, and twelve kids turn to glare at you.",
+        sharable: "You made the birthday girl cry at her own party.",
       },
     },
     {
@@ -301,11 +318,12 @@ const SCENARIO = {
       name: "Pie Clown",
       traits: "Squeaky • Covered in cream",
       verdict: {
-        solved: true,
-        adjective: "Professional",
+        solved: false,
+        score: 1,
+        adjective: "Slapstick",
         message:
-          "PROFESSIONAL VICTORY! You slip on a balloon and land face first in the whipped cream. The kids think you're a real clown. Two parents ask for your phone number.",
-        sharable: "You may have found your true calling.",
+          "You slip on a balloon and land face first in the whipped cream. The kids clap politely, then ask where the cake is.",
+        sharable: "Great pratfall, still no cake.",
       },
     },
     {
@@ -313,11 +331,12 @@ const SCENARIO = {
       name: "Flying Cake",
       traits: "Creamy • Escaping",
       verdict: {
-        solved: true,
-        adjective: "Sneaky",
+        solved: false,
+        score: 2,
+        adjective: "Outrun",
         message:
-          'SNEAKY VICTORY! The cake floats out of the door, and twelve kids chase it down the street. When they come back, it\'s home time. "So close," you tell them.',
-        sharable: "Technically, nobody can prove there was a problem.",
+          "The cake floats out of the door and down the street. Twelve kids chase it, and so does the dog, which gets there first.",
+        sharable: "The dog won again, and everyone saw it.",
       },
     },
     {
@@ -326,6 +345,7 @@ const SCENARIO = {
       traits: "Soft • Dangerous",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Epic",
         message:
           "You serve a sandwich with a balloon full of cream inside. The first bite goes off like a bomb, and now everyone checks their food.",
@@ -338,6 +358,7 @@ const SCENARIO = {
       traits: "White • Everywhere",
       verdict: {
         solved: true,
+        score: 2,
         adjective: "Magical",
         message:
           "MAGICAL VICTORY! The candles pop the cream balloons, and white fluff drifts down over the kitchen. The kids think it's snowing indoors and run around catching it on their tongues.",
@@ -350,6 +371,7 @@ const SCENARIO = {
       traits: "Creamy • Alive",
       verdict: {
         solved: true,
+        score: 1,
         adjective: "Weird",
         message:
           'WEIRD VICTORY! You cover yourself in whipped cream, put the candles on your head and crouch on the table. The kids sing, your niece blows you out, and you say "happy birthday" without moving.',
@@ -362,6 +384,7 @@ const SCENARIO = {
       traits: "Soft • Confusing",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Valiant",
         message:
           "You press your creamy face between two slices of bread and wait for a laugh. The dog takes a bite.",
@@ -374,6 +397,7 @@ const SCENARIO = {
       traits: "Pointy • Lumpy",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Messy",
         message:
           "You pack bread and cream into the hat and tip it out onto a plate. It looks like a garden gnome who has had a hard year.",
@@ -386,6 +410,7 @@ const SCENARIO = {
       traits: "Glowing • Proud",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Questionable",
         message:
           "You bring out a loaf in a hat with candles on top. The kids sing happy birthday to the loaf. Your niece leaves the room.",
@@ -398,6 +423,7 @@ const SCENARIO = {
       traits: "Pointy • Crispy",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Clumsy",
         message:
           "You make toast on top of your own head. It's good toast, but your eyebrows are gone.",
@@ -410,6 +436,7 @@ const SCENARIO = {
       traits: "Brave • Floating",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Total",
         message:
           "A sandwich in a pointy hat hovers into the party. The kids cheer until it drifts into the ceiling fan.",
@@ -422,6 +449,7 @@ const SCENARIO = {
       traits: "Squeaky • Slow service",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Impressive",
         message:
           "A clown with a balloon nose serves plain sandwiches. The kids eat in total silence and keep one eye on you.",
@@ -434,6 +462,7 @@ const SCENARIO = {
       traits: "Burning • Drifting",
       verdict: {
         solved: false,
+        score: 3,
         adjective: "Awkward",
         message:
           "The toast sails across the room, trailing smoke. It's beautiful until it reaches the curtains.",
@@ -446,6 +475,7 @@ const SCENARIO = {
       traits: "Squeaky • Alarming",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Classic",
         message:
           "You leap out with a balloon nose and a candle in each hand. The kids run back down the driveway, still singing, but faster.",
@@ -458,6 +488,7 @@ const SCENARIO = {
       traits: "Toasty • Rising",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Hopeful",
         message:
           "The balloons lift the burning hat off your head. Everyone watches it float over the fence and land in the neighbor's hot tub.",
@@ -470,6 +501,7 @@ const SCENARIO = {
       traits: "Loud • Short",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Memorable",
         message:
           'You wave the pointy hat like a magic wand while the candles pop the balloons. It lasts three seconds. "Is that it?" asks your niece.',
@@ -483,11 +515,12 @@ const SCENARIO = {
       name: "Castle Cake",
       traits: "Tall • Royal",
       verdict: {
-        solved: true,
-        adjective: "Fancy",
+        solved: false,
+        score: 2,
+        adjective: "Toppled",
         message:
-          "FANCY VICTORY! Bread walls, whipped cream snow, a pointy hat tower and candles in every window. The kids gasp. A parent asks which bakery you used, and you say it's very exclusive.",
-        sharable: "You are the most annoying kind of talented.",
+          "You build bread walls and a pointy hat tower on top of the cake. The tower is too heavy. The whole castle sinks into the cream, the candles topple over, and the smoke alarm starts singing.",
+        sharable: "Your masterpiece collapsed in front of a live audience.",
       },
     },
     {
@@ -496,6 +529,7 @@ const SCENARIO = {
       traits: "Glowing • Unidentified",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Mighty",
         message:
           "The glowing cake floats out of the window and up into the clouds. The kids wave goodbye. By dinner time, it's on the news.",
@@ -505,13 +539,14 @@ const SCENARIO = {
     {
       alias: "captain-cake",
       name: "Captain Cake",
-      traits: "Heroic • Creamy",
+      traits: "Floating • Creamy",
       verdict: {
-        solved: true,
-        adjective: "Heroic",
+        solved: false,
+        score: 1,
+        adjective: "Stranded",
         message:
-          "HEROIC VICTORY! A flying cake in a pointy hat swoops over the party. The kids chase it, catch it, and carry it around the yard on their shoulders. Then they eat their hero.",
-        sharable: "Every child at that party wants to be you.",
+          "A flying cake in a pointy hat drifts over the party, up and up, and settles on the roof. The kids stare up at it, hungry.",
+        sharable: "The kids could see their dessert, but they couldn't reach it.",
       },
     },
     {
@@ -520,6 +555,7 @@ const SCENARIO = {
       traits: "Fast • Filling",
       verdict: {
         solved: true,
+        score: 2,
         adjective: "Speedy",
         message:
           "FAST FOOD VICTORY! You fire creamy bites of bread across the yard, and the kids catch them in their mouths like seals. Everyone is full in under a minute.",
@@ -529,13 +565,14 @@ const SCENARIO = {
     {
       alias: "fire-juggler",
       name: "Fire Juggler",
-      traits: "Skilled • Sweaty",
+      traits: "Flaming • Sweaty",
       verdict: {
-        solved: true,
-        adjective: "Daring",
+        solved: false,
+        score: 3,
+        adjective: "Flaming",
         message:
-          "DARING VICTORY! With your balloon nose on, you juggle three slices of burning toast. You have never juggled before. You don't drop one, and the kids forget they were ever hungry.",
-        sharable: "You had no plan, no training and no regrets.",
+          "With your balloon nose on, you juggle three slices of burning toast. You have never juggled before. The first slice lands on the tablecloth, and the party moves out to the lawn to watch the fire truck.",
+        sharable: "The fire truck was the best part of the party.",
       },
     },
     {
@@ -543,11 +580,12 @@ const SCENARIO = {
       name: "Cream Fireworks",
       traits: "Bright • Splattery",
       verdict: {
-        solved: true,
-        adjective: "Spectacular",
+        solved: false,
+        score: 2,
+        adjective: "Splattered",
         message:
-          'SPECTACULAR VICTORY! Bang after bang, the sky over the yard fills with sparkling whipped cream. The kids go "ooooh." The dog runs in circles with its mouth open.',
-        sharable: "They could hear that party from three streets away.",
+          "Bang after bang, whipped cream splatters over the yard, the kids, the presents and the neighbor's car. The neighbor comes over to talk.",
+        sharable: "The whole street heard that party, and they want a word.",
       },
     },
     {
@@ -556,6 +594,7 @@ const SCENARIO = {
       traits: "Creamy • Airborne",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Noble",
         message:
           "Covered in cream and candles, you slowly lift off the table. The kids sing as you drift out of the window. Nobody comes to get you.",
@@ -569,11 +608,12 @@ const SCENARIO = {
       name: "Floating Castle",
       traits: "Royal • Sky-high",
       verdict: {
-        solved: true,
-        adjective: "Enchanting",
+        solved: false,
+        score: 1,
+        adjective: "Departed",
         message:
-          "FAIRY TALE VICTORY! A castle made of cake drifts down from the sky with its candles glowing. Your niece is now a queen. She knights you, and then she knights the dog.",
-        sharable: "You ruined every other birthday party forever.",
+          "A castle made of cake drifts up into the sky with its candles glowing. The kids wave goodbye to it. Your niece asks if that was her cake.",
+        sharable: "The cake left the party before the guests did.",
       },
     },
     {
@@ -581,11 +621,12 @@ const SCENARIO = {
       name: "Birthday Circus",
       traits: "Loud • Delicious",
       verdict: {
-        solved: true,
-        adjective: "Legendary",
+        solved: false,
+        score: 3,
+        adjective: "Chaotic",
         message:
-          "LEGENDARY VICTORY! Clowns, flames, flying cream and a real cake at the end. The kids are too amazed to blink. You bow, the dog bows, and the whole street claps.",
-        sharable: "Nobody will ever hire a party planner again.",
+          "Clowns, flames, flying cream and a real cake at the end. The flames reach the balloons, the balloons reach the cake, and the dog reaches the cake first, again.",
+        sharable: "The circus came to the party, and the dog came out ahead.",
       },
     },
     {
@@ -594,10 +635,24 @@ const SCENARIO = {
       traits: "Mighty • Badly aimed",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Glorious",
         message:
           "You load a whole birthday cake into the cannon, light it and fire. It's a perfect cake and a perfect shot, right into the dog's open mouth.",
         sharable: "History repeated itself, and you helped.",
+      },
+    },
+    {
+      alias: "candle-loaf",
+      name: "Candle Loaf",
+      traits: "Bread, candles and whipped cream • Glowing",
+      verdict: {
+        solved: false,
+        score: 2,
+        adjective: "Soggy",
+        message:
+          "You frost the bread with the candles already burning in it. The cream melts over the flames, the candles go out with a hiss, and the whole thing slides into a puddle just as the kids walk in.",
+        sharable: "The kids walked in on a sad, glowing puddle.",
       },
     },
   ],
@@ -608,6 +663,7 @@ const SCENARIO = {
     traits: "Lumpy • Pointless",
     verdict: {
       solved: false,
+      score: 1,
       adjective: "Pointless",
       message:
         'You put your junk on the cake plate and shout "surprise!" The kids are surprised, but not in a good way. Even the dog won\'t touch it.',

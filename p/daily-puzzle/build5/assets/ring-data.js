@@ -37,8 +37,8 @@ const SCENARIO = {
     "cider|sticky-yo-yo-snare": "pressurized-foam-geyser-net",
     "cider|miniature-surrender-flag": "long-reach-cider-mop",
     "illuminated-periscope-probe|silk": "illuminated-silk-grappler",
-    "flashlight|sticky-telescoping-grabber": "illuminated-precision-gum-probe",
-    "glowing-gum-blob|stick": "illuminated-precision-gum-probe",
+    "flashlight|sticky-telescoping-grabber": "lit-gum-stick",
+    "glowing-gum-blob|stick": "lit-gum-stick",
     "flashlight|telescoping-taco-wand": "telescoping-steel-tab-spatula",
     "magnetic-steel-ring-pair|stick": "telescoping-steel-tab-spatula",
     "flashlight|miniature-surrender-flag": "illuminated-silk-grappler",
@@ -101,6 +101,7 @@ const SCENARIO = {
       traits: "Very fizzy • Sticky sweet",
       verdict: {
         solved: false,
+        score: 3,
         adjective: "Brave",
         message:
           "You pour sparkling cider down the storm drain hoping to flush the leaves away. Instead, the rush of liquid washes the ring straight down the city pipe.",
@@ -114,6 +115,7 @@ const SCENARIO = {
       traits: "Bright beam • Steel key ring",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Wobbly",
         message:
           "You shine the tiny LED beam into the drain. You can see the diamond sparkling clearly three feet down, but light beams cannot lift platinum.",
@@ -126,6 +128,7 @@ const SCENARIO = {
       traits: "Sticky when chewed • Minty",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Brief",
         message:
           "You chew two pieces of mint gum and drop the wad down the grate hoping it bounces back with the ring. It just sticks to a wet leaf.",
@@ -138,6 +141,7 @@ const SCENARIO = {
       traits: "Small magnet • Sticks to steel",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Bold",
         message:
           "You lower the fridge magnet through the grate. Platinum and diamonds are non-magnetic, so the magnet clanks uselessly against the iron bars.",
@@ -150,6 +154,7 @@ const SCENARIO = {
       traits: "12-inch smooth cloth • Strong weave",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Dramatic",
         message:
           "You lower a corner of your silk handkerchief into the drain like a tiny rope. It brushes softly over the leaves and comes back up empty.",
@@ -162,6 +167,7 @@ const SCENARIO = {
       traits: "3ft telescoping rod • Phone clamp",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Honest",
         message:
           "You extend the selfie stick between the iron bars and poke at the ring like a putter. You only nudge it deeper into the damp leaves.",
@@ -176,6 +182,7 @@ const SCENARIO = {
       traits: "Bubbly • Softly lit",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Confident",
         message:
           "You shine the flashlight through the cider bottle and it glows like a golden lamp. It is a lovely centerpiece, but the ring is still three feet down.",
@@ -188,6 +195,7 @@ const SCENARIO = {
       traits: "Heavy • Magnetic cap",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Chaotic",
         message:
           "The magnet snaps onto the metal cap of the cider bottle and stays there. You have rescued a bottle cap. The ring is not impressed.",
@@ -200,6 +208,7 @@ const SCENARIO = {
       traits: "Warm glow • Romantic",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Spectacular",
         message:
           "You drape the silk handkerchief over the flashlight and get a soft, romantic glow. It is perfect lighting for telling the groom that the ring is gone.",
@@ -212,6 +221,7 @@ const SCENARIO = {
       traits: "Dangling • Too short",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Painful",
         message:
           "You tie the magnet into a corner of the silk handkerchief and dangle it through the bars. It is too short to reach, and the ring isn't magnetic anyway.",
@@ -221,9 +231,10 @@ const SCENARIO = {
     {
       alias: "sticky-telescoping-grabber",
       name: "Gum on a Stick",
-      traits: "3ft reach • Painfully obvious",
+      traits: "3ft reach • Sticky tip",
       verdict: {
         solved: true,
+        score: 1,
         adjective: "Obvious",
         message:
           "OBVIOUS ESCAPE! You put gum on a stick and poke the ring with it. It sticks. That's it, that's the whole plan. The ring comes up covered in gum and wet leaves, and nobody claps.",
@@ -236,6 +247,7 @@ const SCENARIO = {
       traits: "3ft reach • Spotlight tip",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Legendary",
         message:
           "You clamp the flashlight onto the selfie stick and lower a lit inspection rod into the drain. You have a clear view of the ring, but nothing to grab it with.",
@@ -248,6 +260,7 @@ const SCENARIO = {
       traits: "3ft reach • Magnet tip",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Creative",
         message:
           "You lower the magnet wand right onto the ring, and nothing happens. Magnets don't work on platinum, genius. Most people learn that in school. You do pull up a rusty bottle cap, so congratulations on your new ring.",
@@ -260,6 +273,7 @@ const SCENARIO = {
       traits: "Heavy bottle • Flimsy reach",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Earnest",
         message:
           "You clamp the heavy cider bottle onto the thin selfie stick and lower it in. The rod buckles and drops the bottle onto the leaves, burying the ring in mud.",
@@ -272,6 +286,7 @@ const SCENARIO = {
       traits: "3ft pole • Smooth silk",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Humbling",
         message:
           "You tie your silk handkerchief to the selfie stick and wave it at the bride's mother. She does not find the gesture reassuring.",
@@ -284,6 +299,7 @@ const SCENARIO = {
       traits: "Chewed gum • Small magnet",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Heroic",
         message:
           "You coat the fridge magnet in chewed gum. It looks like a strange craft project, but it still cannot reach three feet down to the bottom of the drain.",
@@ -296,6 +312,7 @@ const SCENARIO = {
       traits: "Glowing and sticky • No reach",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Embarrassing",
         message:
           "You press chewed gum onto the flashlight lens. It glows like a minty lantern in your hand while the ring stays out of reach below.",
@@ -308,6 +325,7 @@ const SCENARIO = {
       traits: "Ready to burst • Sticky spray",
       verdict: {
         solved: false,
+        score: 3,
         adjective: "Unfortunate",
         message:
           "You drop mint gum into the sparkling cider and shake it. The bottle erupts with sticky foam all over your suit while washing the ring deeper into the drain.",
@@ -320,6 +338,7 @@ const SCENARIO = {
       traits: "Good swing • Too short",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Sincere",
         message:
           "You knead the gum into a ball, tie it into your silk handkerchief, and swing it through the bars. It sticks to everything it touches, but it stops two feet above the ring.",
@@ -332,6 +351,7 @@ const SCENARIO = {
       traits: "Steel key ring • Bright beam",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Tragic",
         message:
           "The fridge magnet snaps onto the flashlight's steel key ring. You have proved that steel is magnetic. The platinum ring is still three feet down.",
@@ -344,6 +364,7 @@ const SCENARIO = {
       traits: "Slippery sugar glaze • Silk wrap",
       verdict: {
         solved: true,
+        score: 1,
         adjective: "Shameful",
         message:
           "SHAMEFUL ESCAPE! You spot a wide gap in the curb beside the grate. You wrap your arm in silk, slick it with cider, and squeeze in up to your shoulder with your cheek on the road. You pull out a sludge-coated ring just as the wedding starts!",
@@ -357,6 +378,7 @@ const SCENARIO = {
       traits: "Spotlight • 3ft reach • Sticky tip",
       verdict: {
         solved: true,
+        score: 3,
         adjective: "Best",
         message:
           "BEST ESCAPE! Guided by the flashlight beam on your selfie stick, you press the gum tip cleanly onto the diamond ring and lift it out spotless with minutes to spare!",
@@ -368,11 +390,12 @@ const SCENARIO = {
       name: "Long Magnet Scoop",
       traits: "3ft reach • Lit magnet tip",
       verdict: {
-        solved: true,
-        adjective: "Funny",
+        solved: false,
+        score: 1,
+        adjective: "Magnetic",
         message:
-          "FUNNY ESCAPE! In the flashlight beam, you spot a steel hairpin caught through the ring. The magnet ignores the platinum but grabs the hairpin, and the ring comes up dangling from it!",
-        sharable: "You saved the day, and it looked absolutely ridiculous.",
+          "In the flashlight beam, you lower the magnet right onto the ring. Platinum isn't magnetic, so the magnet comes back up with a hairpin and two paper clips. The ring stays put, now nicely lit.",
+        sharable: "You found everything in that drain except the one thing that mattered.",
       },
     },
     {
@@ -380,11 +403,12 @@ const SCENARIO = {
       name: "Extended Sticky Lasso",
       traits: "4ft reach • Sticky tip",
       verdict: {
-        solved: true,
-        adjective: "Best",
+        solved: false,
+        score: 2,
+        adjective: "Floppy",
         message:
-          "BEST ESCAPE! Tying the gum-tipped silk handkerchief to the end of your extended selfie stick gives you smooth reach to the bottom of the drain and lifts the ring out cleanly!",
-        sharable: "Cool, calm, and right on time for the wedding.",
+          "You tie the gum-tipped silk to the end of the selfie stick and lower it in. The silk swings like a pendulum, slaps the gum onto the drain wall, and knocks a clump of wet leaves down on top of the ring.",
+        sharable: "You buried the problem a little deeper.",
       },
     },
     {
@@ -392,11 +416,12 @@ const SCENARIO = {
       name: "Cider Geyser Net",
       traits: "Mint-cider jet • Silk catch-net",
       verdict: {
-        solved: true,
-        adjective: "Lucky",
+        solved: false,
+        score: 2,
+        adjective: "Foamy",
         message:
-          "LUCKY ESCAPE! Fizzing cider washes the ring upward in the drain basin right into your outstretched silk-and-gum snare!",
-        sharable: "Lady Luck is officially your plus-one.",
+          "You pour the fizzing mint cider into the drain. Foam shoots straight back up through the grate and all over you and the bride's mother. The ring stays under the foam.",
+        sharable: "The bride's mother is now sticky, and she knows why.",
       },
     },
     {
@@ -404,11 +429,12 @@ const SCENARIO = {
       name: "Long-Reach Cider Mop",
       traits: "3ft rod • Cider-soaked cloth",
       verdict: {
-        solved: true,
-        adjective: "Shameful",
+        solved: false,
+        score: 1,
+        adjective: "Slippery",
         message:
-          "SHAMEFUL ESCAPE! Soaking the silk-wrapped stick tip in sticky cider creates enough tacky syrup to snag the ring and haul it up out of the drain.",
-        sharable: "You got the ring back, and you lost everyone's respect.",
+          "You soak the silk on the stick in cider and dab at the ring. Wet cider isn't sticky yet, so the ring slides around under the mop like a hockey puck.",
+        sharable: "You chased the ring around for ten minutes and caught nothing.",
       },
     },
     {
@@ -417,6 +443,7 @@ const SCENARIO = {
       traits: "Lit 3ft rod • Cloth loop",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Doomed",
         message:
           "You can see the ring clearly through the silk loop on your lit selfie stick, but smooth silk slips right off without anything sticky to grip it.",
@@ -429,6 +456,7 @@ const SCENARIO = {
       traits: "Grips iron • Strong lever",
       verdict: {
         solved: true,
+        score: 2,
         adjective: "Clever",
         message:
           "CLEVER ESCAPE! The magnet grips the iron grate and lifts it just enough to wedge the stick under. You rest the stick on the bottle, lean on it, and the whole grate pops open. You climb down and pick up the ring like a normal person!",
@@ -440,11 +468,12 @@ const SCENARIO = {
       name: "Sticky Magnet Wand",
       traits: "3ft reach • Magnet and gum tip",
       verdict: {
-        solved: true,
-        adjective: "Confusing",
+        solved: false,
+        score: 1,
+        adjective: "Stuck",
         message:
-          "CONFUSING ESCAPE! You lower the magnet and the ring comes right up! Platinum isn't magnetic, so the gum did all the work. You will be telling people about your amazing magnet for years.",
-        sharable: "You won, and you have no idea why.",
+          "You lower the magnet wand toward the ring. On the way down, the magnet snaps onto the iron grate and won't let go. Your stick is now stuck to the drain.",
+        sharable: "Now two things are stuck in that drain, and one of them is your dignity.",
       },
     },
     {
@@ -452,11 +481,12 @@ const SCENARIO = {
       name: "Candlelit Toast",
       traits: "Romantic • Very classy",
       verdict: {
-        solved: true,
-        adjective: "Charming",
+        solved: false,
+        score: 2,
+        adjective: "Busted",
         message:
-          "CHARMING ESCAPE! You set the glowing cider on the silk and offer the bride's mother a toast beside the drain. She wipes away a tear, says you are like family, and lends you her own ring for the ceremony!",
-        sharable: "Turns out charm is a perfectly good backup plan.",
+          "You set the glowing cider on the silk and offer the bride's mother a toast beside the drain. She raises her glass, glances down, and sees the ring sparkling at the bottom.",
+        sharable: "The bride's mother found out, and she did not take it well.",
       },
     },
     {
@@ -464,11 +494,12 @@ const SCENARIO = {
       name: "Glowing Foam Party",
       traits: "Lots of foam • Bright lights",
       verdict: {
-        solved: true,
-        adjective: "Weird",
+        solved: false,
+        score: 2,
+        adjective: "Bubbly",
         message:
-          "WEIRD ESCAPE! Glowing foam pours into the drain, fills it to the top, and floats the ring out onto the street. The guests think it is part of the show and start dancing.",
-        sharable: "Nobody at this wedding knows what they just saw, including you.",
+          "Glowing foam pours into the drain and fills it to the top. The guests think it's part of the show and start dancing. The ring is somewhere under three feet of glowing foam.",
+        sharable: "The guests started dancing, and the wedding still has no ring.",
       },
     },
     {
@@ -476,11 +507,12 @@ const SCENARIO = {
       name: "Sticky Glove",
       traits: "Slippery arm • Sticky fingers",
       verdict: {
-        solved: true,
-        adjective: "Gross",
+        solved: false,
+        score: 1,
+        adjective: "Gummed",
         message:
-          "GROSS ESCAPE! You squeeze your arm through the gap in the curb with gum on every finger. Up comes the ring, plus eleven leaves, a bus ticket, and something with legs.",
-        sharable: "The ring is back, but please don't shake hands with the best man.",
+          "You squeeze your slippery arm through the gap with gum on every finger. Your fingers stick to the first wet leaf, and then to each other. The ring stays an inch out of reach.",
+        sharable: "You got your hands dirty and nothing else.",
       },
     },
     {
@@ -489,6 +521,7 @@ const SCENARIO = {
       traits: "Long line • Magnet hook",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Ambitious",
         message:
           "You dangle the magnet from the silk on the end of the stick and wait for a bite. You catch a rusty key and an old spoon. The platinum ring isn't biting.",
@@ -501,6 +534,7 @@ const SCENARIO = {
       traits: "Silk scarf • Dramatic",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Baffling",
         message:
           "You wave the wand, whip away the silk, and shout \"Ta-da!\" The ring does not appear. The bride's mother claps once, very slowly.",
@@ -513,6 +547,7 @@ const SCENARIO = {
       traits: "Tall • Soft glow",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Epic",
         message:
           "You hold the soft lantern up high on the stick. Twelve guests think you are leading them to the ceremony and line up behind you. Now you have an audience.",
@@ -525,6 +560,7 @@ const SCENARIO = {
       traits: "Minty • Wrapped in silk",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Valiant",
         message:
           "You wrap silk around the gum on the stick, which covers up the only sticky part. It looks delicious, and it slides right off the ring.",
@@ -537,6 +573,7 @@ const SCENARIO = {
       traits: "Spooky • Clings to metal",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Messy",
         message:
           "The magnet sticks the glowing silk to the grate, where it flutters like a tiny ghost. The flower girl screams. The ring stays put.",
@@ -549,6 +586,7 @@ const SCENARIO = {
       traits: "Nicely wrapped • Magnet bow",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Questionable",
         message:
           "You wrap the bottle in silk and use the magnet as a bow. The bride's mother loves it. Then she asks to see the ring.",
@@ -561,6 +599,7 @@ const SCENARIO = {
       traits: "Plugged tight • About to blow",
       verdict: {
         solved: false,
+        score: 3,
         adjective: "Clumsy",
         message:
           "The gum makes the cider foam up behind the magnet until the whole bottle takes off. It sails over the wedding tent. It was beautiful, and it was no help at all.",
@@ -573,6 +612,7 @@ const SCENARIO = {
       traits: "3ft reach • Messy",
       verdict: {
         solved: false,
+        score: 2,
         adjective: "Total",
         message:
           "You lower the foaming bottle into the drain on the stick. It sprays in every direction except the useful one, and now you can't see the ring at all.",
@@ -585,6 +625,7 @@ const SCENARIO = {
       traits: "Tall • Golden glow",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Impressive",
         message:
           "You raise the glowing bottle high on the stick. You look just like a famous statue, and a tourist takes your picture. The ring is still in the drain.",
@@ -597,6 +638,7 @@ const SCENARIO = {
       traits: "Golden glow • Magnet cap",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Awkward",
         message:
           "The magnet holds the flashlight tight against the bottle, and you have made a very nice lamp. A moth moves in. The ring stays where it is.",
@@ -609,6 +651,7 @@ const SCENARIO = {
       traits: "Clings to metal • Hands-free",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Classic",
         message:
           "You stick the flashlight to the underside of the grate. The whole drain lights up and both your hands are free. Sadly, your hands are empty.",
@@ -621,6 +664,7 @@ const SCENARIO = {
       traits: "Sticky • Lit • Too short",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Hopeful",
         message:
           "You lower a glowing ball of gum on your silk handkerchief. Now you can see exactly how far it is from reaching the ring. It is two feet.",
@@ -633,6 +677,7 @@ const SCENARIO = {
       traits: "Heavy swing • Too short",
       verdict: {
         solved: false,
+        score: 1,
         adjective: "Memorable",
         message:
           "The magnet gives your sticky silk a lovely heavy swing. It goes back and forth, back and forth, two feet above the ring. You are getting sleepy.",
@@ -645,6 +690,7 @@ const SCENARIO = {
       traits: "Long line • Sticky hook",
       verdict: {
         solved: true,
+        score: 2,
         adjective: "Patient",
         message:
           "PATIENT ESCAPE! You lower the line, let the heavy magnet settle on the ring, and wait for the gum to take hold. Then you reel in the catch of the day: one platinum ring!",
@@ -656,11 +702,25 @@ const SCENARIO = {
       name: "Deluxe Ring Rescuer",
       traits: "Lit • Sticky • Padded with silk",
       verdict: {
-        solved: true,
-        adjective: "Brilliant",
+        solved: false,
+        score: 1,
+        adjective: "Padded",
         message:
-          "BRILLIANT ESCAPE! The light finds the ring, the gum grabs it, and the silk polishes it on the way up. It comes out cleaner than it went in, and the bride's mother asks if you do this for a living!",
-        sharable: "They should name the first baby after you.",
+          "The silk padding slides down over the gum tip as you lower it. The light finds the ring, but the soft silk just pats it gently. Twice.",
+        sharable: "Your rescue was very gentle and completely useless.",
+      },
+    },
+    {
+      alias: "lit-gum-stick",
+      name: "Lit Gum Stick",
+      traits: "Sticky tip • Lit up • 3ft reach",
+      verdict: {
+        solved: false,
+        score: 1,
+        adjective: "Squashed",
+        message:
+          "You clamp the flashlight on over the gum, which squashes the gum flat against the lens. The beam turns minty green, and the tip isn't sticky anymore. It bumps the ring and comes back empty.",
+        sharable: "The ring is well lit and still exactly where it was.",
       },
     },
   ],
@@ -672,6 +732,7 @@ const SCENARIO = {
     traits: "Pointless mash-up • Does nothing",
     verdict: {
       solved: false,
+      score: 1,
       adjective: "Pointless",
       message:
         "You lower your lump of junk toward the ring and hope for the best. It gets stuck in the bars. The bride's mother asks what it is, and you honestly can't tell her.",
