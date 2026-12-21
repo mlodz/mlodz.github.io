@@ -379,7 +379,6 @@
         height: var(--scene-h);
         position: relative;
         overflow: hidden;
-        cursor: pointer;
       }
 
       .scene-illustration {
@@ -1561,8 +1560,8 @@
                     </button>
                     <!-- Takes the button's place once the copy worked -->
                     <span class="share-status" id="shareStatus" role="status" hidden>Copied to clipboard</span>
-                    <!-- Starts the scenario over from the beginning -->
-                    <button type="button" data-navigates onclick="location.reload()">
+                    <!-- Starts the scenario over, without reloading the page -->
+                    <button type="button" onclick="playAgain()">
                       <mark class="highlight highlight-again">↻ Play again</mark>
                     </button>
                     <!-- Google Form, in a new tab so the result stays open -->
@@ -2346,6 +2345,13 @@
         fitDescription();
         updateCompact();
         clampAllItemsIntoCanvas();
+      }
+
+      // Play again: back to the starting items, with all the take-aparts,
+      // straight into play (the intro was already read).
+      function playAgain() {
+        cancelEscape(); // closes the result and shows the inventory again
+        resetIsland();
       }
 
       function useSelectedForEscape() {

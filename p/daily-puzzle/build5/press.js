@@ -6,7 +6,7 @@
 // reloads this one, keeps the look until the new page appears, so you can
 // see your tap worked while it loads:
 //   - a link that opens in this tab (not target="_blank")
-//   - a button with data-navigates, such as "Play again"
+//   - a button with data-navigates (none at the moment)
 // Coming back with the Back button can show the old page as it was, so the
 // look is cleared then too.
 (() => {
