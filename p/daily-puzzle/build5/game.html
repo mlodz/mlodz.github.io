@@ -1613,6 +1613,7 @@
 
     <script src="hero.js"></script>
     <script src="audio.js"></script>
+    <script src="progress.js"></script>
     <script>
       // "Next game release in 1d 4h" under the title. Games come out at local
       // midnight on their releaseDate (see scenarios.js). Hidden when none is
@@ -2329,6 +2330,8 @@
           stopTicking(escapeTone);
           escapeTone = null;
           showEscapeResult(item);
+          // Keeps the best stars or chaos for the All Games page (progress.js)
+          recordResult(SCENARIO_ID, item.verdict.solved, shareScore(item));
           playDing(!item.verdict.solved);
         }, delay);
       }
