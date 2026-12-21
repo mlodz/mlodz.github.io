@@ -68,10 +68,9 @@
            sized to leave room for the inventory, so the whole page fits the
            screen without scrolling. --scene-size is the picture's width. */
         --title-h: 56px;
-        --nav-h: 48px;
-        /* The scenario bar sits over the top of the picture, so it takes no
-           room from the stack. Sideways phones keep it above (see below). */
-        --nav-space: 0px;
+        --nav-h: 44px;
+        /* The scenario bar sits above the picture, not over it. */
+        --nav-space: var(--nav-h);
         --pad: 12px;
         --gap: 10px;
         --screen-h: 100vh;
@@ -80,7 +79,7 @@
         --safe-right: env(safe-area-inset-right, 0px);
         --stack-h: calc(
           var(--screen-h) - var(--title-h) - var(--nav-space) -
-            var(--safe-bottom) - var(--pad) * 2
+            var(--safe-bottom) - var(--pad)
         );
         --center-max-w: calc(
           100vw - var(--safe-left) -
@@ -90,13 +89,15 @@
         /* Room kept for the description: about 5 lines on a phone. The
            inventory takes whatever it doesn't use. */
         --desc-h: 100px;
+        /* The row of drop zones between the description and the inventory */
+        --zones-h: 36px;
         --scene-size: min(
           520px,
           var(--center-max-w),
           max(
             96px,
             calc(
-              (var(--stack-h) - var(--gap) * 2 - var(--desc-h) -
+              (var(--stack-h) - var(--gap) * 3 - var(--zones-h) - var(--desc-h) -
                   var(--inventory-min-h)) * 3 / 2
             )
           )
@@ -116,6 +117,9 @@
         :root {
           --desc-h: 84px;
           --inventory-min-h: 150px;
+          /* Tighter, so the scenario bar above the picture costs less */
+          --nav-h: 36px;
+          --gap: 6px;
         }
       }
 
@@ -124,9 +128,6 @@
       @media (orientation: landscape) and (max-height: 500px) {
         :root {
           --title-h: 48px;
-          --nav-h: 44px;
-          /* Over the picture it would cover the top of the inventory beside it */
-          --nav-space: var(--nav-h);
           --pad: 8px;
           /* 272px is enough for two columns of items */
           --scene-size: min(
@@ -294,15 +295,12 @@
       }
 
       /* Scenario bar: previous game, scenario name, next game */
-      /* It lies over the top of the picture: the negative margin lets the
-         workspace move up under it. Only the arrows take taps, so the rest of
-         the picture still works under it. */
+      /* It sits right above the picture (the play area has no top padding),
+         covering none of it. */
       .scenario-nav {
         flex-shrink: 0;
         position: relative;
         z-index: 5;
-        margin-bottom: calc(var(--nav-space) - var(--nav-h));
-        background: rgba(248, 244, 230, 0.7); /* 30% transparent */
         pointer-events: none;
         width: 100%;
         height: var(--nav-h);
@@ -356,7 +354,7 @@
         flex: 0 0 auto;
         min-height: 0;
         margin: 0 auto;
-        padding: var(--pad);
+        padding: 0 var(--pad) var(--pad); /* the scenario bar is the top gap */
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -407,11 +405,13 @@
         display: none;
       }
 
-      .scenario-overlay {
-        position: absolute;
-        inset: 0;
-        z-index: 2;
-        pointer-events: none;
+      /* Take apart on the left (only while a combined item is picked),
+         Escape on the right. */
+      .drop-row {
+        flex: 0 0 auto;
+        height: var(--zones-h);
+        display: flex;
+        gap: var(--gap);
       }
 
       .scenario-text {
@@ -428,18 +428,18 @@
         padding: 6px 10px;
         border-radius: var(--radius-md);
       }
-      /* Circular drag-and-drop zones overlaid on the hero. */
+      /* Drag-and-drop zones: wide boxes in the row above the inventory. */
       .drop-zone {
-        position: absolute;
-        bottom: 8px;
-        /* 76px on a phone, up to 90px on a big screen */
-        width: clamp(72px, calc(var(--scene-size) * 0.21), 90px);
-        height: clamp(72px, calc(var(--scene-size) * 0.21), 90px);
-        border-radius: 999px;
+        /* Half the row at most, so Escape keeps its width when Take apart
+           comes and goes */
+        flex: 0 0 min(180px, calc((100% - var(--gap)) / 2));
+        min-width: 0;
+        height: 100%;
+        border-radius: var(--radius-md);
         border: 2px solid var(--ink);
         background: rgba(248, 244, 230, 0.92);
         color: var(--ink);
-        font-size: 0.6rem;
+        font-size: 0.72rem;
         font-weight: 800;
         line-height: 1.2;
         text-align: center;
@@ -448,7 +448,8 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: clamp(4px, calc(var(--scene-size) * 0.04 - 10px), 10px);
+        padding: 0 8px;
+        white-space: nowrap;
         box-shadow: var(--comic-shadow-sm);
         pointer-events: auto;
         cursor: pointer;
@@ -459,16 +460,24 @@
       }
 
       .escape-zone {
-        right: 12px;
+        margin-left: auto;
       }
 
-      /* Shown only when a combination item is active/dragged (toggled in JS). */
-      .deconstruct-zone {
-        left: 12px;
-        display: none;
+      /* Always shown. Take apart only works while a combination item is
+         picked or dragged (.visible), and Escape while any item is (.ready);
+         both toggled in JS. Otherwise they're greyed out, like Take apart
+         once the take-aparts are used up (.disabled below). */
+      /* No highlighter on a label that can't be used */
+      .deconstruct-zone:not(.visible) .highlight,
+      .escape-zone:not(.ready) .highlight,
+      .drop-zone.disabled .highlight {
+        background: none;
       }
-      .deconstruct-zone.visible {
-        display: flex;
+      .deconstruct-zone:not(.visible),
+      .escape-zone:not(.ready) {
+        opacity: 0.5;
+        filter: grayscale(0.5);
+        pointer-events: none;
       }
 
       /* "Armed" glow invites a drop when an eligible item is active. */
@@ -493,8 +502,6 @@
       }
 
       .zone-count {
-        display: block;
-        margin-top: 3px;
         font-size: 0.92em;
         opacity: 0.85;
       }
@@ -527,17 +534,42 @@
         flex-direction: column;
       }
 
+      /* Sideways: the picture and description on the left; the drop zones
+         over the inventory on the right, so the short screen's height goes
+         to the picture. */
       @media (orientation: landscape) and (max-height: 500px) {
         .play-area {
-          flex-direction: row;
-          align-items: stretch;
+          display: grid;
+          grid-template-columns: var(--scene-size) auto;
+          grid-template-rows: auto auto minmax(0, 1fr);
+          grid-template-areas:
+            "banner zones"
+            "banner inventory"
+            "desc inventory";
+          align-items: start;
         }
         .scene-column {
-          width: var(--scene-size);
+          display: contents;
+        }
+        .scenario-banner {
+          grid-area: banner;
+        }
+        .drop-row {
+          grid-area: zones;
+        }
+        .scenario-desc {
+          grid-area: desc;
         }
         .inventory-panel {
-          flex: 0 0 auto;
+          grid-area: inventory;
+          align-self: stretch;
           width: min(360px, calc(var(--center-max-w) - var(--scene-size) - var(--gap)));
+        }
+        /* The intro and the result take the whole right side, the zones'
+           row too */
+        .intro .inventory-panel,
+        .escaping .inventory-panel {
+          grid-row: 1 / -1;
         }
       }
 
@@ -683,6 +715,75 @@
       }
       .canvas-title.showing-item strong {
         font-weight: 800;
+      }
+      /* The item line: name, colon, then the traits. When they don't fit
+         they end in "…", and a hover or tap starts them scrolling as a
+         ticker (see showItemLine). */
+      .canvas-title .item-line {
+        display: inline-flex;
+        max-width: 100%;
+        margin: 0; /* the highlight's usual negative margins would squeeze it */
+        vertical-align: top;
+      }
+      .item-line strong {
+        flex: none;
+      }
+      .ticker {
+        flex: 0 1 auto;
+        min-width: 0;
+        overflow: hidden;
+      }
+      .ticker-track {
+        display: inline-flex;
+      }
+      .ticker.truncated {
+        text-overflow: ellipsis;
+      }
+      .ticker.truncated .ticker-track {
+        display: inline; /* so the "…" can cut into it */
+      }
+      /* The line catches taps, so one on it never falls through to the
+         inventory, which would deselect the item and clear the line. A tap
+         on a cut-off line starts it scrolling. The ::before makes the tap
+         area taller. */
+      .canvas-title .item-line {
+        position: relative;
+        pointer-events: auto;
+      }
+      .item-line:has(.ticker.truncated) {
+        cursor: pointer;
+      }
+      .canvas-title .item-line::before {
+        content: "";
+        position: absolute;
+        inset: -12px -9px -4px; /* only 4px below: the items start just under it */
+      }
+      .ticker.scrolling .ticker-track {
+        animation: ticker var(--ticker-time) linear infinite;
+      }
+      .ticker.scrolling .ticker-text {
+        padding-right: 2.5em; /* the gap before the traits come round again */
+      }
+      @keyframes ticker {
+        to {
+          transform: translateX(var(--ticker-distance));
+        }
+      }
+      /* Without motion: no ticker, the traits keep their "…". */
+      @media (prefers-reduced-motion: reduce) {
+        .ticker.scrolling {
+          text-overflow: ellipsis;
+        }
+        .ticker.scrolling .ticker-track {
+          animation: none;
+          display: inline;
+        }
+        .ticker.scrolling .ticker-text {
+          padding-right: 0;
+        }
+        .ticker.scrolling .ticker-text[aria-hidden] {
+          display: none;
+        }
       }
 
 
@@ -1006,8 +1107,9 @@
       .intro .freeform-canvas {
         display: none;
       }
-      .intro .drop-zone {
-        visibility: hidden;
+      /* The intro gets the drop zones' room too */
+      .intro .drop-row {
+        display: none;
       }
       /* Short screens: smaller text so it all fits. */
       @media (max-height: 600px) {
@@ -1029,8 +1131,9 @@
       .escaping .scenario-desc {
         display: none;
       }
-      .escaping .drop-zone {
-        visibility: hidden;
+      /* The result gets the row's room too */
+      .escaping .drop-row {
+        display: none;
       }
       /* In portrait, the win/loss result uses the full width for its text. */
       @media (orientation: portrait) {
@@ -1350,37 +1453,38 @@
                 alt=""
                 class="scene-illustration"
               />
-              <div class="scenario-overlay">
-                <div
-                  class="drop-zone deconstruct-zone"
-                  id="deconstructZone"
-                  onclick="
-                    event.stopPropagation();
-                    handleDeconstructZoneTap();
-                  "
-                >
-                  <span
-                    ><mark class="highlight highlight-share">Drag item here to take apart</mark><span
-                      class="zone-count"
-                      id="deconstructCount"
-                    ></span
-                  ></span>
-                </div>
-                <div
-                  class="drop-zone escape-zone"
-                  id="escapeZone"
-                  onclick="
-                    event.stopPropagation();
-                    handleEscapeZoneTap();
-                  "
-                >
-                  <span><mark class="highlight highlight-again">Drag item here to escape</mark></span>
-                </div>
-              </div>
             </div>
 
             <div class="scenario-desc" id="scenarioDesc">
               <p class="scenario-text" id="scenarioText"></p>
+            </div>
+
+            <!-- Drop zones, in a row under the description: off the picture, and
+                 a short drag from the inventory -->
+            <div class="drop-row">
+              <div
+                class="drop-zone deconstruct-zone"
+                id="deconstructZone"
+                onclick="
+                  event.stopPropagation();
+                  handleDeconstructZoneTap();
+                "
+              >
+                <span
+                  ><mark class="highlight highlight-share">Take apart</mark>
+                  <span class="zone-count" id="deconstructCount"></span
+                ></span>
+              </div>
+              <div
+                class="drop-zone escape-zone"
+                id="escapeZone"
+                onclick="
+                  event.stopPropagation();
+                  handleEscapeZoneTap();
+                "
+              >
+                <span><mark class="highlight highlight-again">Escape</mark></span>
+              </div>
             </div>
           </div>
 
@@ -1604,6 +1708,7 @@
           SCENARIO.description;
         document.getElementById("introText").innerHTML = SCENARIO.description;
         document.body.classList.add("intro");
+        fitIntro();
         fitDescription();
         updateCompact();
         resetIsland(true);
@@ -1638,6 +1743,26 @@
           text.style.fontSize = `${size}px`;
         }
       }
+
+      // The intro (description and Begin) should fit without scrolling: if
+      // the description is too long, its text gets smaller, half a pixel at
+      // a time, down to MIN_DESC_FONT_PX.
+      function fitIntro() {
+        if (!document.body.classList.contains("intro")) return;
+        const card = document.querySelector(".intro-card");
+        const text = document.getElementById("introText");
+        text.style.fontSize = "";
+        let size = parseFloat(getComputedStyle(text).fontSize);
+        while (card.scrollHeight > card.clientHeight + 1 && size > MIN_DESC_FONT_PX) {
+          size = Math.max(MIN_DESC_FONT_PX, size - 0.5);
+          text.style.fontSize = `${size}px`;
+        }
+      }
+      // The font arriving late changes how much room the text needs.
+      document.fonts?.ready.then(() => {
+        fitIntro();
+        fitDescription();
+      });
 
       // Narrow or short inventories get smaller pills.
       function updateCompact() {
@@ -2239,15 +2364,16 @@
         if (isDeconstructable(item)) deconstructItem(selectedId);
       }
 
-      // Show the "take apart" zone only when a combination item is active
-      // (selected) or currently being dragged (forceShow).
+      // The "take apart" zone works only when a combination item is active
+      // (selected) or currently being dragged (forceShow); otherwise it's
+      // greyed out.
       function updateDeconstructZone(forceShow) {
         const zone = document.getElementById("deconstructZone");
         if (!zone) return;
         const sel = selectedId
           ? items.find((it) => it.id === selectedId)
           : null;
-        // Visible whenever a combination item is active/dragged...
+        // Usable whenever a combination item is active/dragged...
         zone.classList.toggle(
           "visible",
           Boolean(forceShow) || isDeconstructable(sel),
@@ -2281,6 +2407,15 @@
           panel.style.zIndex = "";
           canvas.style.overflow = "";
         }
+        updateEscapeZone(on);
+      }
+
+      // Escape works only while an item is picked or being dragged; the rest
+      // of the time (like at the start, with nothing picked) it's greyed out.
+      function updateEscapeZone(dragging) {
+        document
+          .getElementById("escapeZone")
+          .classList.toggle("ready", Boolean(dragging || selectedId));
       }
 
       // Animate a pill back to its pre-drag spot inside the canvas.
@@ -2497,19 +2632,55 @@
       // last tapped or dragged (it stays after the drag ends), or of the
       // selected item. With none, it's hidden but keeps its space, so the
       // starting items stay clear of it.
+      // When the traits don't fit, they end in "…". Hovering or tapping the
+      // line starts them scrolling left like a stock ticker, coming back in
+      // from the right; they keep going until a different item is shown.
       function showItemLine(item) {
         const line = document.getElementById("canvasTitle");
         line.classList.toggle("showing-item", Boolean(item));
         if (!item) {
+          line.dataset.shown = "";
           line.textContent = "\u00a0";
           return;
         }
+        // Rebuilding the same line would stop the ticker; leave it running.
+        const key = `${item.name}\n${item.traits}`;
+        if (line.dataset.shown === key) return;
+        line.dataset.shown = key;
+
         const name = document.createElement("strong");
         name.textContent = item.name;
+        const traits = document.createElement("span");
+        traits.className = "ticker-text";
+        traits.textContent = item.traits;
+        const track = document.createElement("span");
+        track.className = "ticker-track";
+        track.append(traits);
+        const ticker = document.createElement("span");
+        ticker.className = "ticker";
+        ticker.append(track);
         const mark = document.createElement("mark");
-        mark.className = "highlight highlight-item";
-        mark.append(name, ` — ${item.traits}`);
+        mark.className = "highlight highlight-item item-line";
+        mark.append(name, ":\u00a0", ticker);
         line.replaceChildren(mark);
+
+        if (traits.getBoundingClientRect().width <= ticker.getBoundingClientRect().width + 0.5) return;
+        ticker.classList.add("truncated");
+        mark.addEventListener("mouseenter", () => startTicker(ticker));
+        mark.addEventListener("click", () => startTicker(ticker));
+      }
+
+      function startTicker(ticker) {
+        if (!ticker.classList.contains("truncated")) return; // already going
+        ticker.classList.replace("truncated", "scrolling");
+        const track = ticker.querySelector(".ticker-track");
+        // A second copy follows the first, so the loop has no seam.
+        const copy = track.firstChild.cloneNode(true);
+        copy.setAttribute("aria-hidden", "true");
+        track.append(copy);
+        const distance = copy.offsetLeft; // one copy plus its gap
+        track.style.setProperty("--ticker-distance", `${-distance}px`);
+        track.style.setProperty("--ticker-time", `${distance / 40}s`); // 40px a second
       }
 
       function updateUI() {
@@ -2555,6 +2726,7 @@
           : null;
 
         escapeZone.classList.toggle("armed", Boolean(selectedItem));
+        updateEscapeZone();
         updateDeconstructZone(); // visible when a combination is selected
         showItemLine(items.find((it) => it.id === lineItemId) || selectedItem);
 
@@ -2563,6 +2735,7 @@
 
       window.addEventListener("resize", () => {
         fitEscapeResult();
+        fitIntro();
         fitDescription();
         updateCompact();
         clampAllItemsIntoCanvas();
